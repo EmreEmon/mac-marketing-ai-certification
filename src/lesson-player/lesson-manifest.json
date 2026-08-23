@@ -1,0 +1,1765 @@
+{
+  "schemaVersion": "3.1",
+  "generated": "2026-08-23",
+  "programWorkingTitle": "MAC — Marketing AI Certification",
+  "issuer": "MMA MEA Academy",
+  "sourceOfTruth": "Phase B audiovisual audit plus approved content-evidence reconciliation, 23 August 2026",
+  "notes": [
+    "All timestamps are seconds. Never parse MM:SS at runtime.",
+    "participants[] replaces the old speaker/company fields. 15 lessons are panels.",
+    "A participant with company:null renders as name only.",
+    "internal.* is build/audit metadata. Do NOT render conference or sourceTitle on lesson cards (editorial rule 9).",
+    "Lesson order keeps every source video contiguous within its unit.",
+    "segments is an array: lesson 6.1 has two, all others have one.",
+    "captionsNeeded:'tr' marks English-language lessons requiring Turkish subtitles.",
+    "Learner-facing unit copy and lesson descriptions come from course-content.json."
+  ],
+  "totals": {
+    "lessons": 35,
+    "may2026": 18,
+    "dec2025": 17,
+    "panels": 15,
+    "needTurkishCaptions": 4,
+    "needIntroCard": 3
+  },
+  "units": [
+    {
+      "unit": 1,
+      "name": "Readiness",
+      "code": "READINESS",
+      "labelTr": "Ünite 1",
+      "actionLabelTr": "Hazır Ol",
+      "taglineTr": "Denemek başka, ölçeğe taşımak başkadır.",
+      "focus": "AI need, organizational readiness, transformation, value",
+      "introTr": "Yapay zekâ girişiminde araç seçimi, çözülmek istenen iş problemi, değişim ve değerle birlikte değerlendirilir. Bu ünite, tanımlı iş problemi, liderlik sahipliği, başarı ölçümü ve veri temeli gibi hazırlık unsurlarını birlikte değerlendirmeyi ele alır. Pilotların ölçeklenmesini etkileyebilen koşulları ve veri ile insan muhakemesinin kararlarda nasıl birlikte ele alınabileceğini inceleyeceksin.",
+      "outcomesTr": [
+        "Bir AI girişiminde liderlik, beceri, veri ve ölçümle ilgili hazırlık sorularını ayırt edebileceksin.",
+        "Bir pilotun ölçeğe taşınmasını etkileyebilen nedenleri kök nedene göre teşhis edebileceksin.",
+        "Veri kanıtını bağlam ve insan muhakemesiyle birlikte değerlendirmenin yollarını açıklayabileceksin."
+      ],
+      "watchForTr": "Konuşmacının hazırlığı teknoloji, organizasyon, süreç veya beceriler açısından nasıl tarif ettiğine dikkat et. Bu boyutların kararda nasıl birleştiğini not al.",
+      "lessonCount": 7,
+      "lessons": [
+        {
+          "id": "1.1",
+          "auditId": "1.6",
+          "title": "Where Enterprise AI Transformation Begins",
+          "youtubeId": "LMy8OJb6QBY",
+          "segments": [
+            {
+              "start": 481.0,
+              "end": 901.0,
+              "duration": 420.0
+            }
+          ],
+          "totalDuration": 420.0,
+          "participants": [
+            {
+              "name": "Serdar Birlikçi",
+              "company": "Borusan Boru",
+              "role": "panelist"
+            },
+            {
+              "name": "Melike Özeker",
+              "company": "Eko Lojistik",
+              "role": "panelist"
+            },
+            {
+              "name": "Serdar Özakar",
+              "company": "iSoftStone",
+              "role": "moderator"
+            }
+          ],
+          "isPanel": true,
+          "captionsNeeded": null,
+          "needsIntroCard": false,
+          "bridge": null,
+          "internal": {
+            "sourceTitle": "IT Redefined: How AI Transforms Enterprises",
+            "conference": "dec2025",
+            "sourceKey": "it_redefined",
+            "durationInRange": true,
+            "flags": [
+              "panel"
+            ],
+            "phaseB": {
+              "coldOpen": "ok",
+              "endClean": "corrected",
+              "note": "Out-point extended to 901s so the speaker finishes her sentence and the moderator's thanks lands. Two Q&A exchanges in this span - flagged against editorial rule 3, may warrant a split in Phase C."
+            }
+          },
+          "status": "phase_b_verified",
+          "learning": {
+            "descriptionTr": "Kurumsal AI dönüşümünde iş yapış biçimleri, veri ve müşteri beklentilerinin rolü."
+          }
+        },
+        {
+          "id": "1.2",
+          "auditId": "1.8",
+          "title": "Measuring Value and Leading Change",
+          "youtubeId": "LMy8OJb6QBY",
+          "segments": [
+            {
+              "start": 1280.0,
+              "end": 1777.0,
+              "duration": 497.0
+            }
+          ],
+          "totalDuration": 497.0,
+          "participants": [
+            {
+              "name": "Melike Özeker",
+              "company": "Eko Lojistik",
+              "role": "panelist"
+            },
+            {
+              "name": "Neslihan Kama",
+              "company": "Reckitt",
+              "role": "panelist"
+            },
+            {
+              "name": "Serdar Özakar",
+              "company": "iSoftStone",
+              "role": "moderator"
+            }
+          ],
+          "isPanel": true,
+          "captionsNeeded": null,
+          "needsIntroCard": false,
+          "bridge": null,
+          "internal": {
+            "sourceTitle": "IT Redefined: How AI Transforms Enterprises",
+            "conference": "dec2025",
+            "sourceKey": "it_redefined",
+            "durationInRange": true,
+            "flags": [
+              "panel",
+              "duration_over_8min"
+            ],
+            "phaseB": {
+              "coldOpen": "corrected",
+              "endClean": "corrected",
+              "note": "Both boundaries shifted one second later per audit."
+            }
+          },
+          "status": "phase_b_verified",
+          "learning": {
+            "descriptionTr": "AI yatırımının değerini ölçmek ve değişimi yönetmek."
+          }
+        },
+        {
+          "id": "1.3",
+          "auditId": "1.11",
+          "title": "Leadership, Skills and the Readiness Gap",
+          "youtubeId": "5AqHKGgBQkk",
+          "segments": [
+            {
+              "start": 654.0,
+              "end": 1011.0,
+              "duration": 357.0
+            }
+          ],
+          "totalDuration": 357.0,
+          "participants": [
+            {
+              "name": "Hande Beceren",
+              "company": "Kantar",
+              "role": "speaker"
+            }
+          ],
+          "isPanel": false,
+          "captionsNeeded": null,
+          "needsIntroCard": true,
+          "bridge": null,
+          "internal": {
+            "sourceTitle": "State of AI in Marketing",
+            "conference": "dec2025",
+            "sourceKey": "state_of_ai",
+            "durationInRange": true,
+            "flags": [
+              "needs_intro_card",
+              "verify_legal_and_skills_claims"
+            ],
+            "phaseB": {
+              "coldOpen": "ok",
+              "endClean": "yes",
+              "note": "Technically clean but opens mid-sentence. Requires a Turkish introductory card explaining the setting before the video starts."
+            }
+          },
+          "status": "phase_b_verified",
+          "learning": {
+            "descriptionTr": "Liderlik sahipliği, beceri gelişimi ve organizasyonel hazırlık."
+          }
+        },
+        {
+          "id": "1.4",
+          "auditId": "1.1",
+          "title": "Data + Intuition: The Human-Machine Decision Equation",
+          "youtubeId": "Jjq7alh7pio",
+          "segments": [
+            {
+              "start": 38.92,
+              "end": 391.0,
+              "duration": 352.08
+            }
+          ],
+          "totalDuration": 352.08,
+          "participants": [
+            {
+              "name": "Didem Namver",
+              "company": "MMA Türkiye Chairwoman",
+              "role": "speaker"
+            }
+          ],
+          "isPanel": false,
+          "captionsNeeded": null,
+          "needsIntroCard": false,
+          "bridge": null,
+          "internal": {
+            "sourceTitle": "The Collective Pulse",
+            "conference": "may2026",
+            "sourceKey": "collective_pulse",
+            "durationInRange": true,
+            "flags": [],
+            "phaseB": {
+              "coldOpen": "ok",
+              "endClean": "corrected",
+              "note": "Out-point pulled back to 391s."
+            }
+          },
+          "status": "phase_b_verified",
+          "learning": {
+            "descriptionTr": "Veri kanıtını bağlam ve insan muhakemesiyle birlikte değerlendirmek."
+          }
+        },
+        {
+          "id": "1.5",
+          "auditId": "1.2",
+          "title": "Why AI Pilots Fail to Scale",
+          "youtubeId": "LWTU3cOn_qo",
+          "segments": [
+            {
+              "start": 89.04,
+              "end": 555.04,
+              "duration": 466.0
+            }
+          ],
+          "totalDuration": 466.0,
+          "participants": [
+            {
+              "name": "Alper Bilge",
+              "company": "iSoftStone",
+              "role": "speaker"
+            }
+          ],
+          "isPanel": false,
+          "captionsNeeded": null,
+          "needsIntroCard": false,
+          "bridge": null,
+          "internal": {
+            "sourceTitle": "Do You Really Need AI?",
+            "conference": "may2026",
+            "sourceKey": "do_you_need_ai",
+            "durationInRange": true,
+            "flags": [
+              "srt_ends_09:18.776_out_point_near_srt_edge"
+            ],
+            "phaseB": {
+              "coldOpen": "ok",
+              "endClean": "yes",
+              "note": "MOVED EARLIER IN UNIT 1. Previously sat between the two Pulse of AI lessons and split Şebnem Dağ Güven's talk in half."
+            }
+          },
+          "status": "phase_b_verified",
+          "learning": {
+            "descriptionTr": "Pilotların ölçeğe taşınmasını etkileyebilen strateji, veri, organizasyon ve yönetişim koşulları."
+          }
+        },
+        {
+          "id": "1.6",
+          "auditId": "1.3",
+          "title": "Build the Data Foundation Before Scaling AI",
+          "youtubeId": "dgWdnfUxL_k",
+          "segments": [
+            {
+              "start": 244.0,
+              "end": 547.0,
+              "duration": 303.0
+            }
+          ],
+          "totalDuration": 303.0,
+          "participants": [
+            {
+              "name": "Şebnem Dağ Güven",
+              "company": "Akbank",
+              "role": "speaker"
+            }
+          ],
+          "isPanel": false,
+          "captionsNeeded": null,
+          "needsIntroCard": false,
+          "bridge": null,
+          "internal": {
+            "sourceTitle": "The Pulse of AI",
+            "conference": "may2026",
+            "sourceKey": "pulse_of_ai",
+            "durationInRange": true,
+            "flags": [],
+            "phaseB": {
+              "coldOpen": "corrected",
+              "endClean": "corrected",
+              "note": "Both boundaries moved out. Now adjacent to its sibling lesson."
+            }
+          },
+          "status": "phase_b_verified",
+          "learning": {
+            "descriptionTr": "AI'ı ölçeklemeden önce veri temeli, mimari ve kullanım bağlamını değerlendirmek."
+          }
+        },
+        {
+          "id": "1.7",
+          "auditId": "1.4",
+          "title": "From Customer Data to AI-Powered Experiences",
+          "youtubeId": "dgWdnfUxL_k",
+          "segments": [
+            {
+              "start": 547.0,
+              "end": 1007.8,
+              "duration": 460.8
+            }
+          ],
+          "totalDuration": 460.8,
+          "participants": [
+            {
+              "name": "Şebnem Dağ Güven",
+              "company": "Akbank",
+              "role": "speaker"
+            }
+          ],
+          "isPanel": false,
+          "captionsNeeded": null,
+          "needsIntroCard": false,
+          "bridge": null,
+          "internal": {
+            "sourceTitle": "The Pulse of AI",
+            "conference": "may2026",
+            "sourceKey": "pulse_of_ai",
+            "durationInRange": true,
+            "flags": [
+              "combines_two_topics_per_7A"
+            ],
+            "phaseB": {
+              "coldOpen": "corrected",
+              "endClean": "yes",
+              "note": "In-point moved from 541.92s to 547s so it starts exactly where the previous lesson ends, removing a 5s double-play of the same speech. Now runs directly after the other half of the same talk."
+            }
+          },
+          "status": "phase_b_verified",
+          "learning": {
+            "descriptionTr": "Müşteri verisini deneyim, strateji ve değer yaratma bağlamında ele almak."
+          }
+        }
+      ]
+    },
+    {
+      "unit": 2,
+      "name": "Creativity",
+      "code": "CREATIVITY",
+      "labelTr": "Ünite 2",
+      "actionLabelTr": "Fark Yarat",
+      "taglineTr": "Hacim ucuzdur, fikir değildir.",
+      "focus": "Creative work, human relevance, AI trust, commerce",
+      "introTr": "Üretken yapay zekâ içerik üretim hızını artırabilir. Bu hız, insan editoryal kararının hangi noktalarda gerekli olduğunu daha görünür kılar. Bu ünite, duygu ve kişisel alakanın yaratıcı mesajdaki rolünü; platform-native tasarımı; üretken yaratıcı araçları; sentetik ses ve görüntü kullanılan çalışmalarda değerlendirilmesi gereken bağlam ve sorumluluk sorularını inceler.",
+      "outcomesTr": [
+        "\"AI slop\" riskini tanıyıp bir içerik hattında insan editoryal incelemesinin nerede değer kattığını değerlendirebileceksin.",
+        "Bir mesajı platforma özgü hale getirmenin yalnızca boyut değiştirmekten nasıl ayrıldığını uygulayabileceksin.",
+        "Sentetik ses veya görüntü kullanılan bir projede uygulanabilir hak, izin, açıklama ve hukuki gereklilikleri doğrulaman gerektiğini öğreneceksin."
+      ],
+      "watchForTr": "Bir yaratıcı çıktının hangi noktasında insan editoryal kararının görünür olduğunu not al. Araç süreci destekliyor mu, yoksa seçimi de mi yapıyor?",
+      "lessonCount": 6,
+      "lessons": [
+        {
+          "id": "2.1",
+          "auditId": "2.8",
+          "title": "Creativity, Emotion and Personal Relevance",
+          "youtubeId": "i2m-01lSeK0",
+          "segments": [
+            {
+              "start": 107.0,
+              "end": 555.0,
+              "duration": 448.0
+            }
+          ],
+          "totalDuration": 448.0,
+          "participants": [
+            {
+              "name": "Nadia Koski",
+              "company": "Showheroes",
+              "role": "speaker"
+            }
+          ],
+          "isPanel": false,
+          "captionsNeeded": "tr",
+          "needsIntroCard": false,
+          "bridge": null,
+          "internal": {
+            "sourceTitle": "Reinventing Creativity & Commerce",
+            "conference": "dec2025",
+            "sourceKey": "reinventing",
+            "durationInRange": true,
+            "flags": [
+              "ENGLISH_SPEECH_needs_turkish_captions"
+            ],
+            "phaseB": {
+              "coldOpen": "ok",
+              "endClean": "yes",
+              "note": "Delivered in English."
+            }
+          },
+          "status": "phase_b_verified",
+          "learning": {
+            "descriptionTr": "Yaratıcı mesajda duygu, kişisel alaka ve marka algısı."
+          }
+        },
+        {
+          "id": "2.2",
+          "auditId": "2.5",
+          "title": "Authenticity, AI Slop and Creative Evolution",
+          "youtubeId": "e_uxvfPLBKc",
+          "segments": [
+            {
+              "start": 172.0,
+              "end": 588.0,
+              "duration": 416.0
+            }
+          ],
+          "totalDuration": 416.0,
+          "participants": [
+            {
+              "name": "Dennis de Rond",
+              "company": "Skyne",
+              "role": "speaker"
+            }
+          ],
+          "isPanel": false,
+          "captionsNeeded": null,
+          "needsIntroCard": false,
+          "bridge": null,
+          "internal": {
+            "sourceTitle": "When Machines Create",
+            "conference": "may2026",
+            "sourceKey": "when_machines",
+            "durationInRange": true,
+            "flags": [
+              "TITLE_CHANGED_FROM_7A",
+              "verify_artist_and_van_gogh_references",
+              "transcript_is_audio_derived_not_srt"
+            ],
+            "phaseB": {
+              "coldOpen": "ok",
+              "endClean": "yes",
+              "note": ""
+            }
+          },
+          "status": "phase_b_verified",
+          "learning": {
+            "descriptionTr": "Özgünlük, AI slop riski ve yaratıcı üretimin dönüşümü."
+          }
+        },
+        {
+          "id": "2.3",
+          "auditId": "2.7",
+          "title": "Human Judgment, Emotion and Imperfection",
+          "youtubeId": "e_uxvfPLBKc",
+          "segments": [
+            {
+              "start": 863.0,
+              "end": 1154.0,
+              "duration": 291.0
+            }
+          ],
+          "totalDuration": 291.0,
+          "participants": [
+            {
+              "name": "Dennis de Rond",
+              "company": "Skyne",
+              "role": "speaker"
+            }
+          ],
+          "isPanel": false,
+          "captionsNeeded": null,
+          "needsIntroCard": false,
+          "bridge": null,
+          "internal": {
+            "sourceTitle": "When Machines Create",
+            "conference": "may2026",
+            "sourceKey": "when_machines",
+            "durationInRange": true,
+            "flags": [
+              "TITLE_CHANGED_FROM_7A",
+              "verify_quoted_attribution_and_agency_name",
+              "transcript_is_audio_derived_not_srt"
+            ],
+            "phaseB": {
+              "coldOpen": "ok",
+              "endClean": "yes",
+              "note": "Cold-open concern cleared. The 588-863s gap did not cause a problem."
+            }
+          },
+          "status": "phase_b_verified",
+          "learning": {
+            "descriptionTr": "İnsan yargısı, duygu ve kusurun yaratıcı içerikteki yeri."
+          }
+        },
+        {
+          "id": "2.4",
+          "auditId": "2.2",
+          "title": "Platform-Native Creative",
+          "youtubeId": "lJl6i7lZ4gM",
+          "segments": [
+            {
+              "start": 492.0,
+              "end": 739.959,
+              "duration": 247.959
+            }
+          ],
+          "totalDuration": 247.959,
+          "participants": [
+            {
+              "name": "Tolga Vatansever",
+              "company": "TikTok",
+              "role": "speaker"
+            }
+          ],
+          "isPanel": false,
+          "captionsNeeded": null,
+          "needsIntroCard": false,
+          "bridge": null,
+          "internal": {
+            "sourceTitle": "Creative Rewrite",
+            "conference": "may2026",
+            "sourceKey": "creative_rewrite",
+            "durationInRange": true,
+            "flags": [
+              "TITLE_CHANGED_FROM_7A"
+            ],
+            "phaseB": {
+              "coldOpen": "ok",
+              "endClean": "yes",
+              "note": "Cold-open concern cleared."
+            }
+          },
+          "status": "phase_b_verified",
+          "learning": {
+            "descriptionTr": "İçeriği platformun davranışına ve yaratıcı diline göre tasarlamak."
+          }
+        },
+        {
+          "id": "2.5",
+          "auditId": "2.3",
+          "title": "TikTok One, Content Suite and Generative Creative",
+          "youtubeId": "lJl6i7lZ4gM",
+          "segments": [
+            {
+              "start": 823.24,
+              "end": 1073.48,
+              "duration": 250.24
+            }
+          ],
+          "totalDuration": 250.24,
+          "participants": [
+            {
+              "name": "Tolga Vatansever",
+              "company": "TikTok",
+              "role": "speaker"
+            }
+          ],
+          "isPanel": false,
+          "captionsNeeded": null,
+          "needsIntroCard": false,
+          "bridge": null,
+          "internal": {
+            "sourceTitle": "Creative Rewrite",
+            "conference": "may2026",
+            "sourceKey": "creative_rewrite",
+            "durationInRange": true,
+            "flags": [
+              "high_visual_dependency"
+            ],
+            "phaseB": {
+              "coldOpen": "ok",
+              "endClean": "yes",
+              "note": ""
+            }
+          },
+          "status": "phase_b_verified",
+          "learning": {
+            "descriptionTr": "TikTok One, Content Suite ve üretken yaratıcı araçların iş akışındaki yeri."
+          }
+        },
+        {
+          "id": "2.6",
+          "auditId": "2.4",
+          "title": "Vision of Sakıp Sabancı AI Voice and Podcast",
+          "youtubeId": "O4xHTwCZpQE",
+          "segments": [
+            {
+              "start": 576.8,
+              "end": 883.199,
+              "duration": 306.399
+            }
+          ],
+          "totalDuration": 306.399,
+          "participants": [
+            {
+              "name": "Kayhan Dural",
+              "company": "Consciouslab",
+              "role": "panelist"
+            },
+            {
+              "name": "Yelda Aktuna",
+              "company": "PunchBBDO",
+              "role": "moderator"
+            }
+          ],
+          "isPanel": true,
+          "captionsNeeded": null,
+          "needsIntroCard": false,
+          "bridge": null,
+          "internal": {
+            "sourceTitle": "SMARTIES UNPLUGGED Best in Show Winners 25",
+            "conference": "may2026",
+            "sourceKey": "smarties",
+            "durationInRange": true,
+            "flags": [
+              "panel"
+            ],
+            "phaseB": {
+              "coldOpen": "ok",
+              "endClean": "yes",
+              "note": "No Magnum/Nogger bleed observed. Exclusion holds."
+            }
+          },
+          "status": "phase_b_verified",
+          "learning": {
+            "descriptionTr": "Sakıp Sabancı AI Voice ve Podcast vakasında sentetik ses/görüntü, bağlam ve sorumluluk soruları."
+          }
+        }
+      ]
+    },
+    {
+      "unit": 3,
+      "name": "Experience",
+      "code": "EXPERIENCE",
+      "labelTr": "Ünite 3",
+      "actionLabelTr": "Müşteriyi Tanı",
+      "taglineTr": "Segment değil, kişi tasarla.",
+      "focus": "Customer obsession, personalization, synthetic research",
+      "introTr": "Davranış verisinden üretilen persona, test edilmesi gereken bir varsayım olarak ele alınabilir. Sentetik araştırma bulgularının gerçek kullanıcı araştırmasıyla nasıl karşılaştırılabileceğini inceleyeceksin. Ünite ayrıca alışveriş asistanları, öneri sistemleri ve kişiselleştirme deneyimlerinde niyet, bağlam, sürtünme ve kullanıcı kontrolüyle ilgili tasarım tercihlerini ele alır. Gerçek zamanlı kişiselleştirmede izin, frekans ve güvenle ilgili tasarım seçimlerini değerlendireceksin.",
+      "outcomesTr": [
+        "Persona yaklaşımında varsayımları test etme ile sabit stereotiplere dayanma arasındaki farkı ayırt edebileceksin.",
+        "Sentetik araştırma bulgularını gerçek kullanıcı araştırmasıyla karşılaştırmak için sorulması gereken soruları açıklayabileceksin.",
+        "Kişiselleştirmede sürtünmeyi azaltma ile kullanıcı kontrolünü koruma arasındaki dengeyi örnekle açıklayabileceksin."
+      ],
+      "watchForTr": "Bir persona veya sentetik bulgu sunulduğunda, gerçek davranışla nasıl karşılaştırıldığını ara. Bu karşılaştırma görünmüyorsa hangi ek kanıtı isteyeceğini not al.",
+      "lessonCount": 5,
+      "lessons": [
+        {
+          "id": "3.1",
+          "auditId": "3.6",
+          "title": "From Behavioral Data to Living Personas",
+          "youtubeId": "wJYls3xmwDQ",
+          "segments": [
+            {
+              "start": 192.0,
+              "end": 615.0,
+              "duration": 423.0
+            }
+          ],
+          "totalDuration": 423.0,
+          "participants": [
+            {
+              "name": "Viktor Kuzu",
+              "company": "Deeper",
+              "role": "speaker"
+            }
+          ],
+          "isPanel": false,
+          "captionsNeeded": null,
+          "needsIntroCard": false,
+          "bridge": null,
+          "internal": {
+            "sourceTitle": "Deeper Alive",
+            "conference": "dec2025",
+            "sourceKey": "deeper_alive",
+            "durationInRange": true,
+            "flags": [],
+            "phaseB": {
+              "coldOpen": "ok",
+              "endClean": "yes",
+              "note": ""
+            }
+          },
+          "status": "phase_b_verified",
+          "learning": {
+            "descriptionTr": "Davranış verisini yaşayan persona yaklaşımlarında kullanmak."
+          }
+        },
+        {
+          "id": "3.2",
+          "auditId": "3.7",
+          "title": "Running a Synthetic Qualitative Study",
+          "youtubeId": "wJYls3xmwDQ",
+          "segments": [
+            {
+              "start": 616.0,
+              "end": 1041.0,
+              "duration": 425.0
+            }
+          ],
+          "totalDuration": 425.0,
+          "participants": [
+            {
+              "name": "Viktor Kuzu",
+              "company": "Deeper",
+              "role": "speaker"
+            }
+          ],
+          "isPanel": false,
+          "captionsNeeded": null,
+          "needsIntroCard": false,
+          "bridge": null,
+          "internal": {
+            "sourceTitle": "Deeper Alive",
+            "conference": "dec2025",
+            "sourceKey": "deeper_alive",
+            "durationInRange": true,
+            "flags": [],
+            "phaseB": {
+              "coldOpen": "ok",
+              "endClean": "yes",
+              "note": ""
+            }
+          },
+          "status": "phase_b_verified",
+          "learning": {
+            "descriptionTr": "Sentetik nitel araştırmanın kullanım alanları, çıktıları ve doğrulama soruları."
+          }
+        },
+        {
+          "id": "3.3",
+          "auditId": "3.2",
+          "title": "Amazon's AI Shopping and Assistant Use Cases",
+          "youtubeId": "KXQZbOK289s",
+          "segments": [
+            {
+              "start": 460.0,
+              "end": 1050.0,
+              "duration": 590.0
+            }
+          ],
+          "totalDuration": 590.0,
+          "participants": [
+            {
+              "name": "Sarp Bilal",
+              "company": "Amazon.com.tr",
+              "role": "speaker"
+            },
+            {
+              "name": "Ece Uslu",
+              "company": "Amazon.com.tr",
+              "role": "speaker"
+            }
+          ],
+          "isPanel": false,
+          "captionsNeeded": null,
+          "needsIntroCard": false,
+          "bridge": null,
+          "internal": {
+            "sourceTitle": "Customer Obsession in the AI Era",
+            "conference": "may2026",
+            "sourceKey": "customer_obsession",
+            "durationInRange": true,
+            "flags": [
+              "two_speakers_not_a_panel",
+              "duration_over_9min"
+            ],
+            "phaseB": {
+              "coldOpen": "corrected",
+              "endClean": "corrected",
+              "note": "Both boundaries widened. Two speakers from the same company, not a moderated panel."
+            }
+          },
+          "status": "phase_b_verified",
+          "learning": {
+            "descriptionTr": "AI alışveriş asistanlarında niyet, bağlam ve öneri kullanım örnekleri."
+          }
+        },
+        {
+          "id": "3.4",
+          "auditId": "3.4",
+          "title": "AI, Recommendations and Frictionless Discovery",
+          "youtubeId": "_KyZjwvs3MY",
+          "segments": [
+            {
+              "start": 482.0,
+              "end": 819.0,
+              "duration": 337.0
+            }
+          ],
+          "totalDuration": 337.0,
+          "participants": [
+            {
+              "name": "İrem Işık",
+              "company": "Storyly",
+              "role": "panelist"
+            },
+            {
+              "name": "Mine Tanyel",
+              "company": "MigrosOne",
+              "role": "panelist"
+            },
+            {
+              "name": "Engin Saydam",
+              "company": "Gravital",
+              "role": "moderator"
+            }
+          ],
+          "isPanel": true,
+          "captionsNeeded": null,
+          "needsIntroCard": false,
+          "bridge": null,
+          "internal": {
+            "sourceTitle": "Beyond the Basket",
+            "conference": "may2026",
+            "sourceKey": "beyond_basket",
+            "durationInRange": true,
+            "flags": [
+              "panel"
+            ],
+            "phaseB": {
+              "coldOpen": "corrected",
+              "endClean": "corrected",
+              "note": "Out-point pulled back to 819s, before the moderator's next question."
+            }
+          },
+          "status": "phase_b_verified",
+          "learning": {
+            "descriptionTr": "Öneri sistemlerinde keşif deneyimi, sürtünme ve kullanıcı kontrolü."
+          }
+        },
+        {
+          "id": "3.5",
+          "auditId": "3.5",
+          "title": "Real-Time Personalization That Converts",
+          "youtubeId": "_KyZjwvs3MY",
+          "segments": [
+            {
+              "start": 819.0,
+              "end": 1107.12,
+              "duration": 288.12
+            }
+          ],
+          "totalDuration": 288.12,
+          "participants": [
+            {
+              "name": "İrem Işık",
+              "company": "Storyly",
+              "role": "panelist"
+            },
+            {
+              "name": "Mine Tanyel",
+              "company": "MigrosOne",
+              "role": "panelist"
+            },
+            {
+              "name": "Engin Saydam",
+              "company": "Gravital",
+              "role": "moderator"
+            }
+          ],
+          "isPanel": true,
+          "captionsNeeded": null,
+          "needsIntroCard": false,
+          "bridge": null,
+          "internal": {
+            "sourceTitle": "Beyond the Basket",
+            "conference": "may2026",
+            "sourceKey": "beyond_basket",
+            "durationInRange": true,
+            "flags": [
+              "panel"
+            ],
+            "phaseB": {
+              "coldOpen": "corrected",
+              "endClean": "yes",
+              "note": "In-point moved to butt exactly against 3.4's out-point, per audit."
+            }
+          },
+          "status": "phase_b_verified",
+          "learning": {
+            "descriptionTr": "Gerçek zamanlı kişiselleştirmede zamanlama, frekans, deneyim ve güven."
+          }
+        }
+      ]
+    },
+    {
+      "unit": 4,
+      "name": "Growth",
+      "code": "GROWTH",
+      "labelTr": "Ünite 4",
+      "actionLabelTr": "Büyümeyi Hızlandır",
+      "taglineTr": "Her pazar aynı hızda büyümez.",
+      "focus": "Relevance, AI-native operations, commercial growth",
+      "introTr": "Büyüme, farklı pazarların olgunluğu, yerel davranışları ve operasyonel bağlamları dikkate alınarak değerlendirilebilir. Bu ünite, Gen Z dikkatini kazanmak için platforma özgü anlatımı; AI-native çalışma biçimlerinde araçların, süreçlerin ve karar kültürünün ilişkisini; otomasyon ve topluluk odaklı büyüme yaklaşımlarını inceler. Güvenilir deney tasarımında önceden tanımlanmış metriklerin ve karşılaştırma yaklaşımının rolünü inceleyeceksin.",
+      "outcomesTr": [
+        "Bir büyüme taktiğinin farklı pazar bağlamlarına göre nasıl uyarlanabileceğini örnekle açıklayabileceksin.",
+        "Güvenilir deney tasarımında önceden tanımlanmış metriklerin ve karşılaştırma yaklaşımının rolünü açıklayabileceksin.",
+        "Otomasyon odaklı büyüme ile topluluk öncülüğünde büyüme arasındaki kaynak ve işleyiş farkını tanımlayabileceksin."
+      ],
+      "watchForTr": "Bir büyüme sonucu paylaşılırken bunun hangi pazara, hangi metriğe ve hangi karşılaştırma yaklaşımına dayandığına dikkat et.",
+      "lessonCount": 7,
+      "lessons": [
+        {
+          "id": "4.1",
+          "auditId": "4.7",
+          "title": "Growth Across Uneven Markets",
+          "youtubeId": "Qpdh_EIYJPE",
+          "segments": [
+            {
+              "start": 114.0,
+              "end": 480.0,
+              "duration": 366.0
+            }
+          ],
+          "totalDuration": 366.0,
+          "participants": [
+            {
+              "name": "Rohit Dadwal",
+              "company": "MMA APAC CEO",
+              "role": "speaker"
+            }
+          ],
+          "isPanel": false,
+          "captionsNeeded": null,
+          "needsIntroCard": false,
+          "bridge": null,
+          "internal": {
+            "sourceTitle": "Shaping the Future of Marketing",
+            "conference": "dec2025",
+            "sourceKey": "shaping_future",
+            "durationInRange": true,
+            "flags": [
+              "fact_check_slide_statistics"
+            ],
+            "phaseB": {
+              "coldOpen": "corrected",
+              "endClean": "yes",
+              "note": "In-point moved earlier to 114s."
+            }
+          },
+          "status": "phase_b_verified",
+          "learning": {
+            "descriptionTr": "Farklı olgunluk düzeyindeki pazarlarda büyüme yaklaşımlarını değerlendirmek."
+          }
+        },
+        {
+          "id": "4.2",
+          "auditId": "4.8",
+          "title": "Data, Super Apps and Creator-Led Growth",
+          "youtubeId": "Qpdh_EIYJPE",
+          "segments": [
+            {
+              "start": 596.0,
+              "end": 949.0,
+              "duration": 353.0
+            }
+          ],
+          "totalDuration": 353.0,
+          "participants": [
+            {
+              "name": "Rohit Dadwal",
+              "company": "MMA APAC CEO",
+              "role": "speaker"
+            }
+          ],
+          "isPanel": false,
+          "captionsNeeded": null,
+          "needsIntroCard": false,
+          "bridge": null,
+          "internal": {
+            "sourceTitle": "Shaping the Future of Marketing",
+            "conference": "dec2025",
+            "sourceKey": "shaping_future",
+            "durationInRange": true,
+            "flags": [
+              "verify_slide_led_continuity"
+            ],
+            "phaseB": {
+              "coldOpen": "corrected",
+              "endClean": "corrected",
+              "note": "Both boundaries widened."
+            }
+          },
+          "status": "phase_b_verified",
+          "learning": {
+            "descriptionTr": "Veri, süper uygulamalar ve yaratıcı öncülüğünde büyüme."
+          }
+        },
+        {
+          "id": "4.3",
+          "auditId": "4.10",
+          "title": "Designing for Gen Z Attention and Retention",
+          "youtubeId": "Pu55_owHttU",
+          "segments": [
+            {
+              "start": 436.0,
+              "end": 832.0,
+              "duration": 396.0
+            }
+          ],
+          "totalDuration": 396.0,
+          "participants": [
+            {
+              "name": "Kerem Arslan",
+              "company": "Viralix",
+              "role": "speaker"
+            }
+          ],
+          "isPanel": false,
+          "captionsNeeded": null,
+          "needsIntroCard": false,
+          "bridge": null,
+          "internal": {
+            "sourceTitle": "Gen Z Marketing",
+            "conference": "dec2025",
+            "sourceKey": "gen_z",
+            "durationInRange": true,
+            "flags": [
+              "check_embedded_content_rights"
+            ],
+            "phaseB": {
+              "coldOpen": "yes",
+              "endClean": "corrected",
+              "note": "Out-point extended to 832s."
+            }
+          },
+          "status": "phase_b_verified",
+          "learning": {
+            "descriptionTr": "Gen Z dikkatini ve elde tutmayı platform bağlamında ele almak."
+          }
+        },
+        {
+          "id": "4.4",
+          "auditId": "4.3",
+          "title": "Building an AI-Native Company With a Lean Team",
+          "youtubeId": "vacHIyt2mA4",
+          "segments": [
+            {
+              "start": 74.0,
+              "end": 393.0,
+              "duration": 319.0
+            }
+          ],
+          "totalDuration": 319.0,
+          "participants": [
+            {
+              "name": "Mustafa Fikret Uğur",
+              "company": "Magfi",
+              "role": "panelist"
+            },
+            {
+              "name": "Emirhan Topçu",
+              "company": "Magfi",
+              "role": "moderator"
+            }
+          ],
+          "isPanel": true,
+          "captionsNeeded": null,
+          "needsIntroCard": false,
+          "bridge": null,
+          "internal": {
+            "sourceTitle": "How an AI Native Company Moves This Fast With a Lean Team",
+            "conference": "may2026",
+            "sourceKey": "ai_native_company",
+            "durationInRange": true,
+            "flags": [
+              "panel"
+            ],
+            "phaseB": {
+              "coldOpen": "corrected",
+              "endClean": "corrected",
+              "note": "Out-point pulled back to 393s. The old 478s ending included the moderator's question to a speaker whose answer falls outside the lesson, leaving a dangling question."
+            }
+          },
+          "status": "phase_b_verified",
+          "learning": {
+            "descriptionTr": "Yalın ekipte AI-native çalışma biçimleri, süreçler ve karar alma."
+          }
+        },
+        {
+          "id": "4.5",
+          "auditId": "4.4",
+          "title": "Operationalizing AI Across Teams and Processes",
+          "youtubeId": "vacHIyt2mA4",
+          "segments": [
+            {
+              "start": 455.0,
+              "end": 900.92,
+              "duration": 445.92
+            }
+          ],
+          "totalDuration": 445.92,
+          "participants": [
+            {
+              "name": "Oğuzhan Tosun",
+              "company": "Yapı Kredi",
+              "role": "panelist"
+            },
+            {
+              "name": "Emirhan Topçu",
+              "company": "Magfi",
+              "role": "moderator"
+            }
+          ],
+          "isPanel": true,
+          "captionsNeeded": null,
+          "needsIntroCard": false,
+          "bridge": null,
+          "internal": {
+            "sourceTitle": "How an AI Native Company Moves This Fast With a Lean Team",
+            "conference": "may2026",
+            "sourceKey": "ai_native_company",
+            "durationInRange": true,
+            "flags": [
+              "panel",
+              "TITLE_SHORTENED_IN_7B"
+            ],
+            "phaseB": {
+              "coldOpen": "corrected",
+              "endClean": "yes",
+              "note": "In-point moved earlier to 455s."
+            }
+          },
+          "status": "phase_b_verified",
+          "learning": {
+            "descriptionTr": "AI kullanımını ekipler ve süreçler boyunca operasyonelleştirmek."
+          }
+        },
+        {
+          "id": "4.6",
+          "auditId": "4.5",
+          "title": "From Automation to Community-Led Growth",
+          "youtubeId": "vacHIyt2mA4",
+          "segments": [
+            {
+              "start": 905.0,
+              "end": 1294.159,
+              "duration": 389.159
+            }
+          ],
+          "totalDuration": 389.159,
+          "participants": [
+            {
+              "name": "Batuhan Arabacı",
+              "company": "Hype",
+              "role": "panelist"
+            },
+            {
+              "name": "Emirhan Topçu",
+              "company": "Magfi",
+              "role": "moderator"
+            }
+          ],
+          "isPanel": true,
+          "captionsNeeded": null,
+          "needsIntroCard": false,
+          "bridge": null,
+          "internal": {
+            "sourceTitle": "How an AI Native Company Moves This Fast With a Lean Team",
+            "conference": "may2026",
+            "sourceKey": "ai_native_company",
+            "durationInRange": true,
+            "flags": [
+              "panel"
+            ],
+            "phaseB": {
+              "coldOpen": "corrected",
+              "endClean": "yes",
+              "note": "In-point moved 2s later. MOVED EARLIER IN UNIT 4 so all three Magfi-panel lessons run consecutively; the audit flagged back-and-forth between recordings as confusing."
+            }
+          },
+          "status": "phase_b_verified",
+          "learning": {
+            "descriptionTr": "Otomasyondan topluluk öncülüğünde büyümeye uzanan yaklaşımlar."
+          }
+        },
+        {
+          "id": "4.7",
+          "auditId": "4.2",
+          "title": "Scaling Growth Through AI and Experimentation",
+          "youtubeId": "_EtLHQZMlfw",
+          "segments": [
+            {
+              "start": 379.0,
+              "end": 898.0,
+              "duration": 519.0
+            }
+          ],
+          "totalDuration": 519.0,
+          "participants": [
+            {
+              "name": "Ali İhsan Eren",
+              "company": "Yandex",
+              "role": "speaker"
+            }
+          ],
+          "isPanel": false,
+          "captionsNeeded": null,
+          "needsIntroCard": false,
+          "bridge": null,
+          "internal": {
+            "sourceTitle": "Redefining Relevance",
+            "conference": "may2026",
+            "sourceKey": "redefining",
+            "durationInRange": true,
+            "flags": [
+              "duration_over_8min"
+            ],
+            "phaseB": {
+              "coldOpen": "corrected",
+              "endClean": "corrected",
+              "note": "In-point moved substantially earlier, to 379s - the audit found the original cut removed essential context. MOVED TO END OF UNIT 4 so it no longer splits the Magfi panel block."
+            }
+          },
+          "status": "phase_b_verified",
+          "learning": {
+            "descriptionTr": "AI ve deney yoluyla büyümeyi ölçeklemek; metrik ve öğrenme döngülerini değerlendirmek."
+          }
+        }
+      ]
+    },
+    {
+      "unit": 5,
+      "name": "Alliance",
+      "code": "ALLIANCE",
+      "labelTr": "Ünite 5",
+      "actionLabelTr": "Gücünü Birleştir",
+      "taglineTr": "Tek başına üretilemeyen değeri birlikte kur.",
+      "focus": "Ecosystems, partnerships, loyalty, shared value",
+      "introTr": "Ortaklıklar, bir markanın tek başına erişemeyeceği yetkinlikleri, dağıtım noktalarını veya müşteri deneyimlerini bir araya getirebilir. Bu ünite, iç ittifaklardan mobil ekosistem ortaklıklarına; ortak veriyle kitle ve değer oluşturmaktan kolektif katkıların ölçek etkisine kadar farklı işbirliği biçimlerini inceler. Hizmetlerin aynı yüzeyde sunulmasının ötesinde, ortak müşteri ihtiyacı etrafında koordinasyon ve veri paylaşımı için nasıl hesap verebilirlik kurulabileceğini inceler.",
+      "outcomesTr": [
+        "Bir iç ittifakın koordinasyon, müşteri ihtiyacı ve operasyon boyutlarını değerlendirebileceksin.",
+        "Bir ekosistem ortaklığının sadakat ve tekrar değer üretimine katkısını değerlendirebileceksin.",
+        "Bir veri paylaşımı ortaklığında hesap verebilirliğin nasıl tanımlanabileceğini açıklayabileceksin."
+      ],
+      "watchForTr": "Bir ortaklık örneği sunulurken ortakların aynı yüzeyde görünmesinin ötesinde, müşteri ihtiyacı, veri ve operasyon düzeyinde nasıl koordine olduğunu ara.",
+      "lessonCount": 5,
+      "lessons": [
+        {
+          "id": "5.1",
+          "auditId": "5.2",
+          "title": "Building a Retail Super App Through Internal Alliances",
+          "youtubeId": "Bk-YY1Nkw5o",
+          "segments": [
+            {
+              "start": 64.0,
+              "end": 550.0,
+              "duration": 486.0
+            }
+          ],
+          "totalDuration": 486.0,
+          "participants": [
+            {
+              "name": "Mine Tanyel",
+              "company": "MigrosOne",
+              "role": "panelist"
+            },
+            {
+              "name": "Doç. Dr. Dicle Yurdakul",
+              "company": "AU Inova Lab",
+              "role": "moderator"
+            }
+          ],
+          "isPanel": true,
+          "captionsNeeded": null,
+          "needsIntroCard": false,
+          "bridge": null,
+          "internal": {
+            "sourceTitle": "One App, Three Times the Loyalty",
+            "conference": "dec2025",
+            "sourceKey": "one_app",
+            "durationInRange": true,
+            "flags": [
+              "panel",
+              "duration_over_8min"
+            ],
+            "phaseB": {
+              "coldOpen": "yes",
+              "endClean": "yes",
+              "note": ""
+            }
+          },
+          "status": "phase_b_verified",
+          "learning": {
+            "descriptionTr": "İç ittifaklarla perakende süper uygulamasında hizmetleri ve veriyi birleştirmek."
+          }
+        },
+        {
+          "id": "5.2",
+          "auditId": "5.3",
+          "title": "From Ecosystem Partners to Loyalty",
+          "youtubeId": "Bk-YY1Nkw5o",
+          "segments": [
+            {
+              "start": 551.0,
+              "end": 980.0,
+              "duration": 429.0
+            }
+          ],
+          "totalDuration": 429.0,
+          "participants": [
+            {
+              "name": "Mine Tanyel",
+              "company": "MigrosOne",
+              "role": "panelist"
+            },
+            {
+              "name": "Doç. Dr. Dicle Yurdakul",
+              "company": "AU Inova Lab",
+              "role": "moderator"
+            }
+          ],
+          "isPanel": true,
+          "captionsNeeded": null,
+          "needsIntroCard": false,
+          "bridge": null,
+          "internal": {
+            "sourceTitle": "One App, Three Times the Loyalty",
+            "conference": "dec2025",
+            "sourceKey": "one_app",
+            "durationInRange": true,
+            "flags": [
+              "panel"
+            ],
+            "phaseB": {
+              "coldOpen": "ok",
+              "endClean": "yes",
+              "note": ""
+            }
+          },
+          "status": "phase_b_verified",
+          "learning": {
+            "descriptionTr": "Ekosistem ortaklıkları, ödüller, müşteri ihtiyacı ve sadakat."
+          }
+        },
+        {
+          "id": "5.3",
+          "auditId": "5.4",
+          "title": "Why Mobile Fragmentation Demands Direct Partnerships",
+          "youtubeId": "w6lz6KDWDCE",
+          "segments": [
+            {
+              "start": 319.0,
+              "end": 715.0,
+              "duration": 396.0
+            }
+          ],
+          "totalDuration": 396.0,
+          "participants": [
+            {
+              "name": "William Dorling",
+              "company": "Digital Turbine",
+              "role": "speaker"
+            }
+          ],
+          "isPanel": false,
+          "captionsNeeded": "tr",
+          "needsIntroCard": false,
+          "bridge": null,
+          "internal": {
+            "sourceTitle": "Building a Premium Mobile Ecosystem Through Global Alliances",
+            "conference": "dec2025",
+            "sourceKey": "premium_mobile_dec",
+            "durationInRange": true,
+            "flags": [
+              "ENGLISH_SPEECH_needs_turkish_captions"
+            ],
+            "phaseB": {
+              "coldOpen": "ok",
+              "endClean": "yes",
+              "note": "Out-point confirmed at 715s, resolving the 715-vs-724 question. The 9s gap before the next lesson is intentional."
+            }
+          },
+          "status": "phase_b_verified",
+          "learning": {
+            "descriptionTr": "Mobil ekosistem parçalanması karşısında doğrudan ortaklıkların rolü."
+          }
+        },
+        {
+          "id": "5.4",
+          "auditId": "5.5",
+          "title": "Using Alliance Data to Find Audiences and Prove Value",
+          "youtubeId": "w6lz6KDWDCE",
+          "segments": [
+            {
+              "start": 724.0,
+              "end": 1235.0,
+              "duration": 511.0
+            }
+          ],
+          "totalDuration": 511.0,
+          "participants": [
+            {
+              "name": "William Dorling",
+              "company": "Digital Turbine",
+              "role": "speaker"
+            }
+          ],
+          "isPanel": false,
+          "captionsNeeded": "tr",
+          "needsIntroCard": false,
+          "bridge": null,
+          "internal": {
+            "sourceTitle": "Building a Premium Mobile Ecosystem Through Global Alliances",
+            "conference": "dec2025",
+            "sourceKey": "premium_mobile_dec",
+            "durationInRange": true,
+            "flags": [
+              "ENGLISH_SPEECH_needs_turkish_captions",
+              "duration_over_8min"
+            ],
+            "phaseB": {
+              "coldOpen": "ok",
+              "endClean": "yes",
+              "note": "End confirmed clean on re-check."
+            }
+          },
+          "status": "phase_b_verified",
+          "learning": {
+            "descriptionTr": "Ortaklık verisiyle kitle bulma, içgörü üretme ve değeri değerlendirme."
+          }
+        },
+        {
+          "id": "5.5",
+          "auditId": "5.7",
+          "title": "Unlikely and Collective Alliances",
+          "youtubeId": "8R9PM7hJ_K0",
+          "segments": [
+            {
+              "start": 652.0,
+              "end": 923.0,
+              "duration": 271.0
+            }
+          ],
+          "totalDuration": 271.0,
+          "participants": [
+            {
+              "name": "Ece Uslu",
+              "company": "Amazon.com.tr",
+              "role": "speaker"
+            }
+          ],
+          "isPanel": false,
+          "captionsNeeded": "tr",
+          "needsIntroCard": false,
+          "bridge": null,
+          "internal": {
+            "sourceTitle": "The Unforeseen in The Alliances",
+            "conference": "dec2025",
+            "sourceKey": "unforeseen",
+            "durationInRange": true,
+            "flags": [
+              "ENGLISH_SPEECH_needs_turkish_captions"
+            ],
+            "phaseB": {
+              "coldOpen": "ok",
+              "endClean": "yes",
+              "note": "Cold-open concern cleared."
+            }
+          },
+          "status": "phase_b_verified",
+          "learning": {
+            "descriptionTr": "Beklenmedik ve kolektif ittifaklarda küçük katkıların ölçek etkisi."
+          }
+        }
+      ]
+    },
+    {
+      "unit": 6,
+      "name": "Trust",
+      "code": "TRUST",
+      "labelTr": "Ünite 6",
+      "actionLabelTr": "Güveni Kazan",
+      "taglineTr": "Sonuncusu, ama en zor sınav.",
+      "focus": "Content safety, accountability, responsible AI",
+      "introTr": "Programın son ünitesi, AI kullanımını sorumluluk, güven ve toplumsal etki bağlamında ele alır. Sorumlu AI, ilkeleri günlük karar noktalarına uygulamaya dönüştürmeyi gerektirir. Bu ünitede şeffaflık, insan gözetimi, gizlilik ve içerik güvenliği uygulamalarının somut süreç kontrolleriyle nasıl ele alınabileceğini inceleyeceksin. Marka güvenliği ile marka uygunluğunun farklı bağlamlara baktığını; veri olgunluğu, gizlilik ve ölçümün karar süreçleriyle nasıl ilişkilendirilebileceğini değerlendireceksin.",
+      "outcomesTr": [
+        "Sorumlu AI ilkelerinin bir kararda somut kontrol noktasına nasıl dönüştürülebileceğini örnekle açıklayabileceksin.",
+        "Marka güvenliği ile marka uygunluğu arasındaki kapsam farkını ayırt edebileceksin.",
+        "İnsan gözetiminin bir süreçte nasıl tasarlanabileceğini ve hangi soruları gerektirdiğini açıklayabileceksin."
+      ],
+      "watchForTr": "Bir kurum “şeffafız” veya “insan gözetimi var” dediğinde, hangi açıklama, yetki ve kontrol mekanizmasının sunulduğunu sor.",
+      "lessonCount": 5,
+      "lessons": [
+        {
+          "id": "6.1",
+          "auditId": "6.6",
+          "title": "Responsible AI: From Principles to Societal Impact",
+          "youtubeId": "bdPqCY2opUk",
+          "segments": [
+            {
+              "start": 473.0,
+              "end": 663.0,
+              "duration": 190.0
+            },
+            {
+              "start": 1631.0,
+              "end": 2031.0,
+              "duration": 400.0
+            }
+          ],
+          "totalDuration": 590.0,
+          "participants": [
+            {
+              "name": "Selim Yüksel",
+              "company": "Akbank",
+              "role": "panelist"
+            },
+            {
+              "name": "Arda Öztaşkın",
+              "company": "Yapı Kredi",
+              "role": "panelist"
+            },
+            {
+              "name": "Dr. Sertaç Doğanay",
+              "company": null,
+              "role": "moderator",
+              "internalNote": "Internally listed as a technology and sustainability communicator. No company affiliation; render name only."
+            }
+          ],
+          "isPanel": true,
+          "captionsNeeded": null,
+          "needsIntroCard": true,
+          "bridge": "İlkeler ve açıklanabilirlik yalnızca başlangıç noktasıdır. Hesap verebilir yapay zekâ aynı zamanda çeşitli gözetim ve kararlarından kimin dışlanabileceğine dikkat gerektirir.",
+          "internal": {
+            "sourceTitle": "Customer Centric AI",
+            "conference": "dec2025",
+            "sourceKey": "customer_centric",
+            "durationInRange": true,
+            "flags": [
+              "panel",
+              "two_segment_edit_requires_bridge_card",
+              "needs_intro_card"
+            ],
+            "phaseB": {
+              "coldOpen": "ok",
+              "endClean": "yes",
+              "note": "Second in-point CONFIRMED at 1631s, resolving the 1631-vs-1673 question. Segment 1 features Selim Yüksel, segment 2 features Arda Öztaşkın. Opens mid-recording, so an introductory card is required."
+            }
+          },
+          "status": "phase_b_verified",
+          "learning": {
+            "descriptionTr": "Sorumlu AI'ın ilkelerden toplumsal etkiye uzanan uygulama alanları."
+          }
+        },
+        {
+          "id": "6.2",
+          "auditId": "6.7",
+          "title": "Regulation, Transparency and Human Oversight",
+          "youtubeId": "uBhCAZSLMSk",
+          "segments": [
+            {
+              "start": 662.0,
+              "end": 915.0,
+              "duration": 253.0
+            }
+          ],
+          "totalDuration": 253.0,
+          "participants": [
+            {
+              "name": "Özlem Sezgin",
+              "company": "Baysal Sezgin Law Firm",
+              "role": "panelist"
+            },
+            {
+              "name": "Doç. Dr. Dicle Yurdakul",
+              "company": "AU Inova Lab",
+              "role": "moderator"
+            }
+          ],
+          "isPanel": true,
+          "captionsNeeded": null,
+          "needsIntroCard": false,
+          "bridge": null,
+          "internal": {
+            "sourceTitle": "Marketing + Media Alliance (closing panel)",
+            "conference": "dec2025",
+            "sourceKey": "closing_panel",
+            "durationInRange": true,
+            "flags": [
+              "panel",
+              "legal_and_currentness_review"
+            ],
+            "phaseB": {
+              "coldOpen": "ok",
+              "endClean": "yes",
+              "note": ""
+            }
+          },
+          "status": "phase_b_verified",
+          "learning": {
+            "descriptionTr": "Düzenleme, şeffaflık ve insan gözetimiyle ilgili farklı yaklaşım ve uygulamalar."
+          }
+        },
+        {
+          "id": "6.3",
+          "auditId": "6.8",
+          "title": "Privacy, Data Maturity and Measurement",
+          "youtubeId": "uBhCAZSLMSk",
+          "segments": [
+            {
+              "start": 1031.0,
+              "end": 1273.0,
+              "duration": 242.0
+            }
+          ],
+          "totalDuration": 242.0,
+          "participants": [
+            {
+              "name": "Emel Akman",
+              "company": "OMG Türkiye",
+              "role": "panelist"
+            },
+            {
+              "name": "Doç. Dr. Dicle Yurdakul",
+              "company": "AU Inova Lab",
+              "role": "moderator"
+            }
+          ],
+          "isPanel": true,
+          "captionsNeeded": null,
+          "needsIntroCard": false,
+          "bridge": null,
+          "internal": {
+            "sourceTitle": "Marketing + Media Alliance (closing panel)",
+            "conference": "dec2025",
+            "sourceKey": "closing_panel",
+            "durationInRange": true,
+            "flags": [
+              "panel",
+              "verify_statistics"
+            ],
+            "phaseB": {
+              "coldOpen": "ok",
+              "endClean": "yes",
+              "note": "Speaker identity confirmed."
+            }
+          },
+          "status": "phase_b_verified",
+          "learning": {
+            "descriptionTr": "Gizlilik, veri olgunluğu ve ölçümün karar süreçleriyle ilişkisi."
+          }
+        },
+        {
+          "id": "6.4",
+          "auditId": "6.1",
+          "title": "From Brand Safety to Brand Suitability",
+          "youtubeId": "VcTngJM5aEA",
+          "segments": [
+            {
+              "start": 429.96,
+              "end": 760.6,
+              "duration": 330.64
+            }
+          ],
+          "totalDuration": 330.64,
+          "participants": [
+            {
+              "name": "Ekin İlyasoğlu",
+              "company": "Integral Ad Science Türkiye",
+              "role": "panelist"
+            },
+            {
+              "name": "Melis Ertem",
+              "company": "MMA MEA & DACH CEO",
+              "role": "moderator"
+            }
+          ],
+          "isPanel": true,
+          "captionsNeeded": null,
+          "needsIntroCard": true,
+          "bridge": null,
+          "internal": {
+            "sourceTitle": "Content Safety",
+            "conference": "may2026",
+            "sourceKey": "content_safety",
+            "durationInRange": true,
+            "flags": [
+              "panel",
+              "needs_intro_card",
+              "verify_slides_and_statistics"
+            ],
+            "phaseB": {
+              "coldOpen": "ok",
+              "endClean": "yes",
+              "note": "May need an introductory card."
+            }
+          },
+          "status": "phase_b_verified",
+          "learning": {
+            "descriptionTr": "Marka güvenliği ile marka uygunluğu arasındaki fark."
+          }
+        },
+        {
+          "id": "6.5",
+          "auditId": "6.3",
+          "title": "Measuring and Governing Content Safety",
+          "youtubeId": "VcTngJM5aEA",
+          "segments": [
+            {
+              "start": 1038.6,
+              "end": 1302.279,
+              "duration": 263.679
+            }
+          ],
+          "totalDuration": 263.679,
+          "participants": [
+            {
+              "name": "Emir Sanlı",
+              "company": "Tooplay & Goodroll",
+              "role": "panelist"
+            },
+            {
+              "name": "Melis Ertem",
+              "company": "MMA MEA & DACH CEO",
+              "role": "moderator"
+            }
+          ],
+          "isPanel": true,
+          "captionsNeeded": null,
+          "needsIntroCard": false,
+          "bridge": null,
+          "internal": {
+            "sourceTitle": "Content Safety",
+            "conference": "may2026",
+            "sourceKey": "content_safety",
+            "durationInRange": true,
+            "flags": [
+              "panel"
+            ],
+            "phaseB": {
+              "coldOpen": "ok",
+              "endClean": "yes",
+              "note": ""
+            }
+          },
+          "status": "phase_b_verified",
+          "learning": {
+            "descriptionTr": "İçerik güvenliğini ölçmek ve yönetişim içinde ele almak."
+          }
+        }
+      ]
+    }
+  ]
+}

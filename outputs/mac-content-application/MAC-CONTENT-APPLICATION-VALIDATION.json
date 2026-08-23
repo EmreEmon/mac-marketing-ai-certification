@@ -1,0 +1,55 @@
+{
+  "questions": 72,
+  "perUnit": {
+    "Ünite 1 — Hazır Ol (Readiness)": 12,
+    "Ünite 2 — Fark Yarat (Creativity)": 12,
+    "Ünite 3 — Müşteriyi Tanı (Experience)": 12,
+    "Ünite 4 — Büyümeyi Hızlandır (Growth)": 12,
+    "Ünite 5 — Gücünü Birleştir (Alliance)": 12,
+    "Ünite 6 — Güveni Kazan (Trust)": 12
+  },
+  "approved": 48,
+  "blocked": 24,
+  "keysChanged": 0,
+  "safeQuestionsChanged": 0,
+  "wordingPatchesApplied": 45,
+  "lessonMappingsPresent": 72,
+  "types": {
+    "Multi-select — choose 2": 18,
+    "Scenario-based single-select": 24,
+    "Single-select": 18,
+    "True/false": 12
+  },
+  "difficulty": {
+    "Kolay": 23,
+    "Orta": 32,
+    "Zor": 17
+  },
+  "answerPosition": {
+    "singleAndScenario": {
+      "A": 10,
+      "B": 11,
+      "C": 11,
+      "D": 10
+    },
+    "multiSelect": {
+      "A+B": 3,
+      "A+C": 3,
+      "A+D": 3,
+      "B+C": 3,
+      "B+D": 3,
+      "C+D": 3
+    },
+    "trueFalse": {
+      "Doğru": 6,
+      "Yanlış": 6
+    }
+  },
+  "signalingHits": [],
+  "blockedByCategory": {
+    "source-recovery": 7,
+    "legal-currentness": 5,
+    "methodology-statistics": 10,
+    "rights-permissions": 2
+  }
+}

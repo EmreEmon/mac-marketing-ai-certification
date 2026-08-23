@@ -1,0 +1,70 @@
+{
+  "pass": true,
+  "totalQuestions": 72,
+  "totalApproved": 72,
+  "totalBlocked": 0,
+  "approvalByUnit": {
+    "Ünite 1 — Hazır Ol (Readiness)": 12,
+    "Ünite 2 — Fark Yarat (Creativity)": 12,
+    "Ünite 3 — Müşteriyi Tanı (Experience)": 12,
+    "Ünite 4 — Büyümeyi Hızlandır (Growth)": 12,
+    "Ünite 5 — Gücünü Birleştir (Alliance)": 12,
+    "Ünite 6 — Güveni Kazan (Trust)": 12
+  },
+  "questionTypeDistribution": {
+    "Multi-select — choose 2": 18,
+    "Scenario-based single-select": 24,
+    "Single-select": 18,
+    "True/false": 12
+  },
+  "difficultyDistribution": {
+    "Kolay": 23,
+    "Orta": 32,
+    "Zor": 17
+  },
+  "answerPositionDistribution": {
+    "singleAndScenario": {
+      "A": 10,
+      "B": 11,
+      "C": 11,
+      "D": 10
+    },
+    "multiSelectCombinations": {
+      "A+D": 3,
+      "B+D": 3,
+      "A+B": 3,
+      "C+D": 3,
+      "B+C": 3,
+      "A+C": 3
+    },
+    "trueFalse": {
+      "Doğru": 6,
+      "Yanlış": 6
+    }
+  },
+  "answerKeysChanged": [],
+  "stillBlockedIds": [],
+  "blockedByRemainingCategory": {},
+  "approvalStatusDistribution": {
+    "ONAYLANDI — audio-derived transcript": 4,
+    "ONAYLANDI — editöryal düzeltme uygulandı": 24,
+    "ONAYLANDI — external official support": 3,
+    "ONAYLANDI — kaynak destekli": 24,
+    "ONAYLANDI — retained captions": 4,
+    "ONAYLANDI — retained transcript": 13
+  },
+  "approvedRowsWithLessonId": 72,
+  "approvedRowsWithRemediation": 72,
+  "changedQuestionIds": [
+    "U2-Q06",
+    "U2-Q12",
+    "U3-Q05",
+    "U3-Q10",
+    "U6-Q02",
+    "U6-Q07",
+    "U6-Q12"
+  ],
+  "nonTargetQuestionRowsChanged": 0,
+  "assessmentEngineModified": false,
+  "failures": []
+}

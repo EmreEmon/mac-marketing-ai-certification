@@ -1,0 +1,130 @@
+# lesson-2.3 audio-derived transcript
+# source e_uxvfPLBKc retained span 863-1154 seconds
+# model mlx-community/whisper-large-v3-turbo
+
+[14:24-14:25] But there is a pitfall, of course.
+[14:27-14:32] AI creates higher expectations because we can do more at the same time.
+[14:34-14:38] So we need to think about what are we going to do with our time.
+[14:39-14:43] And this extra time can be used for meaningful work and human thinking.
+[14:44-14:46] So slow down where it's important
+[14:46-14:50] and we can focus on improving the quality of our work on a deeper level.
+[14:52-14:54] Data is everywhere.
+[14:54-14:57] But not everyone sees it in a critical way
+[14:57-15:03] because it takes an eye to filter, to focus and to decide on the story it's worth telling.
+[15:03-15:06] Or this can transform to something completely else.
+[15:10-15:13] Christian Kromer is a writer, a Dutch writer.
+[15:13-15:16] And he has a good eye for this.
+[15:17-15:24] And he has an interesting thing to say about our instincts that are human.
+[15:25-15:28] Artificial intelligence isn't just changing our world.
+[15:30-15:34] It's challenging the very essence of what makes us unique.
+[15:34-15:41] When machines can think, learn, and create.
+[15:43-15:45] What remains distinctly human.
+[15:48-15:51] This isn't just another story about technology.
+[15:52-15:54] This is our story.
+[15:55-15:57] Humanity's story.
+[15:58-16:02] As AI handles the cognitive load we've carried for generations,
+[16:04-16:05] we're being called
+[16:05-16:07] to something deeper.
+[16:09-16:11] Something machines can never replicate.
+[16:13-16:14] In this new era,
+[16:15-16:17] our competitive advantage
+[16:17-16:19] isn't in our ability to process,
+[16:20-16:23] but in our capacity to feel,
+[16:23-16:23] to connect,
+[16:23-16:24] to love,
+[16:24-16:25] our emotions,
+[16:26-16:27] our creativity,
+[16:28-16:29] our search for meaning.
+[16:30-16:33] These become our new frontier.
+[16:37-16:38] And in Amsterdam,
+[16:38-16:43] I found an agency that is completely working with AI.
+[16:43-16:45] And this is what they say themselves
+[16:45-16:46] about how they work.
+[16:47-16:49] The agency is called Medusa Medusa,
+[16:49-16:50] and they create
+[16:50-16:52] all their imagery
+[16:52-16:53] by AI,
+[16:53-16:55] and they get commissioned by big brands
+[16:55-16:56] to make these.
+[16:59-17:01] What is so interesting
+[17:01-17:03] is that now machines
+[17:03-17:04] can see what we think.
+[17:05-17:07] So we can't
+[17:07-17:08] not only create
+[17:09-17:11] an Eddie Dalton
+[17:11-17:12] with his music,
+[17:12-17:14] but we can also find out
+[17:14-17:15] how people think
+[17:15-17:16] about this music.
+[17:19-17:20] And AI reads
+[17:20-17:22] thousands of messages
+[17:22-17:23] in a split second,
+[17:24-17:25] and it even can feel
+[17:26-17:28] our emotions.
+[17:29-17:30] And we can learn from that.
+[17:30-17:31] We can make use of that.
+[17:33-17:35] AI understands our experience,
+[17:35-17:36] and in turn,
+[17:36-17:37] we experience it more,
+[17:37-17:38] like reading a book
+[17:38-17:39] about ourselves.
+[17:39-17:40] It's scary,
+[17:40-17:42] because it confronts us
+[17:42-17:43] with our humanity.
+[17:44-17:45] So,
+[17:45-17:47] when machines create,
+[17:47-17:49] the human quality
+[17:49-17:50] becomes
+[17:50-17:51] the most important
+[17:51-17:53] differentiator we have.
+[17:53-17:54] And creativity
+[17:54-17:55] is no longer
+[17:55-17:56] limited by access,
+[17:56-17:57] because we can
+[17:57-17:58] access everything.
+[17:59-17:59] And choosing
+[17:59-18:01] is more important
+[18:01-18:02] than producing.
+[18:05-18:06] So,
+[18:07-18:08] these things,
+[18:09-18:10] like our spontaneity,
+[18:11-18:12] are so important.
+[18:13-18:14] Our empathy,
+[18:15-18:16] that we feel,
+[18:17-18:18] our opinions,
+[18:19-18:20] our personal judgment,
+[18:22-18:23] our curiosity,
+[18:23-18:25] always want
+[18:25-18:26] to find something new,
+[18:28-18:28] and
+[18:28-18:30] the feeling
+[18:30-18:32] of fascination
+[18:32-18:35] when we find something
+[18:35-18:36] that we have never seen before.
+[18:40-18:41] these instincts
+[18:41-18:43] make uncertainty
+[18:43-18:44] beautiful.
+[18:45-18:46] Creativity
+[18:46-18:46] is not
+[18:46-18:48] about producing more.
+[18:49-18:49] It's about
+[18:49-18:51] choosing a direction
+[18:51-18:52] you want to go,
+[18:53-18:54] and then we have
+[18:54-18:54] to remember
+[18:54-18:56] that AI
+[18:56-18:57] will always try
+[18:57-18:58] to make everything
+[18:58-18:59] perfect.
+[18:59-18:59] perfect.
+[19:00-19:01] But we humans
+[19:01-19:02] are not perfect,
+[19:02-19:04] and we will never be.
+[19:05-19:06] And that is something
+[19:06-19:07] we have to cherish,
+[19:07-19:08] because that is exactly
+[19:08-19:09] what makes us unique.
+[19:10-19:11] Thank you.
+[19:11-19:12] Dennis Derong,
+[19:12-19:13] ladies and gentlemen.
+[19:13-19:14] Thank you.

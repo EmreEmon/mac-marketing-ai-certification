@@ -1,0 +1,109 @@
+# lesson-2.2 audio-derived transcript
+# source e_uxvfPLBKc retained span 172-588 seconds
+# model mlx-community/whisper-large-v3-turbo
+
+[02:52-02:58] The artist you just heard is Eddie Dalton, and he's very successful.
+[02:58-03:02] When I heard him for the first time, I was very surprised.
+[03:02-03:04] I loved it. I loved the sound.
+[03:04-03:07] And then I heard, he's completely AI.
+[03:09-03:12] He is created by a musician.
+[03:13-03:15] The lyrics are written by a person,
+[03:16-03:19] but the sound, his voice, is completely AI.
+[03:21-03:23] And you see the comments here on Facebook.
+[03:24-03:25] People are excited.
+[03:26-03:29] Many people don't even care that he's AI.
+[03:29-03:30] They just love the music.
+[03:32-03:38] You see that there are many sentiments on his being.
+[03:40-03:44] It's clear that Eddie Dalton evokes emotion to a greater audience.
+[03:45-03:49] And some people, of course, are disappointed that he's not real.
+[03:49-03:52] Because they can't see him.
+[03:52-03:53] They can't touch him.
+[03:53-03:56] And they can't interview him.
+[03:58-04:01] And therefore, sometimes, it loses meaning for them.
+[04:03-04:08] But what shows it that it is really meaning?
+[04:10-04:14] In this case, the music is enjoyed on deeply personal levels.
+[04:15-04:20] If the process is changed, but the outcome or effect is the same,
+[04:21-04:25] maybe even better does it make it real or less real.
+[04:27-04:31] What is the creative process about anyways?
+[04:33-04:38] AI is sometimes seen as a microwave dinner.
+[04:39-04:41] People say it's plastic.
+[04:42-04:43] It's fast.
+[04:43-04:45] It's slop.
+[04:47-04:53] And sure, when you just throw something in the microwave and you hope for the best,
+[04:53-04:55] you won't get a great meal.
+[04:55-04:57] And I think with AI, it's the same thing.
+[04:59-05:07] If you just throw in AI something and you ask or expect something good to come out of it,
+[05:07-05:10] suddenly, you will be disappointed.
+[05:10-05:14] And it will be digital clutter or what they call AI slop.
+[05:15-05:19] Therefore, we make the comparison with the easy meal.
+[05:21-05:26] The standard for creativity content is not going down, I believe.
+[05:26-05:32] AI slop is not taking over and creativity is not doomed to decline.
+[05:32-05:36] Throughout history, we have seen developments in technology,
+[05:37-05:41] and those changes were an opportunity for new things to come.
+[05:44-05:49] A microwave meal comes in convenient and is created for the today world,
+[05:50-05:52] where everything has to go fast.
+[05:52-05:55] It saves time when we are busy doing other things.
+[05:55-06:02] And you know that these dinners get eventually healthier and better.
+[06:03-06:06] You could say that creativity is relational.
+[06:07-06:11] It's making it work in a context it doesn't belong.
+[06:12-06:18] And AI is just pushing us to think about our creative work in a complete different way.
+[06:20-06:23] Creativity is about challenging technology
+[06:23-06:28] and knowing how to use them in their full potential.
+[06:28-06:31] Making most of an opportunity or more.
+[06:31-06:33] It's not something new.
+[06:34-06:36] In the 19th century,
+[06:38-06:41] beautiful views were captured as paintings.
+[06:43-06:47] They painted landscapes, portraits, very accurate.
+[06:48-06:51] And then photography came.
+[06:52-06:54] But when the photography came,
+[06:55-07:01] and the skill specifically to create that realism was not needed anymore,
+[07:02-07:03] did it end painting?
+[07:05-07:09] Did it end artists to paint?
+[07:10-07:12] Well, not at all.
+[07:13-07:16] Photography forced the art of painting to be different.
+[07:18-07:20] It transformed it completely.
+[07:21-07:23] The colors became very bright.
+[07:24-07:25] The strokes became wild.
+[07:27-07:31] And painting became more about capturing the emotion
+[07:31-07:34] than making it very realistic.
+[07:35-07:37] Painting was forever changed
+[07:37-07:42] by the people who thought outside the rules of creativity in that time.
+[07:42-07:46] And they embodied their human uniqueness.
+[07:47-07:51] Van Gogh was misunderstood in his time.
+[07:52-07:56] And his work was more emotional expression than photographic realism.
+[07:57-08:00] Too bad people recognized this.
+[08:00-08:02] Only when he was years dead.
+[08:03-08:06] He was not understood in his time,
+[08:06-08:10] but he separated himself from the mainstream changes in art,
+[08:10-08:13] up and moved up to something different.
+[08:14-08:17] Now and for the generations to come.
+[08:20-08:22] Photography didn't kill painting,
+[08:22-08:26] and AI does not have to kill creativity, I think.
+[08:26-08:28] The question is,
+[08:29-08:31] where would a mind like Van Gogh
+[08:31-08:33] take us in the area of AI?
+[08:35-08:39] We have to understand then creativity at first.
+[08:41-08:43] And the rules of creativity have to do with doing,
+[08:44-08:47] with choosing and making an idea happen.
+[08:47-08:50] It offers random outcomes,
+[08:50-08:53] but it's still an action-based process.
+[08:55-08:58] And that's where the hesitation sometimes comes in.
+[09:00-09:03] I'm sure that the creators in this room
+[09:04-09:05] know this process.
+[09:05-09:07] The moment that you have an idea,
+[09:08-09:10] and it excites you,
+[09:10-09:12] and you start thinking about it,
+[09:12-09:14] and wondering if it is the good idea,
+[09:14-09:16] or can I have more ideas?
+[09:18-09:19] And it disrupts your thoughts.
+[09:20-09:25] Because actually doing is the biggest step in creativity.
+[09:26-09:28] For me, creativity feels like chaos.
+[09:29-09:30] And on top of that,
+[09:30-09:35] we have many things that limit us as creatives.
+[09:36-09:38] Ideas can be made real,
+[09:39-09:40] depending on our possibilities.
+[09:41-09:42] What we can afford to do,
+[09:42-09:44] how much money we have,
+[09:44-09:46] the amount of time we have,
+[09:46-09:48] and especially the skills.
+[09:48-09:48] Thank you.

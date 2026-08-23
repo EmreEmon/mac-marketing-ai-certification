@@ -1,0 +1,42 @@
+{
+  "pass": true,
+  "reviewed": [
+    "U1-Q05",
+    "U1-Q12",
+    "U2-Q02",
+    "U2-Q03",
+    "U2-Q08",
+    "U2-Q09",
+    "U5-Q09"
+  ],
+  "changedIds": [
+    "U1-Q05",
+    "U1-Q12",
+    "U2-Q02",
+    "U2-Q03",
+    "U2-Q08",
+    "U2-Q09",
+    "U5-Q09"
+  ],
+  "newlyApprovedUnchanged": [],
+  "approvedAfterRewrite": [
+    "U1-Q05",
+    "U1-Q12",
+    "U2-Q02",
+    "U2-Q03",
+    "U2-Q08",
+    "U2-Q09",
+    "U5-Q09"
+  ],
+  "stillBlockedSourceRecovery": [],
+  "totalApproved": 55,
+  "totalBlocked": 17,
+  "blockedByRemainingCategory": {
+    "legalCurrentness": 5,
+    "methodologyStatistics": 10,
+    "rightsPermissions": 2
+  },
+  "answerKeysChanged": 0,
+  "nonTargetQuestionRowsChanged": 0,
+  "failures": []
+}

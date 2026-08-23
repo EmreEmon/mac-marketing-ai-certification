@@ -1,0 +1,7225 @@
+{
+  "lessonId": "2.3",
+  "sourceVideoId": "e_uxvfPLBKc",
+  "retainedSpan": {
+    "start": 863.0,
+    "end": 1154.0
+  },
+  "transcriptionModel": "mlx-community/whisper-large-v3-turbo",
+  "language": "en",
+  "segments": [
+    {
+      "id": 0,
+      "seek": 0,
+      "start": 0.6600000000000013,
+      "end": 2.46,
+      "text": " But there is a pitfall, of course.",
+      "tokens": [
+        50399,
+        583,
+        456,
+        307,
+        257,
+        10147,
+        6691,
+        11,
+        295,
+        1164,
+        13,
+        50490
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.16265095721234332,
+      "compression_ratio": 1.5909090909090908,
+      "no_speech_prob": 6.024260951198457e-12,
+      "words": [
+        {
+          "word": " But",
+          "start": 0.6600000000000013,
+          "end": 1.22,
+          "probability": 0.91162109375,
+          "source_start": 863.66,
+          "source_end": 864.22
+        },
+        {
+          "word": " there",
+          "start": 1.22,
+          "end": 1.34,
+          "probability": 0.970703125,
+          "source_start": 864.22,
+          "source_end": 864.34
+        },
+        {
+          "word": " is",
+          "start": 1.34,
+          "end": 1.48,
+          "probability": 0.98095703125,
+          "source_start": 864.34,
+          "source_end": 864.48
+        },
+        {
+          "word": " a",
+          "start": 1.48,
+          "end": 1.58,
+          "probability": 0.99267578125,
+          "source_start": 864.48,
+          "source_end": 864.58
+        },
+        {
+          "word": " pitfall,",
+          "start": 1.58,
+          "end": 1.98,
+          "probability": 0.9814453125,
+          "source_start": 864.58,
+          "source_end": 864.98
+        },
+        {
+          "word": " of",
+          "start": 2.16,
+          "end": 2.22,
+          "probability": 0.99853515625,
+          "source_start": 865.16,
+          "source_end": 865.22
+        },
+        {
+          "word": " course.",
+          "start": 2.22,
+          "end": 2.46,
+          "probability": 0.9990234375,
+          "source_start": 865.22,
+          "source_end": 865.46
+        }
+      ],
+      "source_start": 863.66,
+      "source_end": 865.46
+    },
+    {
+      "id": 1,
+      "seek": 0,
+      "start": 3.8,
+      "end": 9.46,
+      "text": " AI creates higher expectations because we can do more at the same time.",
+      "tokens": [
+        50560,
+        7318,
+        7829,
+        2946,
+        9843,
+        570,
+        321,
+        393,
+        360,
+        544,
+        412,
+        264,
+        912,
+        565,
+        13,
+        50841
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.16265095721234332,
+      "compression_ratio": 1.5909090909090908,
+      "no_speech_prob": 6.024260951198457e-12,
+      "words": [
+        {
+          "word": " AI",
+          "start": 3.8,
+          "end": 4.12,
+          "probability": 0.955078125,
+          "source_start": 866.8,
+          "source_end": 867.12
+        },
+        {
+          "word": " creates",
+          "start": 4.12,
+          "end": 4.62,
+          "probability": 0.98974609375,
+          "source_start": 867.12,
+          "source_end": 867.62
+        },
+        {
+          "word": " higher",
+          "start": 4.62,
+          "end": 5.18,
+          "probability": 0.77099609375,
+          "source_start": 867.62,
+          "source_end": 868.18
+        },
+        {
+          "word": " expectations",
+          "start": 5.18,
+          "end": 6.04,
+          "probability": 0.9970703125,
+          "source_start": 868.18,
+          "source_end": 869.04
+        },
+        {
+          "word": " because",
+          "start": 6.04,
+          "end": 7.66,
+          "probability": 0.60009765625,
+          "source_start": 869.04,
+          "source_end": 870.66
+        },
+        {
+          "word": " we",
+          "start": 7.66,
+          "end": 7.86,
+          "probability": 0.9990234375,
+          "source_start": 870.66,
+          "source_end": 870.86
+        },
+        {
+          "word": " can",
+          "start": 7.86,
+          "end": 7.98,
+          "probability": 0.9990234375,
+          "source_start": 870.86,
+          "source_end": 870.98
+        },
+        {
+          "word": " do",
+          "start": 7.98,
+          "end": 8.14,
+          "probability": 0.99853515625,
+          "source_start": 870.98,
+          "source_end": 871.14
+        },
+        {
+          "word": " more",
+          "start": 8.14,
+          "end": 8.42,
+          "probability": 0.9990234375,
+          "source_start": 871.14,
+          "source_end": 871.42
+        },
+        {
+          "word": " at",
+          "start": 8.42,
+          "end": 8.78,
+          "probability": 0.99853515625,
+          "source_start": 871.42,
+          "source_end": 871.78
+        },
+        {
+          "word": " the",
+          "start": 8.78,
+          "end": 8.88,
+          "probability": 0.99951171875,
+          "source_start": 871.78,
+          "source_end": 871.88
+        },
+        {
+          "word": " same",
+          "start": 8.88,
+          "end": 9.1,
+          "probability": 0.99951171875,
+          "source_start": 871.88,
+          "source_end": 872.1
+        },
+        {
+          "word": " time.",
+          "start": 9.1,
+          "end": 9.46,
+          "probability": 1.0,
+          "source_start": 872.1,
+          "source_end": 872.46
+        }
+      ],
+      "source_start": 866.8,
+      "source_end": 872.46
+    },
+    {
+      "id": 2,
+      "seek": 0,
+      "start": 10.540000000000001,
+      "end": 15.04,
+      "text": " So we need to think about what are we going to do with our time.",
+      "tokens": [
+        50894,
+        407,
+        321,
+        643,
+        281,
+        519,
+        466,
+        437,
+        366,
+        321,
+        516,
+        281,
+        360,
+        365,
+        527,
+        565,
+        13,
+        51118
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.16265095721234332,
+      "compression_ratio": 1.5909090909090908,
+      "no_speech_prob": 6.024260951198457e-12,
+      "words": [
+        {
+          "word": " So",
+          "start": 10.540000000000001,
+          "end": 11.1,
+          "probability": 0.98291015625,
+          "source_start": 873.54,
+          "source_end": 874.1
+        },
+        {
+          "word": " we",
+          "start": 11.1,
+          "end": 11.26,
+          "probability": 0.900390625,
+          "source_start": 874.1,
+          "source_end": 874.26
+        },
+        {
+          "word": " need",
+          "start": 11.26,
+          "end": 11.42,
+          "probability": 0.99853515625,
+          "source_start": 874.26,
+          "source_end": 874.42
+        },
+        {
+          "word": " to",
+          "start": 11.42,
+          "end": 11.6,
+          "probability": 0.9990234375,
+          "source_start": 874.42,
+          "source_end": 874.6
+        },
+        {
+          "word": " think",
+          "start": 11.6,
+          "end": 11.88,
+          "probability": 0.99951171875,
+          "source_start": 874.6,
+          "source_end": 874.88
+        },
+        {
+          "word": " about",
+          "start": 11.88,
+          "end": 12.22,
+          "probability": 0.9970703125,
+          "source_start": 874.88,
+          "source_end": 875.22
+        },
+        {
+          "word": " what",
+          "start": 12.22,
+          "end": 13.5,
+          "probability": 0.7197265625,
+          "source_start": 875.22,
+          "source_end": 876.5
+        },
+        {
+          "word": " are",
+          "start": 13.5,
+          "end": 13.74,
+          "probability": 0.91259765625,
+          "source_start": 876.5,
+          "source_end": 876.74
+        },
+        {
+          "word": " we",
+          "start": 13.74,
+          "end": 13.86,
+          "probability": 0.99951171875,
+          "source_start": 876.74,
+          "source_end": 876.86
+        },
+        {
+          "word": " going",
+          "start": 13.86,
+          "end": 14.06,
+          "probability": 0.9990234375,
+          "source_start": 876.86,
+          "source_end": 877.06
+        },
+        {
+          "word": " to",
+          "start": 14.06,
+          "end": 14.22,
+          "probability": 0.99951171875,
+          "source_start": 877.06,
+          "source_end": 877.22
+        },
+        {
+          "word": " do",
+          "start": 14.22,
+          "end": 14.4,
+          "probability": 0.99951171875,
+          "source_start": 877.22,
+          "source_end": 877.4
+        },
+        {
+          "word": " with",
+          "start": 14.4,
+          "end": 14.6,
+          "probability": 0.99951171875,
+          "source_start": 877.4,
+          "source_end": 877.6
+        },
+        {
+          "word": " our",
+          "start": 14.6,
+          "end": 14.72,
+          "probability": 1.0,
+          "source_start": 877.6,
+          "source_end": 877.72
+        },
+        {
+          "word": " time.",
+          "start": 14.72,
+          "end": 15.04,
+          "probability": 1.0,
+          "source_start": 877.72,
+          "source_end": 878.04
+        }
+      ],
+      "source_start": 873.54,
+      "source_end": 878.04
+    },
+    {
+      "id": 3,
+      "seek": 0,
+      "start": 15.68,
+      "end": 20.28,
+      "text": " And this extra time can be used for meaningful work and human thinking.",
+      "tokens": [
+        51168,
+        400,
+        341,
+        2857,
+        565,
+        393,
+        312,
+        1143,
+        337,
+        10995,
+        589,
+        293,
+        1952,
+        1953,
+        13,
+        51382
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.16265095721234332,
+      "compression_ratio": 1.5909090909090908,
+      "no_speech_prob": 6.024260951198457e-12,
+      "words": [
+        {
+          "word": " And",
+          "start": 15.68,
+          "end": 16.24,
+          "probability": 0.966796875,
+          "source_start": 878.68,
+          "source_end": 879.24
+        },
+        {
+          "word": " this",
+          "start": 16.24,
+          "end": 16.42,
+          "probability": 0.99951171875,
+          "source_start": 879.24,
+          "source_end": 879.42
+        },
+        {
+          "word": " extra",
+          "start": 16.42,
+          "end": 16.68,
+          "probability": 0.99951171875,
+          "source_start": 879.42,
+          "source_end": 879.68
+        },
+        {
+          "word": " time",
+          "start": 16.68,
+          "end": 17.0,
+          "probability": 1.0,
+          "source_start": 879.68,
+          "source_end": 880.0
+        },
+        {
+          "word": " can",
+          "start": 17.0,
+          "end": 17.24,
+          "probability": 0.99951171875,
+          "source_start": 880.0,
+          "source_end": 880.24
+        },
+        {
+          "word": " be",
+          "start": 17.24,
+          "end": 17.38,
+          "probability": 0.99951171875,
+          "source_start": 880.24,
+          "source_end": 880.38
+        },
+        {
+          "word": " used",
+          "start": 17.38,
+          "end": 17.72,
+          "probability": 0.9990234375,
+          "source_start": 880.38,
+          "source_end": 880.72
+        },
+        {
+          "word": " for",
+          "start": 17.72,
+          "end": 17.9,
+          "probability": 0.99951171875,
+          "source_start": 880.72,
+          "source_end": 880.9
+        },
+        {
+          "word": " meaningful",
+          "start": 17.9,
+          "end": 18.24,
+          "probability": 0.99951171875,
+          "source_start": 880.9,
+          "source_end": 881.24
+        },
+        {
+          "word": " work",
+          "start": 18.24,
+          "end": 18.82,
+          "probability": 1.0,
+          "source_start": 881.24,
+          "source_end": 881.82
+        },
+        {
+          "word": " and",
+          "start": 18.82,
+          "end": 19.64,
+          "probability": 0.990234375,
+          "source_start": 881.82,
+          "source_end": 882.64
+        },
+        {
+          "word": " human",
+          "start": 19.64,
+          "end": 19.9,
+          "probability": 0.99951171875,
+          "source_start": 882.64,
+          "source_end": 882.9
+        },
+        {
+          "word": " thinking.",
+          "start": 19.9,
+          "end": 20.28,
+          "probability": 0.99951171875,
+          "source_start": 882.9,
+          "source_end": 883.28
+        }
+      ],
+      "source_start": 878.68,
+      "source_end": 883.28
+    },
+    {
+      "id": 4,
+      "seek": 0,
+      "start": 20.72,
+      "end": 22.7,
+      "text": " So slow down where it's important",
+      "tokens": [
+        51413,
+        407,
+        2964,
+        760,
+        689,
+        309,
+        311,
+        1021,
+        51504
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.16265095721234332,
+      "compression_ratio": 1.5909090909090908,
+      "no_speech_prob": 6.024260951198457e-12,
+      "words": [
+        {
+          "word": " So",
+          "start": 20.72,
+          "end": 21.28,
+          "probability": 0.998046875,
+          "source_start": 883.72,
+          "source_end": 884.28
+        },
+        {
+          "word": " slow",
+          "start": 21.28,
+          "end": 21.54,
+          "probability": 0.9736328125,
+          "source_start": 884.28,
+          "source_end": 884.54
+        },
+        {
+          "word": " down",
+          "start": 21.54,
+          "end": 21.88,
+          "probability": 0.9990234375,
+          "source_start": 884.54,
+          "source_end": 884.88
+        },
+        {
+          "word": " where",
+          "start": 21.88,
+          "end": 22.14,
+          "probability": 0.99609375,
+          "source_start": 884.88,
+          "source_end": 885.14
+        },
+        {
+          "word": " it's",
+          "start": 22.14,
+          "end": 22.32,
+          "probability": 0.9814453125,
+          "source_start": 885.14,
+          "source_end": 885.32
+        },
+        {
+          "word": " important",
+          "start": 22.32,
+          "end": 22.7,
+          "probability": 1.0,
+          "source_start": 885.32,
+          "source_end": 885.7
+        }
+      ],
+      "source_start": 883.72,
+      "source_end": 885.7
+    },
+    {
+      "id": 5,
+      "seek": 0,
+      "start": 22.7,
+      "end": 27.0,
+      "text": " and we can focus on improving the quality of our work on a deeper level.",
+      "tokens": [
+        51504,
+        293,
+        321,
+        393,
+        1879,
+        322,
+        11470,
+        264,
+        3125,
+        295,
+        527,
+        589,
+        322,
+        257,
+        7731,
+        1496,
+        13,
+        51716
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.16265095721234332,
+      "compression_ratio": 1.5909090909090908,
+      "no_speech_prob": 6.024260951198457e-12,
+      "words": [
+        {
+          "word": " and",
+          "start": 22.7,
+          "end": 23.36,
+          "probability": 0.67822265625,
+          "source_start": 885.7,
+          "source_end": 886.36
+        },
+        {
+          "word": " we",
+          "start": 23.36,
+          "end": 23.48,
+          "probability": 1.0,
+          "source_start": 886.36,
+          "source_end": 886.48
+        },
+        {
+          "word": " can",
+          "start": 23.48,
+          "end": 23.62,
+          "probability": 1.0,
+          "source_start": 886.48,
+          "source_end": 886.62
+        },
+        {
+          "word": " focus",
+          "start": 23.62,
+          "end": 24.0,
+          "probability": 1.0,
+          "source_start": 886.62,
+          "source_end": 887.0
+        },
+        {
+          "word": " on",
+          "start": 24.0,
+          "end": 24.42,
+          "probability": 0.99951171875,
+          "source_start": 887.0,
+          "source_end": 887.42
+        },
+        {
+          "word": " improving",
+          "start": 24.42,
+          "end": 24.8,
+          "probability": 0.99951171875,
+          "source_start": 887.42,
+          "source_end": 887.8
+        },
+        {
+          "word": " the",
+          "start": 24.8,
+          "end": 25.04,
+          "probability": 0.99951171875,
+          "source_start": 887.8,
+          "source_end": 888.04
+        },
+        {
+          "word": " quality",
+          "start": 25.04,
+          "end": 25.38,
+          "probability": 1.0,
+          "source_start": 888.04,
+          "source_end": 888.38
+        },
+        {
+          "word": " of",
+          "start": 25.38,
+          "end": 25.76,
+          "probability": 1.0,
+          "source_start": 888.38,
+          "source_end": 888.76
+        },
+        {
+          "word": " our",
+          "start": 25.76,
+          "end": 25.86,
+          "probability": 0.99951171875,
+          "source_start": 888.76,
+          "source_end": 888.86
+        },
+        {
+          "word": " work",
+          "start": 25.86,
+          "end": 26.16,
+          "probability": 1.0,
+          "source_start": 888.86,
+          "source_end": 889.16
+        },
+        {
+          "word": " on",
+          "start": 26.16,
+          "end": 26.34,
+          "probability": 0.99853515625,
+          "source_start": 889.16,
+          "source_end": 889.34
+        },
+        {
+          "word": " a",
+          "start": 26.34,
+          "end": 26.44,
+          "probability": 1.0,
+          "source_start": 889.34,
+          "source_end": 889.44
+        },
+        {
+          "word": " deeper",
+          "start": 26.44,
+          "end": 26.66,
+          "probability": 0.99951171875,
+          "source_start": 889.44,
+          "source_end": 889.66
+        },
+        {
+          "word": " level.",
+          "start": 26.66,
+          "end": 27.0,
+          "probability": 1.0,
+          "source_start": 889.66,
+          "source_end": 890.0
+        }
+      ],
+      "source_start": 885.7,
+      "source_end": 890.0
+    },
+    {
+      "id": 6,
+      "seek": 2700,
+      "start": 29.24,
+      "end": 30.52,
+      "text": " Data is everywhere.",
+      "tokens": [
+        50365,
+        11888,
+        307,
+        5315,
+        13,
+        50541
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.2138186234694261,
+      "compression_ratio": 1.4894736842105263,
+      "no_speech_prob": 5.058261101642536e-12,
+      "words": [
+        {
+          "word": " Data",
+          "start": 29.24,
+          "end": 29.88,
+          "probability": 0.9794921875,
+          "source_start": 892.24,
+          "source_end": 892.88
+        },
+        {
+          "word": " is",
+          "start": 29.88,
+          "end": 30.14,
+          "probability": 0.99951171875,
+          "source_start": 892.88,
+          "source_end": 893.14
+        },
+        {
+          "word": " everywhere.",
+          "start": 30.14,
+          "end": 30.52,
+          "probability": 0.99951171875,
+          "source_start": 893.14,
+          "source_end": 893.52
+        }
+      ],
+      "source_start": 892.24,
+      "source_end": 893.52
+    },
+    {
+      "id": 7,
+      "seek": 2700,
+      "start": 31.08,
+      "end": 34.3,
+      "text": " But not everyone sees it in a critical way",
+      "tokens": [
+        50593,
+        583,
+        406,
+        1518,
+        8194,
+        309,
+        294,
+        257,
+        4924,
+        636,
+        50731
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.2138186234694261,
+      "compression_ratio": 1.4894736842105263,
+      "no_speech_prob": 5.058261101642536e-12,
+      "words": [
+        {
+          "word": " But",
+          "start": 31.08,
+          "end": 31.72,
+          "probability": 0.9990234375,
+          "source_start": 894.08,
+          "source_end": 894.72
+        },
+        {
+          "word": " not",
+          "start": 31.72,
+          "end": 31.88,
+          "probability": 0.99951171875,
+          "source_start": 894.72,
+          "source_end": 894.88
+        },
+        {
+          "word": " everyone",
+          "start": 31.88,
+          "end": 32.32,
+          "probability": 0.99951171875,
+          "source_start": 894.88,
+          "source_end": 895.32
+        },
+        {
+          "word": " sees",
+          "start": 32.32,
+          "end": 32.82,
+          "probability": 0.9990234375,
+          "source_start": 895.32,
+          "source_end": 895.82
+        },
+        {
+          "word": " it",
+          "start": 32.82,
+          "end": 32.98,
+          "probability": 1.0,
+          "source_start": 895.82,
+          "source_end": 895.98
+        },
+        {
+          "word": " in",
+          "start": 32.98,
+          "end": 33.12,
+          "probability": 0.99951171875,
+          "source_start": 895.98,
+          "source_end": 896.12
+        },
+        {
+          "word": " a",
+          "start": 33.12,
+          "end": 33.28,
+          "probability": 1.0,
+          "source_start": 896.12,
+          "source_end": 896.28
+        },
+        {
+          "word": " critical",
+          "start": 33.28,
+          "end": 33.92,
+          "probability": 0.99951171875,
+          "source_start": 896.28,
+          "source_end": 896.92
+        },
+        {
+          "word": " way",
+          "start": 33.92,
+          "end": 34.3,
+          "probability": 1.0,
+          "source_start": 896.92,
+          "source_end": 897.3
+        }
+      ],
+      "source_start": 894.08,
+      "source_end": 897.3
+    },
+    {
+      "id": 8,
+      "seek": 2700,
+      "start": 34.3,
+      "end": 39.98,
+      "text": " because it takes an eye to filter, to focus and to decide on the story it's worth telling.",
+      "tokens": [
+        50731,
+        570,
+        309,
+        2516,
+        364,
+        3313,
+        281,
+        6608,
+        11,
+        281,
+        1879,
+        293,
+        281,
+        4536,
+        322,
+        264,
+        1657,
+        309,
+        311,
+        3163,
+        3585,
+        13,
+        51016
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.2138186234694261,
+      "compression_ratio": 1.4894736842105263,
+      "no_speech_prob": 5.058261101642536e-12,
+      "words": [
+        {
+          "word": " because",
+          "start": 34.3,
+          "end": 34.88,
+          "probability": 0.452880859375,
+          "source_start": 897.3,
+          "source_end": 897.88
+        },
+        {
+          "word": " it",
+          "start": 34.88,
+          "end": 35.08,
+          "probability": 1.0,
+          "source_start": 897.88,
+          "source_end": 898.08
+        },
+        {
+          "word": " takes",
+          "start": 35.08,
+          "end": 35.34,
+          "probability": 0.99951171875,
+          "source_start": 898.08,
+          "source_end": 898.34
+        },
+        {
+          "word": " an",
+          "start": 35.34,
+          "end": 35.5,
+          "probability": 0.99951171875,
+          "source_start": 898.34,
+          "source_end": 898.5
+        },
+        {
+          "word": " eye",
+          "start": 35.5,
+          "end": 35.66,
+          "probability": 0.99951171875,
+          "source_start": 898.5,
+          "source_end": 898.66
+        },
+        {
+          "word": " to",
+          "start": 35.66,
+          "end": 35.82,
+          "probability": 1.0,
+          "source_start": 898.66,
+          "source_end": 898.82
+        },
+        {
+          "word": " filter,",
+          "start": 35.82,
+          "end": 36.14,
+          "probability": 1.0,
+          "source_start": 898.82,
+          "source_end": 899.14
+        },
+        {
+          "word": " to",
+          "start": 36.38,
+          "end": 36.68,
+          "probability": 0.99853515625,
+          "source_start": 899.38,
+          "source_end": 899.68
+        },
+        {
+          "word": " focus",
+          "start": 36.68,
+          "end": 37.02,
+          "probability": 0.99951171875,
+          "source_start": 899.68,
+          "source_end": 900.02
+        },
+        {
+          "word": " and",
+          "start": 37.02,
+          "end": 37.24,
+          "probability": 0.7548828125,
+          "source_start": 900.02,
+          "source_end": 900.24
+        },
+        {
+          "word": " to",
+          "start": 37.24,
+          "end": 37.38,
+          "probability": 1.0,
+          "source_start": 900.24,
+          "source_end": 900.38
+        },
+        {
+          "word": " decide",
+          "start": 37.38,
+          "end": 37.84,
+          "probability": 0.99951171875,
+          "source_start": 900.38,
+          "source_end": 900.84
+        },
+        {
+          "word": " on",
+          "start": 37.84,
+          "end": 38.72,
+          "probability": 0.91455078125,
+          "source_start": 900.84,
+          "source_end": 901.72
+        },
+        {
+          "word": " the",
+          "start": 38.72,
+          "end": 38.84,
+          "probability": 0.9990234375,
+          "source_start": 901.72,
+          "source_end": 901.84
+        },
+        {
+          "word": " story",
+          "start": 38.84,
+          "end": 39.16,
+          "probability": 1.0,
+          "source_start": 901.84,
+          "source_end": 902.16
+        },
+        {
+          "word": " it's",
+          "start": 39.16,
+          "end": 39.44,
+          "probability": 0.9384765625,
+          "source_start": 902.16,
+          "source_end": 902.44
+        },
+        {
+          "word": " worth",
+          "start": 39.44,
+          "end": 39.66,
+          "probability": 1.0,
+          "source_start": 902.44,
+          "source_end": 902.66
+        },
+        {
+          "word": " telling.",
+          "start": 39.66,
+          "end": 39.98,
+          "probability": 1.0,
+          "source_start": 902.66,
+          "source_end": 902.98
+        }
+      ],
+      "source_start": 897.3,
+      "source_end": 902.98
+    },
+    {
+      "id": 9,
+      "seek": 2700,
+      "start": 40.42,
+      "end": 43.36,
+      "text": " Or this can transform to something completely else.",
+      "tokens": [
+        51051,
+        1610,
+        341,
+        393,
+        4088,
+        281,
+        746,
+        2584,
+        1646,
+        13,
+        51185
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.2138186234694261,
+      "compression_ratio": 1.4894736842105263,
+      "no_speech_prob": 5.058261101642536e-12,
+      "words": [
+        {
+          "word": " Or",
+          "start": 40.42,
+          "end": 41.02,
+          "probability": 0.9990234375,
+          "source_start": 903.42,
+          "source_end": 904.02
+        },
+        {
+          "word": " this",
+          "start": 41.02,
+          "end": 41.24,
+          "probability": 0.99853515625,
+          "source_start": 904.02,
+          "source_end": 904.24
+        },
+        {
+          "word": " can",
+          "start": 41.24,
+          "end": 41.4,
+          "probability": 1.0,
+          "source_start": 904.24,
+          "source_end": 904.4
+        },
+        {
+          "word": " transform",
+          "start": 41.4,
+          "end": 41.82,
+          "probability": 0.9990234375,
+          "source_start": 904.4,
+          "source_end": 904.82
+        },
+        {
+          "word": " to",
+          "start": 41.82,
+          "end": 42.08,
+          "probability": 0.9873046875,
+          "source_start": 904.82,
+          "source_end": 905.08
+        },
+        {
+          "word": " something",
+          "start": 42.08,
+          "end": 42.46,
+          "probability": 1.0,
+          "source_start": 905.08,
+          "source_end": 905.46
+        },
+        {
+          "word": " completely",
+          "start": 42.46,
+          "end": 42.96,
+          "probability": 0.99951171875,
+          "source_start": 905.46,
+          "source_end": 905.96
+        },
+        {
+          "word": " else.",
+          "start": 42.96,
+          "end": 43.36,
+          "probability": 0.9990234375,
+          "source_start": 905.96,
+          "source_end": 906.36
+        }
+      ],
+      "source_start": 903.42,
+      "source_end": 906.36
+    },
+    {
+      "id": 10,
+      "seek": 2700,
+      "start": 46.64,
+      "end": 49.66,
+      "text": " Christian Kromer is a writer, a Dutch writer.",
+      "tokens": [
+        51364,
+        5778,
+        591,
+        4397,
+        260,
+        307,
+        257,
+        9936,
+        11,
+        257,
+        15719,
+        9936,
+        13,
+        51499
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.2138186234694261,
+      "compression_ratio": 1.4894736842105263,
+      "no_speech_prob": 5.058261101642536e-12,
+      "words": [
+        {
+          "word": " Christian",
+          "start": 46.64,
+          "end": 47.28,
+          "probability": 0.9892578125,
+          "source_start": 909.64,
+          "source_end": 910.28
+        },
+        {
+          "word": " Kromer",
+          "start": 47.28,
+          "end": 47.72,
+          "probability": 0.66845703125,
+          "source_start": 910.28,
+          "source_end": 910.72
+        },
+        {
+          "word": " is",
+          "start": 47.72,
+          "end": 47.9,
+          "probability": 0.99951171875,
+          "source_start": 910.72,
+          "source_end": 910.9
+        },
+        {
+          "word": " a",
+          "start": 47.9,
+          "end": 48.3,
+          "probability": 1.0,
+          "source_start": 910.9,
+          "source_end": 911.3
+        },
+        {
+          "word": " writer,",
+          "start": 48.3,
+          "end": 48.86,
+          "probability": 0.9794921875,
+          "source_start": 911.3,
+          "source_end": 911.86
+        },
+        {
+          "word": " a",
+          "start": 49.06,
+          "end": 49.14,
+          "probability": 1.0,
+          "source_start": 912.06,
+          "source_end": 912.14
+        },
+        {
+          "word": " Dutch",
+          "start": 49.14,
+          "end": 49.3,
+          "probability": 0.99951171875,
+          "source_start": 912.14,
+          "source_end": 912.3
+        },
+        {
+          "word": " writer.",
+          "start": 49.3,
+          "end": 49.66,
+          "probability": 1.0,
+          "source_start": 912.3,
+          "source_end": 912.66
+        }
+      ],
+      "source_start": 909.64,
+      "source_end": 912.66
+    },
+    {
+      "id": 11,
+      "seek": 2700,
+      "start": 49.94,
+      "end": 53.22,
+      "text": " And he has a good eye for this.",
+      "tokens": [
+        51526,
+        400,
+        415,
+        575,
+        257,
+        665,
+        3313,
+        337,
+        341,
+        13,
+        51677
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.2138186234694261,
+      "compression_ratio": 1.4894736842105263,
+      "no_speech_prob": 5.058261101642536e-12,
+      "words": [
+        {
+          "word": " And",
+          "start": 49.94,
+          "end": 50.56,
+          "probability": 0.9658203125,
+          "source_start": 912.94,
+          "source_end": 913.56
+        },
+        {
+          "word": " he",
+          "start": 50.56,
+          "end": 50.86,
+          "probability": 1.0,
+          "source_start": 913.56,
+          "source_end": 913.86
+        },
+        {
+          "word": " has",
+          "start": 50.86,
+          "end": 51.82,
+          "probability": 1.0,
+          "source_start": 913.86,
+          "source_end": 914.82
+        },
+        {
+          "word": " a",
+          "start": 51.82,
+          "end": 52.06,
+          "probability": 1.0,
+          "source_start": 914.82,
+          "source_end": 915.06
+        },
+        {
+          "word": " good",
+          "start": 52.06,
+          "end": 52.46,
+          "probability": 1.0,
+          "source_start": 915.06,
+          "source_end": 915.46
+        },
+        {
+          "word": " eye",
+          "start": 52.46,
+          "end": 52.74,
+          "probability": 1.0,
+          "source_start": 915.46,
+          "source_end": 915.74
+        },
+        {
+          "word": " for",
+          "start": 52.74,
+          "end": 52.92,
+          "probability": 0.99951171875,
+          "source_start": 915.74,
+          "source_end": 915.92
+        },
+        {
+          "word": " this.",
+          "start": 52.92,
+          "end": 53.22,
+          "probability": 1.0,
+          "source_start": 915.92,
+          "source_end": 916.22
+        }
+      ],
+      "source_start": 912.94,
+      "source_end": 916.22
+    },
+    {
+      "id": 12,
+      "seek": 5322,
+      "start": 54.18,
+      "end": 60.7,
+      "text": " And he has an interesting thing to say about our instincts that are human.",
+      "tokens": [
+        50365,
+        400,
+        415,
+        575,
+        364,
+        1880,
+        551,
+        281,
+        584,
+        466,
+        527,
+        38997,
+        300,
+        366,
+        1952,
+        13,
+        50741
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.20429640875922309,
+      "compression_ratio": 1.3823529411764706,
+      "no_speech_prob": 1.9676682158631387e-11,
+      "words": [
+        {
+          "word": " And",
+          "start": 54.18,
+          "end": 55.0,
+          "probability": 0.422119140625,
+          "source_start": 917.18,
+          "source_end": 918.0
+        },
+        {
+          "word": " he",
+          "start": 55.0,
+          "end": 55.14,
+          "probability": 0.9775390625,
+          "source_start": 918.0,
+          "source_end": 918.14
+        },
+        {
+          "word": " has",
+          "start": 55.14,
+          "end": 55.38,
+          "probability": 0.99951171875,
+          "source_start": 918.14,
+          "source_end": 918.38
+        },
+        {
+          "word": " an",
+          "start": 55.38,
+          "end": 55.56,
+          "probability": 0.9990234375,
+          "source_start": 918.38,
+          "source_end": 918.56
+        },
+        {
+          "word": " interesting",
+          "start": 55.56,
+          "end": 56.0,
+          "probability": 1.0,
+          "source_start": 918.56,
+          "source_end": 919.0
+        },
+        {
+          "word": " thing",
+          "start": 56.0,
+          "end": 56.42,
+          "probability": 0.99951171875,
+          "source_start": 919.0,
+          "source_end": 919.42
+        },
+        {
+          "word": " to",
+          "start": 56.42,
+          "end": 56.86,
+          "probability": 0.9970703125,
+          "source_start": 919.42,
+          "source_end": 919.86
+        },
+        {
+          "word": " say",
+          "start": 56.86,
+          "end": 57.14,
+          "probability": 1.0,
+          "source_start": 919.86,
+          "source_end": 920.14
+        },
+        {
+          "word": " about",
+          "start": 57.14,
+          "end": 58.8,
+          "probability": 0.873046875,
+          "source_start": 920.14,
+          "source_end": 921.8
+        },
+        {
+          "word": " our",
+          "start": 58.8,
+          "end": 59.04,
+          "probability": 0.99951171875,
+          "source_start": 921.8,
+          "source_end": 922.04
+        },
+        {
+          "word": " instincts",
+          "start": 59.04,
+          "end": 59.56,
+          "probability": 0.99951171875,
+          "source_start": 922.04,
+          "source_end": 922.56
+        },
+        {
+          "word": " that",
+          "start": 59.56,
+          "end": 60.28,
+          "probability": 0.99658203125,
+          "source_start": 922.56,
+          "source_end": 923.28
+        },
+        {
+          "word": " are",
+          "start": 60.28,
+          "end": 60.42,
+          "probability": 0.99951171875,
+          "source_start": 923.28,
+          "source_end": 923.42
+        },
+        {
+          "word": " human.",
+          "start": 60.42,
+          "end": 60.7,
+          "probability": 0.99951171875,
+          "source_start": 923.42,
+          "source_end": 923.7
+        }
+      ],
+      "source_start": 917.18,
+      "source_end": 923.7
+    },
+    {
+      "id": 13,
+      "seek": 5322,
+      "start": 62.2,
+      "end": 65.44,
+      "text": " Artificial intelligence isn't just changing our world.",
+      "tokens": [
+        50831,
+        5735,
+        10371,
+        7599,
+        1943,
+        380,
+        445,
+        4473,
+        527,
+        1002,
+        13,
+        50978
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.20429640875922309,
+      "compression_ratio": 1.3823529411764706,
+      "no_speech_prob": 1.9676682158631387e-11,
+      "words": [
+        {
+          "word": " Artificial",
+          "start": 62.2,
+          "end": 63.02,
+          "probability": 0.9443359375,
+          "source_start": 925.2,
+          "source_end": 926.02
+        },
+        {
+          "word": " intelligence",
+          "start": 63.02,
+          "end": 63.6,
+          "probability": 0.98828125,
+          "source_start": 926.02,
+          "source_end": 926.6
+        },
+        {
+          "word": " isn't",
+          "start": 63.6,
+          "end": 64.06,
+          "probability": 0.998046875,
+          "source_start": 926.6,
+          "source_end": 927.06
+        },
+        {
+          "word": " just",
+          "start": 64.06,
+          "end": 64.26,
+          "probability": 1.0,
+          "source_start": 927.06,
+          "source_end": 927.26
+        },
+        {
+          "word": " changing",
+          "start": 64.26,
+          "end": 64.68,
+          "probability": 0.99951171875,
+          "source_start": 927.26,
+          "source_end": 927.6800000000001
+        },
+        {
+          "word": " our",
+          "start": 64.68,
+          "end": 64.96,
+          "probability": 1.0,
+          "source_start": 927.6800000000001,
+          "source_end": 927.96
+        },
+        {
+          "word": " world.",
+          "start": 64.96,
+          "end": 65.44,
+          "probability": 1.0,
+          "source_start": 927.96,
+          "source_end": 928.44
+        }
+      ],
+      "source_start": 925.2,
+      "source_end": 928.44
+    },
+    {
+      "id": 14,
+      "seek": 5322,
+      "start": 66.88,
+      "end": 70.52,
+      "text": " It's challenging the very essence of what makes us unique.",
+      "tokens": [
+        51056,
+        467,
+        311,
+        7595,
+        264,
+        588,
+        12801,
+        295,
+        437,
+        1669,
+        505,
+        3845,
+        13,
+        51234
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.20429640875922309,
+      "compression_ratio": 1.3823529411764706,
+      "no_speech_prob": 1.9676682158631387e-11,
+      "words": [
+        {
+          "word": " It's",
+          "start": 66.88,
+          "end": 67.7,
+          "probability": 1.0,
+          "source_start": 929.88,
+          "source_end": 930.7
+        },
+        {
+          "word": " challenging",
+          "start": 67.7,
+          "end": 68.14,
+          "probability": 0.99951171875,
+          "source_start": 930.7,
+          "source_end": 931.14
+        },
+        {
+          "word": " the",
+          "start": 68.14,
+          "end": 68.4,
+          "probability": 1.0,
+          "source_start": 931.14,
+          "source_end": 931.4
+        },
+        {
+          "word": " very",
+          "start": 68.4,
+          "end": 68.66,
+          "probability": 1.0,
+          "source_start": 931.4,
+          "source_end": 931.66
+        },
+        {
+          "word": " essence",
+          "start": 68.66,
+          "end": 69.06,
+          "probability": 1.0,
+          "source_start": 931.66,
+          "source_end": 932.06
+        },
+        {
+          "word": " of",
+          "start": 69.06,
+          "end": 69.34,
+          "probability": 1.0,
+          "source_start": 932.06,
+          "source_end": 932.34
+        },
+        {
+          "word": " what",
+          "start": 69.34,
+          "end": 69.52,
+          "probability": 1.0,
+          "source_start": 932.34,
+          "source_end": 932.52
+        },
+        {
+          "word": " makes",
+          "start": 69.52,
+          "end": 69.84,
+          "probability": 0.99951171875,
+          "source_start": 932.52,
+          "source_end": 932.84
+        },
+        {
+          "word": " us",
+          "start": 69.84,
+          "end": 70.04,
+          "probability": 1.0,
+          "source_start": 932.84,
+          "source_end": 933.04
+        },
+        {
+          "word": " unique.",
+          "start": 70.04,
+          "end": 70.52,
+          "probability": 0.99951171875,
+          "source_start": 933.04,
+          "source_end": 933.52
+        }
+      ],
+      "source_start": 929.88,
+      "source_end": 933.52
+    },
+    {
+      "id": 15,
+      "seek": 7052,
+      "start": 70.52,
+      "end": 77.7,
+      "text": " When machines can think, learn, and create.",
+      "tokens": [
+        50365,
+        1133,
+        8379,
+        393,
+        519,
+        11,
+        1466,
+        11,
+        293,
+        1884,
+        13,
+        50727
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.3278963007825486,
+      "compression_ratio": 1.325,
+      "no_speech_prob": 1.2807898838729237e-11,
+      "words": [
+        {
+          "word": " When",
+          "start": 70.52,
+          "end": 72.4,
+          "probability": 0.6962890625,
+          "source_start": 933.52,
+          "source_end": 935.4
+        },
+        {
+          "word": " machines",
+          "start": 72.4,
+          "end": 72.78,
+          "probability": 0.99609375,
+          "source_start": 935.4,
+          "source_end": 935.78
+        },
+        {
+          "word": " can",
+          "start": 72.78,
+          "end": 73.04,
+          "probability": 0.99951171875,
+          "source_start": 935.78,
+          "source_end": 936.04
+        },
+        {
+          "word": " think,",
+          "start": 73.04,
+          "end": 73.54,
+          "probability": 0.99853515625,
+          "source_start": 936.04,
+          "source_end": 936.54
+        },
+        {
+          "word": " learn,",
+          "start": 73.78,
+          "end": 75.36,
+          "probability": 0.9990234375,
+          "source_start": 936.78,
+          "source_end": 938.36
+        },
+        {
+          "word": " and",
+          "start": 75.36,
+          "end": 77.24,
+          "probability": 0.998046875,
+          "source_start": 938.36,
+          "source_end": 940.24
+        },
+        {
+          "word": " create.",
+          "start": 77.24,
+          "end": 77.7,
+          "probability": 0.99658203125,
+          "source_start": 940.24,
+          "source_end": 940.7
+        }
+      ],
+      "source_start": 933.52,
+      "source_end": 940.7
+    },
+    {
+      "id": 16,
+      "seek": 7052,
+      "start": 79.84,
+      "end": 82.34,
+      "text": " What remains distinctly human.",
+      "tokens": [
+        50831,
+        708,
+        7023,
+        10644,
+        356,
+        1952,
+        13,
+        50958
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.3278963007825486,
+      "compression_ratio": 1.325,
+      "no_speech_prob": 1.2807898838729237e-11,
+      "words": [
+        {
+          "word": " What",
+          "start": 79.84,
+          "end": 80.5,
+          "probability": 0.998046875,
+          "source_start": 942.84,
+          "source_end": 943.5
+        },
+        {
+          "word": " remains",
+          "start": 80.5,
+          "end": 81.14,
+          "probability": 0.99951171875,
+          "source_start": 943.5,
+          "source_end": 944.14
+        },
+        {
+          "word": " distinctly",
+          "start": 81.14,
+          "end": 81.96,
+          "probability": 0.9990234375,
+          "source_start": 944.14,
+          "source_end": 944.96
+        },
+        {
+          "word": " human.",
+          "start": 81.96,
+          "end": 82.34,
+          "probability": 0.99951171875,
+          "source_start": 944.96,
+          "source_end": 945.34
+        }
+      ],
+      "source_start": 942.84,
+      "source_end": 945.34
+    },
+    {
+      "id": 17,
+      "seek": 7052,
+      "start": 84.60000000000001,
+      "end": 87.82,
+      "text": " This isn't just another story about technology.",
+      "tokens": [
+        51092,
+        639,
+        1943,
+        380,
+        445,
+        1071,
+        1657,
+        466,
+        2899,
+        13,
+        51232
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.3278963007825486,
+      "compression_ratio": 1.325,
+      "no_speech_prob": 1.2807898838729237e-11,
+      "words": [
+        {
+          "word": " This",
+          "start": 84.60000000000001,
+          "end": 85.78,
+          "probability": 0.9990234375,
+          "source_start": 947.6,
+          "source_end": 948.78
+        },
+        {
+          "word": " isn't",
+          "start": 85.78,
+          "end": 86.0,
+          "probability": 0.99951171875,
+          "source_start": 948.78,
+          "source_end": 949.0
+        },
+        {
+          "word": " just",
+          "start": 86.0,
+          "end": 86.16,
+          "probability": 1.0,
+          "source_start": 949.0,
+          "source_end": 949.16
+        },
+        {
+          "word": " another",
+          "start": 86.16,
+          "end": 86.44,
+          "probability": 0.9990234375,
+          "source_start": 949.16,
+          "source_end": 949.44
+        },
+        {
+          "word": " story",
+          "start": 86.44,
+          "end": 86.86,
+          "probability": 1.0,
+          "source_start": 949.44,
+          "source_end": 949.86
+        },
+        {
+          "word": " about",
+          "start": 86.86,
+          "end": 87.14,
+          "probability": 0.99853515625,
+          "source_start": 949.86,
+          "source_end": 950.14
+        },
+        {
+          "word": " technology.",
+          "start": 87.14,
+          "end": 87.82,
+          "probability": 0.99951171875,
+          "source_start": 950.14,
+          "source_end": 950.8199999999999
+        }
+      ],
+      "source_start": 947.6,
+      "source_end": 950.8199999999999
+    },
+    {
+      "id": 18,
+      "seek": 7052,
+      "start": 88.72,
+      "end": 90.98,
+      "text": " This is our story.",
+      "tokens": [
+        51299,
+        639,
+        307,
+        527,
+        1657,
+        13,
+        51390
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.3278963007825486,
+      "compression_ratio": 1.325,
+      "no_speech_prob": 1.2807898838729237e-11,
+      "words": [
+        {
+          "word": " This",
+          "start": 88.72,
+          "end": 89.9,
+          "probability": 1.0,
+          "source_start": 951.72,
+          "source_end": 952.9
+        },
+        {
+          "word": " is",
+          "start": 89.9,
+          "end": 90.06,
+          "probability": 1.0,
+          "source_start": 952.9,
+          "source_end": 953.06
+        },
+        {
+          "word": " our",
+          "start": 90.06,
+          "end": 90.44,
+          "probability": 0.99853515625,
+          "source_start": 953.06,
+          "source_end": 953.44
+        },
+        {
+          "word": " story.",
+          "start": 90.44,
+          "end": 90.98,
+          "probability": 1.0,
+          "source_start": 953.44,
+          "source_end": 953.98
+        }
+      ],
+      "source_start": 951.72,
+      "source_end": 953.98
+    },
+    {
+      "id": 19,
+      "seek": 7052,
+      "start": 92.44000000000001,
+      "end": 93.88,
+      "text": " Humanity's story.",
+      "tokens": [
+        51478,
+        10294,
+        507,
+        311,
+        1657,
+        13,
+        51536
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.3278963007825486,
+      "compression_ratio": 1.325,
+      "no_speech_prob": 1.2807898838729237e-11,
+      "words": [
+        {
+          "word": " Humanity's",
+          "start": 92.44000000000001,
+          "end": 93.62,
+          "probability": 0.98193359375,
+          "source_start": 955.44,
+          "source_end": 956.62
+        },
+        {
+          "word": " story.",
+          "start": 93.62,
+          "end": 93.88,
+          "probability": 1.0,
+          "source_start": 956.62,
+          "source_end": 956.88
+        }
+      ],
+      "source_start": 955.44,
+      "source_end": 956.88
+    },
+    {
+      "id": 20,
+      "seek": 9388,
+      "start": 95.24,
+      "end": 99.14,
+      "text": " As AI handles the cognitive load we've carried for generations,",
+      "tokens": [
+        50365,
+        1018,
+        7318,
+        18722,
+        264,
+        15605,
+        3677,
+        321,
+        600,
+        9094,
+        337,
+        10593,
+        11,
+        50633
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.3518616906527815,
+      "compression_ratio": 1.4038461538461537,
+      "no_speech_prob": 3.164827427903916e-11,
+      "words": [
+        {
+          "word": " As",
+          "start": 95.24,
+          "end": 96.06,
+          "probability": 0.84228515625,
+          "source_start": 958.24,
+          "source_end": 959.06
+        },
+        {
+          "word": " AI",
+          "start": 96.06,
+          "end": 96.36,
+          "probability": 0.91357421875,
+          "source_start": 959.06,
+          "source_end": 959.36
+        },
+        {
+          "word": " handles",
+          "start": 96.36,
+          "end": 96.8,
+          "probability": 0.99951171875,
+          "source_start": 959.36,
+          "source_end": 959.8
+        },
+        {
+          "word": " the",
+          "start": 96.8,
+          "end": 97.0,
+          "probability": 0.99853515625,
+          "source_start": 959.8,
+          "source_end": 960.0
+        },
+        {
+          "word": " cognitive",
+          "start": 97.0,
+          "end": 97.44,
+          "probability": 0.998046875,
+          "source_start": 960.0,
+          "source_end": 960.44
+        },
+        {
+          "word": " load",
+          "start": 97.44,
+          "end": 97.8,
+          "probability": 1.0,
+          "source_start": 960.44,
+          "source_end": 960.8
+        },
+        {
+          "word": " we've",
+          "start": 97.8,
+          "end": 98.1,
+          "probability": 0.99609375,
+          "source_start": 960.8,
+          "source_end": 961.1
+        },
+        {
+          "word": " carried",
+          "start": 98.1,
+          "end": 98.34,
+          "probability": 1.0,
+          "source_start": 961.1,
+          "source_end": 961.34
+        },
+        {
+          "word": " for",
+          "start": 98.34,
+          "end": 98.56,
+          "probability": 0.998046875,
+          "source_start": 961.34,
+          "source_end": 961.56
+        },
+        {
+          "word": " generations,",
+          "start": 98.56,
+          "end": 99.14,
+          "probability": 1.0,
+          "source_start": 961.56,
+          "source_end": 962.14
+        }
+      ],
+      "source_start": 958.24,
+      "source_end": 962.14
+    },
+    {
+      "id": 21,
+      "seek": 9388,
+      "start": 100.49999999999999,
+      "end": 102.02,
+      "text": " we're being called",
+      "tokens": [
+        50659,
+        321,
+        434,
+        885,
+        1219,
+        50774
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.3518616906527815,
+      "compression_ratio": 1.4038461538461537,
+      "no_speech_prob": 3.164827427903916e-11,
+      "words": [
+        {
+          "word": " we're",
+          "start": 100.49999999999999,
+          "end": 101.32,
+          "probability": 0.9990234375,
+          "source_start": 963.5,
+          "source_end": 964.3199999999999
+        },
+        {
+          "word": " being",
+          "start": 101.32,
+          "end": 101.54,
+          "probability": 1.0,
+          "source_start": 964.3199999999999,
+          "source_end": 964.54
+        },
+        {
+          "word": " called",
+          "start": 101.54,
+          "end": 102.02,
+          "probability": 1.0,
+          "source_start": 964.54,
+          "source_end": 965.02
+        }
+      ],
+      "source_start": 963.5,
+      "source_end": 965.02
+    },
+    {
+      "id": 22,
+      "seek": 9388,
+      "start": 102.02,
+      "end": 104.32,
+      "text": " to something deeper.",
+      "tokens": [
+        50774,
+        281,
+        746,
+        7731,
+        13,
+        50889
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.3518616906527815,
+      "compression_ratio": 1.4038461538461537,
+      "no_speech_prob": 3.164827427903916e-11,
+      "words": [
+        {
+          "word": " to",
+          "start": 102.02,
+          "end": 103.56,
+          "probability": 0.9921875,
+          "source_start": 965.02,
+          "source_end": 966.56
+        },
+        {
+          "word": " something",
+          "start": 103.56,
+          "end": 103.92,
+          "probability": 0.9990234375,
+          "source_start": 966.56,
+          "source_end": 966.92
+        },
+        {
+          "word": " deeper.",
+          "start": 103.92,
+          "end": 104.32,
+          "probability": 0.99853515625,
+          "source_start": 966.92,
+          "source_end": 967.3199999999999
+        }
+      ],
+      "source_start": 965.02,
+      "source_end": 967.3199999999999
+    },
+    {
+      "id": 23,
+      "seek": 9388,
+      "start": 105.62,
+      "end": 108.14,
+      "text": " Something machines can never replicate.",
+      "tokens": [
+        50961,
+        6595,
+        8379,
+        393,
+        1128,
+        25356,
+        13,
+        51078
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.3518616906527815,
+      "compression_ratio": 1.4038461538461537,
+      "no_speech_prob": 3.164827427903916e-11,
+      "words": [
+        {
+          "word": " Something",
+          "start": 105.62,
+          "end": 106.44,
+          "probability": 0.99853515625,
+          "source_start": 968.62,
+          "source_end": 969.44
+        },
+        {
+          "word": " machines",
+          "start": 106.44,
+          "end": 107.06,
+          "probability": 0.99951171875,
+          "source_start": 969.44,
+          "source_end": 970.06
+        },
+        {
+          "word": " can",
+          "start": 107.06,
+          "end": 107.4,
+          "probability": 1.0,
+          "source_start": 970.06,
+          "source_end": 970.4
+        },
+        {
+          "word": " never",
+          "start": 107.4,
+          "end": 107.68,
+          "probability": 0.998046875,
+          "source_start": 970.4,
+          "source_end": 970.6800000000001
+        },
+        {
+          "word": " replicate.",
+          "start": 107.68,
+          "end": 108.14,
+          "probability": 0.99951171875,
+          "source_start": 970.6800000000001,
+          "source_end": 971.14
+        }
+      ],
+      "source_start": 968.62,
+      "source_end": 971.14
+    },
+    {
+      "id": 24,
+      "seek": 9388,
+      "start": 109.8,
+      "end": 111.36,
+      "text": " In this new era,",
+      "tokens": [
+        51172,
+        682,
+        341,
+        777,
+        4249,
+        11,
+        51241
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.3518616906527815,
+      "compression_ratio": 1.4038461538461537,
+      "no_speech_prob": 3.164827427903916e-11,
+      "words": [
+        {
+          "word": " In",
+          "start": 109.8,
+          "end": 110.62,
+          "probability": 0.9990234375,
+          "source_start": 972.8,
+          "source_end": 973.62
+        },
+        {
+          "word": " this",
+          "start": 110.62,
+          "end": 110.8,
+          "probability": 1.0,
+          "source_start": 973.62,
+          "source_end": 973.8
+        },
+        {
+          "word": " new",
+          "start": 110.8,
+          "end": 111.0,
+          "probability": 1.0,
+          "source_start": 973.8,
+          "source_end": 974.0
+        },
+        {
+          "word": " era,",
+          "start": 111.0,
+          "end": 111.36,
+          "probability": 1.0,
+          "source_start": 974.0,
+          "source_end": 974.36
+        }
+      ],
+      "source_start": 972.8,
+      "source_end": 974.36
+    },
+    {
+      "id": 25,
+      "seek": 9388,
+      "start": 112.44,
+      "end": 114.34,
+      "text": " our competitive advantage",
+      "tokens": [
+        51259,
+        527,
+        10043,
+        5002,
+        51395
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.3518616906527815,
+      "compression_ratio": 1.4038461538461537,
+      "no_speech_prob": 3.164827427903916e-11,
+      "words": [
+        {
+          "word": " our",
+          "start": 112.44,
+          "end": 113.26,
+          "probability": 0.9990234375,
+          "source_start": 975.44,
+          "source_end": 976.26
+        },
+        {
+          "word": " competitive",
+          "start": 113.26,
+          "end": 113.8,
+          "probability": 0.99951171875,
+          "source_start": 976.26,
+          "source_end": 976.8
+        },
+        {
+          "word": " advantage",
+          "start": 113.8,
+          "end": 114.34,
+          "probability": 1.0,
+          "source_start": 976.8,
+          "source_end": 977.34
+        }
+      ],
+      "source_start": 975.44,
+      "source_end": 977.34
+    },
+    {
+      "id": 26,
+      "seek": 9388,
+      "start": 114.34,
+      "end": 116.26,
+      "text": " isn't in our ability to process,",
+      "tokens": [
+        51395,
+        1943,
+        380,
+        294,
+        527,
+        3485,
+        281,
+        1399,
+        11,
+        51484
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.3518616906527815,
+      "compression_ratio": 1.4038461538461537,
+      "no_speech_prob": 3.164827427903916e-11,
+      "words": [
+        {
+          "word": " isn't",
+          "start": 114.34,
+          "end": 114.92,
+          "probability": 1.0,
+          "source_start": 977.34,
+          "source_end": 977.92
+        },
+        {
+          "word": " in",
+          "start": 114.92,
+          "end": 115.04,
+          "probability": 1.0,
+          "source_start": 977.92,
+          "source_end": 978.04
+        },
+        {
+          "word": " our",
+          "start": 115.04,
+          "end": 115.24,
+          "probability": 0.99951171875,
+          "source_start": 978.04,
+          "source_end": 978.24
+        },
+        {
+          "word": " ability",
+          "start": 115.24,
+          "end": 115.58,
+          "probability": 0.9990234375,
+          "source_start": 978.24,
+          "source_end": 978.58
+        },
+        {
+          "word": " to",
+          "start": 115.58,
+          "end": 115.82,
+          "probability": 1.0,
+          "source_start": 978.58,
+          "source_end": 978.8199999999999
+        },
+        {
+          "word": " process,",
+          "start": 115.82,
+          "end": 116.26,
+          "probability": 0.99853515625,
+          "source_start": 978.8199999999999,
+          "source_end": 979.26
+        }
+      ],
+      "source_start": 977.34,
+      "source_end": 979.26
+    },
+    {
+      "id": 27,
+      "seek": 11626,
+      "start": 117.16,
+      "end": 119.54,
+      "text": " but in our capacity to feel,",
+      "tokens": [
+        50365,
+        457,
+        294,
+        527,
+        6042,
+        281,
+        841,
+        11,
+        50530
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.3997558925462806,
+      "compression_ratio": 1.3267326732673268,
+      "no_speech_prob": 1.917080209856703e-11,
+      "words": [
+        {
+          "word": " but",
+          "start": 117.16,
+          "end": 117.94,
+          "probability": 0.19921875,
+          "source_start": 980.16,
+          "source_end": 980.94
+        },
+        {
+          "word": " in",
+          "start": 117.94,
+          "end": 118.1,
+          "probability": 0.99609375,
+          "source_start": 980.94,
+          "source_end": 981.1
+        },
+        {
+          "word": " our",
+          "start": 118.1,
+          "end": 118.26,
+          "probability": 0.9990234375,
+          "source_start": 981.1,
+          "source_end": 981.26
+        },
+        {
+          "word": " capacity",
+          "start": 118.26,
+          "end": 118.84,
+          "probability": 0.99755859375,
+          "source_start": 981.26,
+          "source_end": 981.84
+        },
+        {
+          "word": " to",
+          "start": 118.84,
+          "end": 119.12,
+          "probability": 0.998046875,
+          "source_start": 981.84,
+          "source_end": 982.12
+        },
+        {
+          "word": " feel,",
+          "start": 119.12,
+          "end": 119.54,
+          "probability": 0.99853515625,
+          "source_start": 982.12,
+          "source_end": 982.54
+        }
+      ],
+      "source_start": 980.16,
+      "source_end": 982.54
+    },
+    {
+      "id": 28,
+      "seek": 11626,
+      "start": 119.7,
+      "end": 120.2,
+      "text": " to connect,",
+      "tokens": [
+        50538,
+        281,
+        1745,
+        11,
+        50564
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.3997558925462806,
+      "compression_ratio": 1.3267326732673268,
+      "no_speech_prob": 1.917080209856703e-11,
+      "words": [
+        {
+          "word": " to",
+          "start": 119.7,
+          "end": 119.8,
+          "probability": 0.9990234375,
+          "source_start": 982.7,
+          "source_end": 982.8
+        },
+        {
+          "word": " connect,",
+          "start": 119.8,
+          "end": 120.2,
+          "probability": 0.99951171875,
+          "source_start": 982.8,
+          "source_end": 983.2
+        }
+      ],
+      "source_start": 982.7,
+      "source_end": 983.2
+    },
+    {
+      "id": 29,
+      "seek": 11626,
+      "start": 120.22,
+      "end": 120.98,
+      "text": " to love,",
+      "tokens": [
+        50572,
+        281,
+        959,
+        11,
+        50602
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.3997558925462806,
+      "compression_ratio": 1.3267326732673268,
+      "no_speech_prob": 1.917080209856703e-11,
+      "words": [
+        {
+          "word": " to",
+          "start": 120.22,
+          "end": 120.5,
+          "probability": 0.99951171875,
+          "source_start": 983.22,
+          "source_end": 983.5
+        },
+        {
+          "word": " love,",
+          "start": 120.5,
+          "end": 120.98,
+          "probability": 0.9990234375,
+          "source_start": 983.5,
+          "source_end": 983.98
+        }
+      ],
+      "source_start": 983.22,
+      "source_end": 983.98
+    },
+    {
+      "id": 30,
+      "seek": 11626,
+      "start": 121.14,
+      "end": 122.34,
+      "text": " our emotions,",
+      "tokens": [
+        50623,
+        527,
+        8462,
+        11,
+        50671
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.3997558925462806,
+      "compression_ratio": 1.3267326732673268,
+      "no_speech_prob": 1.917080209856703e-11,
+      "words": [
+        {
+          "word": " our",
+          "start": 121.14,
+          "end": 121.82,
+          "probability": 0.9951171875,
+          "source_start": 984.14,
+          "source_end": 984.8199999999999
+        },
+        {
+          "word": " emotions,",
+          "start": 121.82,
+          "end": 122.34,
+          "probability": 0.99853515625,
+          "source_start": 984.8199999999999,
+          "source_end": 985.34
+        }
+      ],
+      "source_start": 984.14,
+      "source_end": 985.34
+    },
+    {
+      "id": 31,
+      "seek": 11626,
+      "start": 122.8,
+      "end": 123.74,
+      "text": " our creativity,",
+      "tokens": [
+        50697,
+        527,
+        12915,
+        11,
+        50741
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.3997558925462806,
+      "compression_ratio": 1.3267326732673268,
+      "no_speech_prob": 1.917080209856703e-11,
+      "words": [
+        {
+          "word": " our",
+          "start": 122.8,
+          "end": 123.04,
+          "probability": 0.99951171875,
+          "source_start": 985.8,
+          "source_end": 986.04
+        },
+        {
+          "word": " creativity,",
+          "start": 123.04,
+          "end": 123.74,
+          "probability": 0.99853515625,
+          "source_start": 986.04,
+          "source_end": 986.74
+        }
+      ],
+      "source_start": 985.8,
+      "source_end": 986.74
+    },
+    {
+      "id": 32,
+      "seek": 11626,
+      "start": 124.64,
+      "end": 126.22,
+      "text": " our search for meaning.",
+      "tokens": [
+        50803,
+        527,
+        3164,
+        337,
+        3620,
+        13,
+        50867
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.3997558925462806,
+      "compression_ratio": 1.3267326732673268,
+      "no_speech_prob": 1.917080209856703e-11,
+      "words": [
+        {
+          "word": " our",
+          "start": 124.64,
+          "end": 125.42,
+          "probability": 0.9990234375,
+          "source_start": 987.64,
+          "source_end": 988.42
+        },
+        {
+          "word": " search",
+          "start": 125.42,
+          "end": 125.7,
+          "probability": 0.99560546875,
+          "source_start": 988.42,
+          "source_end": 988.7
+        },
+        {
+          "word": " for",
+          "start": 125.7,
+          "end": 125.94,
+          "probability": 0.99951171875,
+          "source_start": 988.7,
+          "source_end": 988.94
+        },
+        {
+          "word": " meaning.",
+          "start": 125.94,
+          "end": 126.22,
+          "probability": 0.99951171875,
+          "source_start": 988.94,
+          "source_end": 989.22
+        }
+      ],
+      "source_start": 987.64,
+      "source_end": 989.22
+    },
+    {
+      "id": 33,
+      "seek": 11626,
+      "start": 127.32,
+      "end": 129.6,
+      "text": " These become our new frontier.",
+      "tokens": [
+        50930,
+        1981,
+        1813,
+        527,
+        777,
+        35853,
+        13,
+        51037
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.3997558925462806,
+      "compression_ratio": 1.3267326732673268,
+      "no_speech_prob": 1.917080209856703e-11,
+      "words": [
+        {
+          "word": " These",
+          "start": 127.32,
+          "end": 128.1,
+          "probability": 0.9970703125,
+          "source_start": 990.3199999999999,
+          "source_end": 991.1
+        },
+        {
+          "word": " become",
+          "start": 128.1,
+          "end": 128.52,
+          "probability": 0.99951171875,
+          "source_start": 991.1,
+          "source_end": 991.52
+        },
+        {
+          "word": " our",
+          "start": 128.52,
+          "end": 128.84,
+          "probability": 0.9990234375,
+          "source_start": 991.52,
+          "source_end": 991.84
+        },
+        {
+          "word": " new",
+          "start": 128.84,
+          "end": 129.06,
+          "probability": 0.9951171875,
+          "source_start": 991.84,
+          "source_end": 992.06
+        },
+        {
+          "word": " frontier.",
+          "start": 129.06,
+          "end": 129.6,
+          "probability": 0.99853515625,
+          "source_start": 992.06,
+          "source_end": 992.6
+        }
+      ],
+      "source_start": 990.3199999999999,
+      "source_end": 992.6
+    },
+    {
+      "id": 34,
+      "seek": 12960,
+      "start": 133.92000000000002,
+      "end": 135.04,
+      "text": " And in Amsterdam,",
+      "tokens": [
+        50365,
+        400,
+        294,
+        28291,
+        11,
+        50638
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.29428929548997146,
+      "compression_ratio": 1.5,
+      "no_speech_prob": 2.9945705637413056e-11,
+      "words": [
+        {
+          "word": " And",
+          "start": 133.92000000000002,
+          "end": 134.58,
+          "probability": 0.5087890625,
+          "source_start": 996.9200000000001,
+          "source_end": 997.58
+        },
+        {
+          "word": " in",
+          "start": 134.58,
+          "end": 134.72,
+          "probability": 0.990234375,
+          "source_start": 997.58,
+          "source_end": 997.72
+        },
+        {
+          "word": " Amsterdam,",
+          "start": 134.72,
+          "end": 135.04,
+          "probability": 0.99951171875,
+          "source_start": 997.72,
+          "source_end": 998.04
+        }
+      ],
+      "source_start": 996.9200000000001,
+      "source_end": 998.04
+    },
+    {
+      "id": 35,
+      "seek": 12960,
+      "start": 135.38,
+      "end": 139.66,
+      "text": " I found an agency that is completely working with AI.",
+      "tokens": [
+        50662,
+        286,
+        1352,
+        364,
+        7934,
+        300,
+        307,
+        2584,
+        1364,
+        365,
+        7318,
+        13,
+        50871
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.29428929548997146,
+      "compression_ratio": 1.5,
+      "no_speech_prob": 2.9945705637413056e-11,
+      "words": [
+        {
+          "word": " I",
+          "start": 135.38,
+          "end": 135.88,
+          "probability": 0.9990234375,
+          "source_start": 998.38,
+          "source_end": 998.88
+        },
+        {
+          "word": " found",
+          "start": 135.88,
+          "end": 136.18,
+          "probability": 0.9970703125,
+          "source_start": 998.88,
+          "source_end": 999.1800000000001
+        },
+        {
+          "word": " an",
+          "start": 136.18,
+          "end": 136.4,
+          "probability": 0.9990234375,
+          "source_start": 999.1800000000001,
+          "source_end": 999.4
+        },
+        {
+          "word": " agency",
+          "start": 136.4,
+          "end": 136.74,
+          "probability": 0.99853515625,
+          "source_start": 999.4,
+          "source_end": 999.74
+        },
+        {
+          "word": " that",
+          "start": 136.74,
+          "end": 137.0,
+          "probability": 0.9970703125,
+          "source_start": 999.74,
+          "source_end": 1000.0
+        },
+        {
+          "word": " is",
+          "start": 137.0,
+          "end": 137.18,
+          "probability": 0.99951171875,
+          "source_start": 1000.0,
+          "source_end": 1000.1800000000001
+        },
+        {
+          "word": " completely",
+          "start": 137.18,
+          "end": 137.68,
+          "probability": 0.99609375,
+          "source_start": 1000.1800000000001,
+          "source_end": 1000.6800000000001
+        },
+        {
+          "word": " working",
+          "start": 137.68,
+          "end": 138.54,
+          "probability": 0.99853515625,
+          "source_start": 1000.6800000000001,
+          "source_end": 1001.54
+        },
+        {
+          "word": " with",
+          "start": 138.54,
+          "end": 139.32,
+          "probability": 0.998046875,
+          "source_start": 1001.54,
+          "source_end": 1002.3199999999999
+        },
+        {
+          "word": " AI.",
+          "start": 139.32,
+          "end": 139.66,
+          "probability": 0.9931640625,
+          "source_start": 1002.3199999999999,
+          "source_end": 1002.66
+        }
+      ],
+      "source_start": 998.38,
+      "source_end": 1002.66
+    },
+    {
+      "id": 36,
+      "seek": 12960,
+      "start": 139.94,
+      "end": 141.64,
+      "text": " And this is what they say themselves",
+      "tokens": [
+        50889,
+        400,
+        341,
+        307,
+        437,
+        436,
+        584,
+        2969,
+        50974
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.29428929548997146,
+      "compression_ratio": 1.5,
+      "no_speech_prob": 2.9945705637413056e-11,
+      "words": [
+        {
+          "word": " And",
+          "start": 139.94,
+          "end": 140.24,
+          "probability": 0.9755859375,
+          "source_start": 1002.94,
+          "source_end": 1003.24
+        },
+        {
+          "word": " this",
+          "start": 140.24,
+          "end": 140.38,
+          "probability": 0.99951171875,
+          "source_start": 1003.24,
+          "source_end": 1003.38
+        },
+        {
+          "word": " is",
+          "start": 140.38,
+          "end": 140.48,
+          "probability": 1.0,
+          "source_start": 1003.38,
+          "source_end": 1003.48
+        },
+        {
+          "word": " what",
+          "start": 140.48,
+          "end": 140.62,
+          "probability": 1.0,
+          "source_start": 1003.48,
+          "source_end": 1003.62
+        },
+        {
+          "word": " they",
+          "start": 140.62,
+          "end": 140.8,
+          "probability": 0.9990234375,
+          "source_start": 1003.62,
+          "source_end": 1003.8
+        },
+        {
+          "word": " say",
+          "start": 140.8,
+          "end": 141.24,
+          "probability": 0.9990234375,
+          "source_start": 1003.8,
+          "source_end": 1004.24
+        },
+        {
+          "word": " themselves",
+          "start": 141.24,
+          "end": 141.64,
+          "probability": 0.99755859375,
+          "source_start": 1004.24,
+          "source_end": 1004.64
+        }
+      ],
+      "source_start": 1002.94,
+      "source_end": 1004.64
+    },
+    {
+      "id": 37,
+      "seek": 12960,
+      "start": 141.64,
+      "end": 143.18,
+      "text": " about how they work.",
+      "tokens": [
+        50974,
+        466,
+        577,
+        436,
+        589,
+        13,
+        51046
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.29428929548997146,
+      "compression_ratio": 1.5,
+      "no_speech_prob": 2.9945705637413056e-11,
+      "words": [
+        {
+          "word": " about",
+          "start": 141.64,
+          "end": 142.46,
+          "probability": 0.9921875,
+          "source_start": 1004.64,
+          "source_end": 1005.46
+        },
+        {
+          "word": " how",
+          "start": 142.46,
+          "end": 142.68,
+          "probability": 0.99951171875,
+          "source_start": 1005.46,
+          "source_end": 1005.6800000000001
+        },
+        {
+          "word": " they",
+          "start": 142.68,
+          "end": 142.84,
+          "probability": 0.99951171875,
+          "source_start": 1005.6800000000001,
+          "source_end": 1005.84
+        },
+        {
+          "word": " work.",
+          "start": 142.84,
+          "end": 143.18,
+          "probability": 1.0,
+          "source_start": 1005.84,
+          "source_end": 1006.1800000000001
+        }
+      ],
+      "source_start": 1004.64,
+      "source_end": 1006.1800000000001
+    },
+    {
+      "id": 38,
+      "seek": 12960,
+      "start": 143.82,
+      "end": 145.8,
+      "text": " The agency is called Medusa Medusa,",
+      "tokens": [
+        51097,
+        440,
+        7934,
+        307,
+        1219,
+        3982,
+        20318,
+        3982,
+        20318,
+        11,
+        51173
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.29428929548997146,
+      "compression_ratio": 1.5,
+      "no_speech_prob": 2.9945705637413056e-11,
+      "words": [
+        {
+          "word": " The",
+          "start": 143.82,
+          "end": 144.36,
+          "probability": 0.99951171875,
+          "source_start": 1006.8199999999999,
+          "source_end": 1007.36
+        },
+        {
+          "word": " agency",
+          "start": 144.36,
+          "end": 144.62,
+          "probability": 1.0,
+          "source_start": 1007.36,
+          "source_end": 1007.62
+        },
+        {
+          "word": " is",
+          "start": 144.62,
+          "end": 144.78,
+          "probability": 0.99951171875,
+          "source_start": 1007.62,
+          "source_end": 1007.78
+        },
+        {
+          "word": " called",
+          "start": 144.78,
+          "end": 144.96,
+          "probability": 0.99951171875,
+          "source_start": 1007.78,
+          "source_end": 1007.96
+        },
+        {
+          "word": " Medusa",
+          "start": 144.96,
+          "end": 145.38,
+          "probability": 0.986328125,
+          "source_start": 1007.96,
+          "source_end": 1008.38
+        },
+        {
+          "word": " Medusa,",
+          "start": 145.38,
+          "end": 145.8,
+          "probability": 0.8447265625,
+          "source_start": 1008.38,
+          "source_end": 1008.8
+        }
+      ],
+      "source_start": 1006.8199999999999,
+      "source_end": 1008.8
+    },
+    {
+      "id": 39,
+      "seek": 12960,
+      "start": 145.96,
+      "end": 146.62,
+      "text": " and they create",
+      "tokens": [
+        51181,
+        293,
+        436,
+        1884,
+        51216
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.29428929548997146,
+      "compression_ratio": 1.5,
+      "no_speech_prob": 2.9945705637413056e-11,
+      "words": [
+        {
+          "word": " and",
+          "start": 145.96,
+          "end": 146.02,
+          "probability": 0.99951171875,
+          "source_start": 1008.96,
+          "source_end": 1009.02
+        },
+        {
+          "word": " they",
+          "start": 146.02,
+          "end": 146.16,
+          "probability": 0.99853515625,
+          "source_start": 1009.02,
+          "source_end": 1009.16
+        },
+        {
+          "word": " create",
+          "start": 146.16,
+          "end": 146.62,
+          "probability": 0.9990234375,
+          "source_start": 1009.16,
+          "source_end": 1009.62
+        }
+      ],
+      "source_start": 1008.96,
+      "source_end": 1009.62
+    },
+    {
+      "id": 40,
+      "seek": 12960,
+      "start": 146.62,
+      "end": 148.62,
+      "text": " all their imagery",
+      "tokens": [
+        51216,
+        439,
+        641,
+        24340,
+        51316
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.29428929548997146,
+      "compression_ratio": 1.5,
+      "no_speech_prob": 2.9945705637413056e-11,
+      "words": [
+        {
+          "word": " all",
+          "start": 146.62,
+          "end": 147.9,
+          "probability": 0.99853515625,
+          "source_start": 1009.62,
+          "source_end": 1010.9
+        },
+        {
+          "word": " their",
+          "start": 147.9,
+          "end": 148.1,
+          "probability": 0.99951171875,
+          "source_start": 1010.9,
+          "source_end": 1011.1
+        },
+        {
+          "word": " imagery",
+          "start": 148.1,
+          "end": 148.62,
+          "probability": 0.9990234375,
+          "source_start": 1011.1,
+          "source_end": 1011.62
+        }
+      ],
+      "source_start": 1009.62,
+      "source_end": 1011.62
+    },
+    {
+      "id": 41,
+      "seek": 12960,
+      "start": 148.62,
+      "end": 149.6,
+      "text": " by AI,",
+      "tokens": [
+        51316,
+        538,
+        7318,
+        11,
+        51367
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.29428929548997146,
+      "compression_ratio": 1.5,
+      "no_speech_prob": 2.9945705637413056e-11,
+      "words": [
+        {
+          "word": " by",
+          "start": 148.62,
+          "end": 149.3,
+          "probability": 0.99365234375,
+          "source_start": 1011.62,
+          "source_end": 1012.3
+        },
+        {
+          "word": " AI,",
+          "start": 149.3,
+          "end": 149.6,
+          "probability": 0.99951171875,
+          "source_start": 1012.3,
+          "source_end": 1012.6
+        }
+      ],
+      "source_start": 1011.62,
+      "source_end": 1012.6
+    },
+    {
+      "id": 42,
+      "seek": 12960,
+      "start": 149.74,
+      "end": 152.04,
+      "text": " and they get commissioned by big brands",
+      "tokens": [
+        51375,
+        293,
+        436,
+        483,
+        32372,
+        538,
+        955,
+        11324,
+        51488
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.29428929548997146,
+      "compression_ratio": 1.5,
+      "no_speech_prob": 2.9945705637413056e-11,
+      "words": [
+        {
+          "word": " and",
+          "start": 149.74,
+          "end": 149.8,
+          "probability": 0.99755859375,
+          "source_start": 1012.74,
+          "source_end": 1012.8
+        },
+        {
+          "word": " they",
+          "start": 149.8,
+          "end": 149.96,
+          "probability": 0.99951171875,
+          "source_start": 1012.8,
+          "source_end": 1012.96
+        },
+        {
+          "word": " get",
+          "start": 149.96,
+          "end": 150.34,
+          "probability": 0.99951171875,
+          "source_start": 1012.96,
+          "source_end": 1013.34
+        },
+        {
+          "word": " commissioned",
+          "start": 150.34,
+          "end": 150.9,
+          "probability": 0.998046875,
+          "source_start": 1013.34,
+          "source_end": 1013.9
+        },
+        {
+          "word": " by",
+          "start": 150.9,
+          "end": 151.28,
+          "probability": 1.0,
+          "source_start": 1013.9,
+          "source_end": 1014.28
+        },
+        {
+          "word": " big",
+          "start": 151.28,
+          "end": 151.58,
+          "probability": 0.9990234375,
+          "source_start": 1014.28,
+          "source_end": 1014.58
+        },
+        {
+          "word": " brands",
+          "start": 151.58,
+          "end": 152.04,
+          "probability": 0.99951171875,
+          "source_start": 1014.58,
+          "source_end": 1015.04
+        }
+      ],
+      "source_start": 1012.74,
+      "source_end": 1015.04
+    },
+    {
+      "id": 43,
+      "seek": 12960,
+      "start": 152.04,
+      "end": 153.4,
+      "text": " to make these.",
+      "tokens": [
+        51488,
+        281,
+        652,
+        613,
+        13,
+        51556
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.29428929548997146,
+      "compression_ratio": 1.5,
+      "no_speech_prob": 2.9945705637413056e-11,
+      "words": [
+        {
+          "word": " to",
+          "start": 152.04,
+          "end": 152.82,
+          "probability": 0.99755859375,
+          "source_start": 1015.04,
+          "source_end": 1015.8199999999999
+        },
+        {
+          "word": " make",
+          "start": 152.82,
+          "end": 153.06,
+          "probability": 0.99853515625,
+          "source_start": 1015.8199999999999,
+          "source_end": 1016.06
+        },
+        {
+          "word": " these.",
+          "start": 153.06,
+          "end": 153.4,
+          "probability": 0.98193359375,
+          "source_start": 1016.06,
+          "source_end": 1016.4
+        }
+      ],
+      "source_start": 1015.04,
+      "source_end": 1016.4
+    },
+    {
+      "id": 44,
+      "seek": 15340,
+      "start": 156.38,
+      "end": 157.86,
+      "text": " What is so interesting",
+      "tokens": [
+        50365,
+        708,
+        307,
+        370,
+        1880,
+        50589
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.2230534770271995,
+      "compression_ratio": 1.4829545454545454,
+      "no_speech_prob": 1.1659727003343612e-11,
+      "words": [
+        {
+          "word": " What",
+          "start": 156.38,
+          "end": 157.14,
+          "probability": 0.96826171875,
+          "source_start": 1019.38,
+          "source_end": 1020.14
+        },
+        {
+          "word": " is",
+          "start": 157.14,
+          "end": 157.26,
+          "probability": 0.99951171875,
+          "source_start": 1020.14,
+          "source_end": 1020.26
+        },
+        {
+          "word": " so",
+          "start": 157.26,
+          "end": 157.42,
+          "probability": 0.99951171875,
+          "source_start": 1020.26,
+          "source_end": 1020.42
+        },
+        {
+          "word": " interesting",
+          "start": 157.42,
+          "end": 157.86,
+          "probability": 1.0,
+          "source_start": 1020.42,
+          "source_end": 1020.86
+        }
+      ],
+      "source_start": 1019.38,
+      "source_end": 1020.86
+    },
+    {
+      "id": 45,
+      "seek": 15340,
+      "start": 157.86,
+      "end": 159.82,
+      "text": " is that now machines",
+      "tokens": [
+        50589,
+        307,
+        300,
+        586,
+        8379,
+        50689
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.2230534770271995,
+      "compression_ratio": 1.4829545454545454,
+      "no_speech_prob": 1.1659727003343612e-11,
+      "words": [
+        {
+          "word": " is",
+          "start": 157.86,
+          "end": 158.98,
+          "probability": 0.97265625,
+          "source_start": 1020.86,
+          "source_end": 1021.98
+        },
+        {
+          "word": " that",
+          "start": 158.98,
+          "end": 159.12,
+          "probability": 0.99951171875,
+          "source_start": 1021.98,
+          "source_end": 1022.12
+        },
+        {
+          "word": " now",
+          "start": 159.12,
+          "end": 159.32,
+          "probability": 0.99658203125,
+          "source_start": 1022.12,
+          "source_end": 1022.3199999999999
+        },
+        {
+          "word": " machines",
+          "start": 159.32,
+          "end": 159.82,
+          "probability": 0.99853515625,
+          "source_start": 1022.3199999999999,
+          "source_end": 1022.8199999999999
+        }
+      ],
+      "source_start": 1020.86,
+      "source_end": 1022.8199999999999
+    },
+    {
+      "id": 46,
+      "seek": 15340,
+      "start": 159.82,
+      "end": 161.42,
+      "text": " can see what we think.",
+      "tokens": [
+        50689,
+        393,
+        536,
+        437,
+        321,
+        519,
+        13,
+        50768
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.2230534770271995,
+      "compression_ratio": 1.4829545454545454,
+      "no_speech_prob": 1.1659727003343612e-11,
+      "words": [
+        {
+          "word": " can",
+          "start": 159.82,
+          "end": 160.5,
+          "probability": 0.9990234375,
+          "source_start": 1022.8199999999999,
+          "source_end": 1023.5
+        },
+        {
+          "word": " see",
+          "start": 160.5,
+          "end": 160.74,
+          "probability": 0.99951171875,
+          "source_start": 1023.5,
+          "source_end": 1023.74
+        },
+        {
+          "word": " what",
+          "start": 160.74,
+          "end": 160.94,
+          "probability": 0.99951171875,
+          "source_start": 1023.74,
+          "source_end": 1023.94
+        },
+        {
+          "word": " we",
+          "start": 160.94,
+          "end": 161.1,
+          "probability": 0.91796875,
+          "source_start": 1023.94,
+          "source_end": 1024.1
+        },
+        {
+          "word": " think.",
+          "start": 161.1,
+          "end": 161.42,
+          "probability": 1.0,
+          "source_start": 1024.1,
+          "source_end": 1024.42
+        }
+      ],
+      "source_start": 1022.8199999999999,
+      "source_end": 1024.42
+    },
+    {
+      "id": 47,
+      "seek": 15340,
+      "start": 162.4,
+      "end": 163.68,
+      "text": " So we can't",
+      "tokens": [
+        50828,
+        407,
+        321,
+        393,
+        380,
+        50881
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.2230534770271995,
+      "compression_ratio": 1.4829545454545454,
+      "no_speech_prob": 1.1659727003343612e-11,
+      "words": [
+        {
+          "word": " So",
+          "start": 162.4,
+          "end": 163.16,
+          "probability": 0.98974609375,
+          "source_start": 1025.4,
+          "source_end": 1026.16
+        },
+        {
+          "word": " we",
+          "start": 163.16,
+          "end": 163.3,
+          "probability": 0.9228515625,
+          "source_start": 1026.16,
+          "source_end": 1026.3
+        },
+        {
+          "word": " can't",
+          "start": 163.3,
+          "end": 163.68,
+          "probability": 0.8291015625,
+          "source_start": 1026.3,
+          "source_end": 1026.68
+        }
+      ],
+      "source_start": 1025.4,
+      "source_end": 1026.68
+    },
+    {
+      "id": 48,
+      "seek": 15340,
+      "start": 163.68,
+      "end": 165.4,
+      "text": " not only create",
+      "tokens": [
+        50881,
+        406,
+        787,
+        1884,
+        50968
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.2230534770271995,
+      "compression_ratio": 1.4829545454545454,
+      "no_speech_prob": 1.1659727003343612e-11,
+      "words": [
+        {
+          "word": " not",
+          "start": 163.68,
+          "end": 164.34,
+          "probability": 0.9931640625,
+          "source_start": 1026.68,
+          "source_end": 1027.34
+        },
+        {
+          "word": " only",
+          "start": 164.34,
+          "end": 164.68,
+          "probability": 1.0,
+          "source_start": 1027.34,
+          "source_end": 1027.68
+        },
+        {
+          "word": " create",
+          "start": 164.68,
+          "end": 165.4,
+          "probability": 0.99951171875,
+          "source_start": 1027.68,
+          "source_end": 1028.4
+        }
+      ],
+      "source_start": 1026.68,
+      "source_end": 1028.4
+    },
+    {
+      "id": 49,
+      "seek": 15340,
+      "start": 166.3,
+      "end": 167.84,
+      "text": " an Eddie Dalton",
+      "tokens": [
+        50968,
+        364,
+        23911,
+        17357,
+        1756,
+        51087
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.2230534770271995,
+      "compression_ratio": 1.4829545454545454,
+      "no_speech_prob": 1.1659727003343612e-11,
+      "words": [
+        {
+          "word": " an",
+          "start": 166.3,
+          "end": 167.06,
+          "probability": 0.99609375,
+          "source_start": 1029.3,
+          "source_end": 1030.06
+        },
+        {
+          "word": " Eddie",
+          "start": 167.06,
+          "end": 167.32,
+          "probability": 0.9599609375,
+          "source_start": 1030.06,
+          "source_end": 1030.32
+        },
+        {
+          "word": " Dalton",
+          "start": 167.32,
+          "end": 167.84,
+          "probability": 0.9990234375,
+          "source_start": 1030.32,
+          "source_end": 1030.84
+        }
+      ],
+      "source_start": 1029.3,
+      "source_end": 1030.84
+    },
+    {
+      "id": 50,
+      "seek": 15340,
+      "start": 167.84,
+      "end": 168.72,
+      "text": " with his music,",
+      "tokens": [
+        51087,
+        365,
+        702,
+        1318,
+        11,
+        51133
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.2230534770271995,
+      "compression_ratio": 1.4829545454545454,
+      "no_speech_prob": 1.1659727003343612e-11,
+      "words": [
+        {
+          "word": " with",
+          "start": 167.84,
+          "end": 168.22,
+          "probability": 0.99755859375,
+          "source_start": 1030.84,
+          "source_end": 1031.22
+        },
+        {
+          "word": " his",
+          "start": 168.22,
+          "end": 168.36,
+          "probability": 0.984375,
+          "source_start": 1031.22,
+          "source_end": 1031.3600000000001
+        },
+        {
+          "word": " music,",
+          "start": 168.36,
+          "end": 168.72,
+          "probability": 1.0,
+          "source_start": 1031.3600000000001,
+          "source_end": 1031.72
+        }
+      ],
+      "source_start": 1030.84,
+      "source_end": 1031.72
+    },
+    {
+      "id": 51,
+      "seek": 15340,
+      "start": 168.88,
+      "end": 170.52,
+      "text": " but we can also find out",
+      "tokens": [
+        51152,
+        457,
+        321,
+        393,
+        611,
+        915,
+        484,
+        51223
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.2230534770271995,
+      "compression_ratio": 1.4829545454545454,
+      "no_speech_prob": 1.1659727003343612e-11,
+      "words": [
+        {
+          "word": " but",
+          "start": 168.88,
+          "end": 169.36,
+          "probability": 1.0,
+          "source_start": 1031.88,
+          "source_end": 1032.3600000000001
+        },
+        {
+          "word": " we",
+          "start": 169.36,
+          "end": 169.48,
+          "probability": 1.0,
+          "source_start": 1032.3600000000001,
+          "source_end": 1032.48
+        },
+        {
+          "word": " can",
+          "start": 169.48,
+          "end": 169.64,
+          "probability": 1.0,
+          "source_start": 1032.48,
+          "source_end": 1032.6399999999999
+        },
+        {
+          "word": " also",
+          "start": 169.64,
+          "end": 169.86,
+          "probability": 1.0,
+          "source_start": 1032.6399999999999,
+          "source_end": 1032.8600000000001
+        },
+        {
+          "word": " find",
+          "start": 169.86,
+          "end": 170.22,
+          "probability": 1.0,
+          "source_start": 1032.8600000000001,
+          "source_end": 1033.22
+        },
+        {
+          "word": " out",
+          "start": 170.22,
+          "end": 170.52,
+          "probability": 1.0,
+          "source_start": 1033.22,
+          "source_end": 1033.52
+        }
+      ],
+      "source_start": 1031.88,
+      "source_end": 1033.52
+    },
+    {
+      "id": 52,
+      "seek": 15340,
+      "start": 170.52,
+      "end": 171.84,
+      "text": " how people think",
+      "tokens": [
+        51223,
+        577,
+        561,
+        519,
+        51289
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.2230534770271995,
+      "compression_ratio": 1.4829545454545454,
+      "no_speech_prob": 1.1659727003343612e-11,
+      "words": [
+        {
+          "word": " how",
+          "start": 170.52,
+          "end": 171.24,
+          "probability": 0.99755859375,
+          "source_start": 1033.52,
+          "source_end": 1034.24
+        },
+        {
+          "word": " people",
+          "start": 171.24,
+          "end": 171.5,
+          "probability": 1.0,
+          "source_start": 1034.24,
+          "source_end": 1034.5
+        },
+        {
+          "word": " think",
+          "start": 171.5,
+          "end": 171.84,
+          "probability": 1.0,
+          "source_start": 1034.5,
+          "source_end": 1034.84
+        }
+      ],
+      "source_start": 1033.52,
+      "source_end": 1034.84
+    },
+    {
+      "id": 53,
+      "seek": 15340,
+      "start": 171.84,
+      "end": 173.24,
+      "text": " about this music.",
+      "tokens": [
+        51289,
+        466,
+        341,
+        1318,
+        13,
+        51357
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.2230534770271995,
+      "compression_ratio": 1.4829545454545454,
+      "no_speech_prob": 1.1659727003343612e-11,
+      "words": [
+        {
+          "word": " about",
+          "start": 171.84,
+          "end": 172.4,
+          "probability": 0.99951171875,
+          "source_start": 1034.84,
+          "source_end": 1035.4
+        },
+        {
+          "word": " this",
+          "start": 172.4,
+          "end": 172.82,
+          "probability": 0.98779296875,
+          "source_start": 1035.4,
+          "source_end": 1035.82
+        },
+        {
+          "word": " music.",
+          "start": 172.82,
+          "end": 173.24,
+          "probability": 1.0,
+          "source_start": 1035.82,
+          "source_end": 1036.24
+        }
+      ],
+      "source_start": 1034.84,
+      "source_end": 1036.24
+    },
+    {
+      "id": 54,
+      "seek": 15340,
+      "start": 175.70000000000002,
+      "end": 177.06,
+      "text": " And AI reads",
+      "tokens": [
+        51480,
+        400,
+        7318,
+        15700,
+        51548
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.2230534770271995,
+      "compression_ratio": 1.4829545454545454,
+      "no_speech_prob": 1.1659727003343612e-11,
+      "words": [
+        {
+          "word": " And",
+          "start": 175.5,
+          "end": 175.88,
+          "probability": 0.93994140625,
+          "source_start": 1038.5,
+          "source_end": 1038.88
+        },
+        {
+          "word": " AI",
+          "start": 175.88,
+          "end": 176.64,
+          "probability": 0.99658203125,
+          "source_start": 1038.88,
+          "source_end": 1039.6399999999999
+        },
+        {
+          "word": " reads",
+          "start": 176.64,
+          "end": 177.06,
+          "probability": 0.99951171875,
+          "source_start": 1039.6399999999999,
+          "source_end": 1040.06
+        }
+      ],
+      "source_start": 1038.7,
+      "source_end": 1040.06
+    },
+    {
+      "id": 55,
+      "seek": 15340,
+      "start": 177.06,
+      "end": 178.6,
+      "text": " thousands of messages",
+      "tokens": [
+        51548,
+        5383,
+        295,
+        7897,
+        51625
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.2230534770271995,
+      "compression_ratio": 1.4829545454545454,
+      "no_speech_prob": 1.1659727003343612e-11,
+      "words": [
+        {
+          "word": " thousands",
+          "start": 177.06,
+          "end": 177.66,
+          "probability": 0.99951171875,
+          "source_start": 1040.06,
+          "source_end": 1040.66
+        },
+        {
+          "word": " of",
+          "start": 177.66,
+          "end": 178.14,
+          "probability": 1.0,
+          "source_start": 1040.66,
+          "source_end": 1041.1399999999999
+        },
+        {
+          "word": " messages",
+          "start": 178.14,
+          "end": 178.6,
+          "probability": 0.99951171875,
+          "source_start": 1041.1399999999999,
+          "source_end": 1041.6
+        }
+      ],
+      "source_start": 1040.06,
+      "source_end": 1041.6
+    },
+    {
+      "id": 56,
+      "seek": 15340,
+      "start": 178.6,
+      "end": 180.02,
+      "text": " in a split second,",
+      "tokens": [
+        51625,
+        294,
+        257,
+        7472,
+        1150,
+        11,
+        51699
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.2230534770271995,
+      "compression_ratio": 1.4829545454545454,
+      "no_speech_prob": 1.1659727003343612e-11,
+      "words": [
+        {
+          "word": " in",
+          "start": 178.6,
+          "end": 179.32,
+          "probability": 0.9990234375,
+          "source_start": 1041.6,
+          "source_end": 1042.32
+        },
+        {
+          "word": " a",
+          "start": 179.32,
+          "end": 179.42,
+          "probability": 1.0,
+          "source_start": 1042.32,
+          "source_end": 1042.42
+        },
+        {
+          "word": " split",
+          "start": 179.42,
+          "end": 179.62,
+          "probability": 1.0,
+          "source_start": 1042.42,
+          "source_end": 1042.62
+        },
+        {
+          "word": " second,",
+          "start": 179.62,
+          "end": 180.02,
+          "probability": 0.99462890625,
+          "source_start": 1042.62,
+          "source_end": 1043.02
+        }
+      ],
+      "source_start": 1041.6,
+      "source_end": 1043.02
+    },
+    {
+      "id": 57,
+      "seek": 15340,
+      "start": 180.64000000000001,
+      "end": 181.96,
+      "text": " and it even can feel",
+      "tokens": [
+        51727,
+        293,
+        309,
+        754,
+        393,
+        841,
+        51795
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.2230534770271995,
+      "compression_ratio": 1.4829545454545454,
+      "no_speech_prob": 1.1659727003343612e-11,
+      "words": [
+        {
+          "word": " and",
+          "start": 180.46,
+          "end": 180.84,
+          "probability": 0.99951171875,
+          "source_start": 1043.46,
+          "source_end": 1043.84
+        },
+        {
+          "word": " it",
+          "start": 180.84,
+          "end": 180.98,
+          "probability": 0.99951171875,
+          "source_start": 1043.84,
+          "source_end": 1043.98
+        },
+        {
+          "word": " even",
+          "start": 180.98,
+          "end": 181.28,
+          "probability": 1.0,
+          "source_start": 1043.98,
+          "source_end": 1044.28
+        },
+        {
+          "word": " can",
+          "start": 181.28,
+          "end": 181.52,
+          "probability": 0.99951171875,
+          "source_start": 1044.28,
+          "source_end": 1044.52
+        },
+        {
+          "word": " feel",
+          "start": 181.52,
+          "end": 181.96,
+          "probability": 0.9814453125,
+          "source_start": 1044.52,
+          "source_end": 1044.96
+        }
+      ],
+      "source_start": 1043.64,
+      "source_end": 1044.96
+    },
+    {
+      "id": 58,
+      "seek": 18196,
+      "start": 183.48000000000002,
+      "end": 184.58,
+      "text": " our emotions.",
+      "tokens": [
+        50365,
+        527,
+        8462,
+        13,
+        50500
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.3249067953967173,
+      "compression_ratio": 1.5509259259259258,
+      "no_speech_prob": 8.736506310058623e-12,
+      "words": [
+        {
+          "word": " our",
+          "start": 183.48000000000002,
+          "end": 184.06,
+          "probability": 0.86669921875,
+          "source_start": 1046.48,
+          "source_end": 1047.06
+        },
+        {
+          "word": " emotions.",
+          "start": 184.06,
+          "end": 184.58,
+          "probability": 0.998046875,
+          "source_start": 1047.06,
+          "source_end": 1047.58
+        }
+      ],
+      "source_start": 1046.48,
+      "source_end": 1047.58
+    },
+    {
+      "id": 59,
+      "seek": 18196,
+      "start": 185.64000000000001,
+      "end": 187.08,
+      "text": " And we can learn from that.",
+      "tokens": [
+        50561,
+        400,
+        321,
+        393,
+        1466,
+        490,
+        300,
+        13,
+        50622
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.3249067953967173,
+      "compression_ratio": 1.5509259259259258,
+      "no_speech_prob": 8.736506310058623e-12,
+      "words": [
+        {
+          "word": " And",
+          "start": 185.64000000000001,
+          "end": 186.22,
+          "probability": 0.97265625,
+          "source_start": 1048.64,
+          "source_end": 1049.22
+        },
+        {
+          "word": " we",
+          "start": 186.22,
+          "end": 186.34,
+          "probability": 0.998046875,
+          "source_start": 1049.22,
+          "source_end": 1049.34
+        },
+        {
+          "word": " can",
+          "start": 186.34,
+          "end": 186.46,
+          "probability": 1.0,
+          "source_start": 1049.34,
+          "source_end": 1049.46
+        },
+        {
+          "word": " learn",
+          "start": 186.46,
+          "end": 186.66,
+          "probability": 1.0,
+          "source_start": 1049.46,
+          "source_end": 1049.66
+        },
+        {
+          "word": " from",
+          "start": 186.66,
+          "end": 186.86,
+          "probability": 1.0,
+          "source_start": 1049.66,
+          "source_end": 1049.8600000000001
+        },
+        {
+          "word": " that.",
+          "start": 186.86,
+          "end": 187.08,
+          "probability": 1.0,
+          "source_start": 1049.8600000000001,
+          "source_end": 1050.08
+        }
+      ],
+      "source_start": 1048.64,
+      "source_end": 1050.08
+    },
+    {
+      "id": 60,
+      "seek": 18196,
+      "start": 187.32,
+      "end": 188.28,
+      "text": " We can make use of that.",
+      "tokens": [
+        50632,
+        492,
+        393,
+        652,
+        764,
+        295,
+        300,
+        13,
+        50682
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.3249067953967173,
+      "compression_ratio": 1.5509259259259258,
+      "no_speech_prob": 8.736506310058623e-12,
+      "words": [
+        {
+          "word": " We",
+          "start": 187.32,
+          "end": 187.38,
+          "probability": 0.99853515625,
+          "source_start": 1050.32,
+          "source_end": 1050.38
+        },
+        {
+          "word": " can",
+          "start": 187.38,
+          "end": 187.52,
+          "probability": 0.99951171875,
+          "source_start": 1050.38,
+          "source_end": 1050.52
+        },
+        {
+          "word": " make",
+          "start": 187.52,
+          "end": 187.68,
+          "probability": 0.99951171875,
+          "source_start": 1050.52,
+          "source_end": 1050.68
+        },
+        {
+          "word": " use",
+          "start": 187.68,
+          "end": 187.9,
+          "probability": 1.0,
+          "source_start": 1050.68,
+          "source_end": 1050.9
+        },
+        {
+          "word": " of",
+          "start": 187.9,
+          "end": 188.06,
+          "probability": 1.0,
+          "source_start": 1050.9,
+          "source_end": 1051.06
+        },
+        {
+          "word": " that.",
+          "start": 188.06,
+          "end": 188.28,
+          "probability": 1.0,
+          "source_start": 1051.06,
+          "source_end": 1051.28
+        }
+      ],
+      "source_start": 1050.32,
+      "source_end": 1051.28
+    },
+    {
+      "id": 61,
+      "seek": 18196,
+      "start": 190.10000000000002,
+      "end": 192.06,
+      "text": " AI understands our experience,",
+      "tokens": [
+        50776,
+        7318,
+        15146,
+        527,
+        1752,
+        11,
+        50873
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.3249067953967173,
+      "compression_ratio": 1.5509259259259258,
+      "no_speech_prob": 8.736506310058623e-12,
+      "words": [
+        {
+          "word": " AI",
+          "start": 190.10000000000002,
+          "end": 190.68,
+          "probability": 0.98046875,
+          "source_start": 1053.1,
+          "source_end": 1053.68
+        },
+        {
+          "word": " understands",
+          "start": 190.68,
+          "end": 191.26,
+          "probability": 0.9990234375,
+          "source_start": 1053.68,
+          "source_end": 1054.26
+        },
+        {
+          "word": " our",
+          "start": 191.26,
+          "end": 191.54,
+          "probability": 0.99951171875,
+          "source_start": 1054.26,
+          "source_end": 1054.54
+        },
+        {
+          "word": " experience,",
+          "start": 191.54,
+          "end": 192.06,
+          "probability": 0.9990234375,
+          "source_start": 1054.54,
+          "source_end": 1055.06
+        }
+      ],
+      "source_start": 1053.1,
+      "source_end": 1055.06
+    },
+    {
+      "id": 62,
+      "seek": 18196,
+      "start": 192.26,
+      "end": 192.8,
+      "text": " and in turn,",
+      "tokens": [
+        50887,
+        293,
+        294,
+        1261,
+        11,
+        50909
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.3249067953967173,
+      "compression_ratio": 1.5509259259259258,
+      "no_speech_prob": 8.736506310058623e-12,
+      "words": [
+        {
+          "word": " and",
+          "start": 192.26,
+          "end": 192.48,
+          "probability": 0.99951171875,
+          "source_start": 1055.26,
+          "source_end": 1055.48
+        },
+        {
+          "word": " in",
+          "start": 192.48,
+          "end": 192.6,
+          "probability": 0.99267578125,
+          "source_start": 1055.48,
+          "source_end": 1055.6
+        },
+        {
+          "word": " turn,",
+          "start": 192.6,
+          "end": 192.8,
+          "probability": 0.9990234375,
+          "source_start": 1055.6,
+          "source_end": 1055.8
+        }
+      ],
+      "source_start": 1055.26,
+      "source_end": 1055.8
+    },
+    {
+      "id": 63,
+      "seek": 18196,
+      "start": 192.92,
+      "end": 193.94,
+      "text": " we experience it more,",
+      "tokens": [
+        50914,
+        321,
+        1752,
+        309,
+        544,
+        11,
+        50965
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.3249067953967173,
+      "compression_ratio": 1.5509259259259258,
+      "no_speech_prob": 8.736506310058623e-12,
+      "words": [
+        {
+          "word": " we",
+          "start": 192.92,
+          "end": 193.0,
+          "probability": 0.99951171875,
+          "source_start": 1055.92,
+          "source_end": 1056.0
+        },
+        {
+          "word": " experience",
+          "start": 193.0,
+          "end": 193.46,
+          "probability": 0.99951171875,
+          "source_start": 1056.0,
+          "source_end": 1056.46
+        },
+        {
+          "word": " it",
+          "start": 193.46,
+          "end": 193.68,
+          "probability": 1.0,
+          "source_start": 1056.46,
+          "source_end": 1056.68
+        },
+        {
+          "word": " more,",
+          "start": 193.68,
+          "end": 193.94,
+          "probability": 1.0,
+          "source_start": 1056.68,
+          "source_end": 1056.94
+        }
+      ],
+      "source_start": 1055.92,
+      "source_end": 1056.94
+    },
+    {
+      "id": 64,
+      "seek": 18196,
+      "start": 194.16,
+      "end": 194.98,
+      "text": " like reading a book",
+      "tokens": [
+        50976,
+        411,
+        3760,
+        257,
+        1446,
+        51017
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.3249067953967173,
+      "compression_ratio": 1.5509259259259258,
+      "no_speech_prob": 8.736506310058623e-12,
+      "words": [
+        {
+          "word": " like",
+          "start": 194.16,
+          "end": 194.42,
+          "probability": 0.9990234375,
+          "source_start": 1057.16,
+          "source_end": 1057.42
+        },
+        {
+          "word": " reading",
+          "start": 194.42,
+          "end": 194.66,
+          "probability": 0.99951171875,
+          "source_start": 1057.42,
+          "source_end": 1057.66
+        },
+        {
+          "word": " a",
+          "start": 194.66,
+          "end": 194.82,
+          "probability": 1.0,
+          "source_start": 1057.66,
+          "source_end": 1057.82
+        },
+        {
+          "word": " book",
+          "start": 194.82,
+          "end": 194.98,
+          "probability": 1.0,
+          "source_start": 1057.82,
+          "source_end": 1057.98
+        }
+      ],
+      "source_start": 1057.16,
+      "source_end": 1057.98
+    },
+    {
+      "id": 65,
+      "seek": 18196,
+      "start": 194.98,
+      "end": 195.68,
+      "text": " about ourselves.",
+      "tokens": [
+        51017,
+        466,
+        4175,
+        13,
+        51055
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.3249067953967173,
+      "compression_ratio": 1.5509259259259258,
+      "no_speech_prob": 8.736506310058623e-12,
+      "words": [
+        {
+          "word": " about",
+          "start": 194.98,
+          "end": 195.24,
+          "probability": 0.99951171875,
+          "source_start": 1057.98,
+          "source_end": 1058.24
+        },
+        {
+          "word": " ourselves.",
+          "start": 195.24,
+          "end": 195.68,
+          "probability": 1.0,
+          "source_start": 1058.24,
+          "source_end": 1058.68
+        }
+      ],
+      "source_start": 1057.98,
+      "source_end": 1058.68
+    },
+    {
+      "id": 66,
+      "seek": 18196,
+      "start": 196.28000000000003,
+      "end": 197.22,
+      "text": " It's scary,",
+      "tokens": [
+        51092,
+        467,
+        311,
+        6958,
+        11,
+        51130
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.3249067953967173,
+      "compression_ratio": 1.5509259259259258,
+      "no_speech_prob": 8.736506310058623e-12,
+      "words": [
+        {
+          "word": " It's",
+          "start": 196.28000000000003,
+          "end": 196.86,
+          "probability": 0.99609375,
+          "source_start": 1059.28,
+          "source_end": 1059.8600000000001
+        },
+        {
+          "word": " scary,",
+          "start": 196.86,
+          "end": 197.22,
+          "probability": 0.99951171875,
+          "source_start": 1059.8600000000001,
+          "source_end": 1060.22
+        }
+      ],
+      "source_start": 1059.28,
+      "source_end": 1060.22
+    },
+    {
+      "id": 67,
+      "seek": 18196,
+      "start": 197.28,
+      "end": 198.5,
+      "text": " because it confronts us",
+      "tokens": [
+        51138,
+        570,
+        309,
+        12422,
+        82,
+        505,
+        51194
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.3249067953967173,
+      "compression_ratio": 1.5509259259259258,
+      "no_speech_prob": 8.736506310058623e-12,
+      "words": [
+        {
+          "word": " because",
+          "start": 197.28,
+          "end": 197.7,
+          "probability": 0.99951171875,
+          "source_start": 1060.28,
+          "source_end": 1060.7
+        },
+        {
+          "word": " it",
+          "start": 197.7,
+          "end": 197.86,
+          "probability": 0.99951171875,
+          "source_start": 1060.7,
+          "source_end": 1060.8600000000001
+        },
+        {
+          "word": " confronts",
+          "start": 197.86,
+          "end": 198.32,
+          "probability": 0.99951171875,
+          "source_start": 1060.8600000000001,
+          "source_end": 1061.32
+        },
+        {
+          "word": " us",
+          "start": 198.32,
+          "end": 198.5,
+          "probability": 0.99853515625,
+          "source_start": 1061.32,
+          "source_end": 1061.5
+        }
+      ],
+      "source_start": 1060.28,
+      "source_end": 1061.5
+    },
+    {
+      "id": 68,
+      "seek": 18196,
+      "start": 198.5,
+      "end": 199.82,
+      "text": " with our humanity.",
+      "tokens": [
+        51194,
+        365,
+        527,
+        10243,
+        13,
+        51261
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.3249067953967173,
+      "compression_ratio": 1.5509259259259258,
+      "no_speech_prob": 8.736506310058623e-12,
+      "words": [
+        {
+          "word": " with",
+          "start": 198.5,
+          "end": 199.12,
+          "probability": 0.99951171875,
+          "source_start": 1061.5,
+          "source_end": 1062.12
+        },
+        {
+          "word": " our",
+          "start": 199.12,
+          "end": 199.34,
+          "probability": 1.0,
+          "source_start": 1062.12,
+          "source_end": 1062.34
+        },
+        {
+          "word": " humanity.",
+          "start": 199.34,
+          "end": 199.82,
+          "probability": 0.9453125,
+          "source_start": 1062.34,
+          "source_end": 1062.82
+        }
+      ],
+      "source_start": 1061.5,
+      "source_end": 1062.82
+    },
+    {
+      "id": 69,
+      "seek": 18196,
+      "start": 201.36,
+      "end": 201.94,
+      "text": " So,",
+      "tokens": [
+        51344,
+        407,
+        11,
+        51368
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.3249067953967173,
+      "compression_ratio": 1.5509259259259258,
+      "no_speech_prob": 8.736506310058623e-12,
+      "words": [
+        {
+          "word": " So,",
+          "start": 201.36,
+          "end": 201.94,
+          "probability": 0.9873046875,
+          "source_start": 1064.3600000000001,
+          "source_end": 1064.94
+        }
+      ],
+      "source_start": 1064.3600000000001,
+      "source_end": 1064.94
+    },
+    {
+      "id": 70,
+      "seek": 18196,
+      "start": 202.24,
+      "end": 203.54,
+      "text": " when machines create,",
+      "tokens": [
+        51380,
+        562,
+        8379,
+        1884,
+        11,
+        51447
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.3249067953967173,
+      "compression_ratio": 1.5509259259259258,
+      "no_speech_prob": 8.736506310058623e-12,
+      "words": [
+        {
+          "word": " when",
+          "start": 202.24,
+          "end": 202.54,
+          "probability": 0.9990234375,
+          "source_start": 1065.24,
+          "source_end": 1065.54
+        },
+        {
+          "word": " machines",
+          "start": 202.54,
+          "end": 203.04,
+          "probability": 0.99951171875,
+          "source_start": 1065.54,
+          "source_end": 1066.04
+        },
+        {
+          "word": " create,",
+          "start": 203.04,
+          "end": 203.54,
+          "probability": 0.99853515625,
+          "source_start": 1066.04,
+          "source_end": 1066.54
+        }
+      ],
+      "source_start": 1065.24,
+      "source_end": 1066.54
+    },
+    {
+      "id": 71,
+      "seek": 18196,
+      "start": 204.22,
+      "end": 205.58,
+      "text": " the human quality",
+      "tokens": [
+        51492,
+        264,
+        1952,
+        3125,
+        51548
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.3249067953967173,
+      "compression_ratio": 1.5509259259259258,
+      "no_speech_prob": 8.736506310058623e-12,
+      "words": [
+        {
+          "word": " the",
+          "start": 204.22,
+          "end": 204.7,
+          "probability": 0.99853515625,
+          "source_start": 1067.22,
+          "source_end": 1067.7
+        },
+        {
+          "word": " human",
+          "start": 204.7,
+          "end": 204.96,
+          "probability": 0.99951171875,
+          "source_start": 1067.7,
+          "source_end": 1067.96
+        },
+        {
+          "word": " quality",
+          "start": 204.96,
+          "end": 205.58,
+          "probability": 0.99951171875,
+          "source_start": 1067.96,
+          "source_end": 1068.58
+        }
+      ],
+      "source_start": 1067.22,
+      "source_end": 1068.58
+    },
+    {
+      "id": 72,
+      "seek": 18196,
+      "start": 206.3,
+      "end": 206.88,
+      "text": " becomes",
+      "tokens": [
+        51548,
+        3643,
+        51618
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.3249067953967173,
+      "compression_ratio": 1.5509259259259258,
+      "no_speech_prob": 8.736506310058623e-12,
+      "words": [
+        {
+          "word": " becomes",
+          "start": 206.3,
+          "end": 206.88,
+          "probability": 0.99658203125,
+          "source_start": 1069.3,
+          "source_end": 1069.88
+        }
+      ],
+      "source_start": 1069.3,
+      "source_end": 1069.88
+    },
+    {
+      "id": 73,
+      "seek": 18196,
+      "start": 206.88,
+      "end": 208.4,
+      "text": " the most important",
+      "tokens": [
+        51618,
+        264,
+        881,
+        1021,
+        51687
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.3249067953967173,
+      "compression_ratio": 1.5509259259259258,
+      "no_speech_prob": 8.736506310058623e-12,
+      "words": [
+        {
+          "word": " the",
+          "start": 206.88,
+          "end": 207.8,
+          "probability": 0.99951171875,
+          "source_start": 1069.88,
+          "source_end": 1070.8
+        },
+        {
+          "word": " most",
+          "start": 207.8,
+          "end": 208.02,
+          "probability": 1.0,
+          "source_start": 1070.8,
+          "source_end": 1071.02
+        },
+        {
+          "word": " important",
+          "start": 208.02,
+          "end": 208.4,
+          "probability": 1.0,
+          "source_start": 1071.02,
+          "source_end": 1071.4
+        }
+      ],
+      "source_start": 1069.88,
+      "source_end": 1071.4
+    },
+    {
+      "id": 74,
+      "seek": 18196,
+      "start": 208.4,
+      "end": 209.56,
+      "text": " differentiator we have.",
+      "tokens": [
+        51687,
+        27372,
+        1639,
+        321,
+        362,
+        13,
+        51746
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.3249067953967173,
+      "compression_ratio": 1.5509259259259258,
+      "no_speech_prob": 8.736506310058623e-12,
+      "words": [
+        {
+          "word": " differentiator",
+          "start": 208.4,
+          "end": 209.02,
+          "probability": 0.9482421875,
+          "source_start": 1071.4,
+          "source_end": 1072.02
+        },
+        {
+          "word": " we",
+          "start": 209.02,
+          "end": 209.24,
+          "probability": 0.978515625,
+          "source_start": 1072.02,
+          "source_end": 1072.24
+        },
+        {
+          "word": " have.",
+          "start": 209.24,
+          "end": 209.56,
+          "probability": 1.0,
+          "source_start": 1072.24,
+          "source_end": 1072.56
+        }
+      ],
+      "source_start": 1071.4,
+      "source_end": 1072.56
+    },
+    {
+      "id": 75,
+      "seek": 18196,
+      "start": 210.32,
+      "end": 211.22,
+      "text": " And creativity",
+      "tokens": [
+        51804,
+        400,
+        12915,
+        51827
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.3249067953967173,
+      "compression_ratio": 1.5509259259259258,
+      "no_speech_prob": 8.736506310058623e-12,
+      "words": [
+        {
+          "word": " And",
+          "start": 210.32,
+          "end": 210.84,
+          "probability": 0.197509765625,
+          "source_start": 1073.32,
+          "source_end": 1073.84
+        },
+        {
+          "word": " creativity",
+          "start": 210.84,
+          "end": 211.22,
+          "probability": 0.998046875,
+          "source_start": 1073.84,
+          "source_end": 1074.22
+        }
+      ],
+      "source_start": 1073.32,
+      "source_end": 1074.22
+    },
+    {
+      "id": 76,
+      "seek": 21122,
+      "start": 211.22,
+      "end": 211.78,
+      "text": " is no longer",
+      "tokens": [
+        50365,
+        307,
+        572,
+        2854,
+        50393
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.4500259345685932,
+      "compression_ratio": 1.3873239436619718,
+      "no_speech_prob": 1.0048711862609139e-11,
+      "words": [
+        {
+          "word": " is",
+          "start": 211.22,
+          "end": 211.44,
+          "probability": 0.3134765625,
+          "source_start": 1074.22,
+          "source_end": 1074.44
+        },
+        {
+          "word": " no",
+          "start": 211.44,
+          "end": 211.56,
+          "probability": 0.99658203125,
+          "source_start": 1074.44,
+          "source_end": 1074.56
+        },
+        {
+          "word": " longer",
+          "start": 211.56,
+          "end": 211.78,
+          "probability": 0.99951171875,
+          "source_start": 1074.56,
+          "source_end": 1074.78
+        }
+      ],
+      "source_start": 1074.22,
+      "source_end": 1074.78
+    },
+    {
+      "id": 77,
+      "seek": 21122,
+      "start": 211.78,
+      "end": 212.8,
+      "text": " limited by access,",
+      "tokens": [
+        50393,
+        5567,
+        538,
+        2105,
+        11,
+        50447
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.4500259345685932,
+      "compression_ratio": 1.3873239436619718,
+      "no_speech_prob": 1.0048711862609139e-11,
+      "words": [
+        {
+          "word": " limited",
+          "start": 211.78,
+          "end": 212.1,
+          "probability": 0.9990234375,
+          "source_start": 1074.78,
+          "source_end": 1075.1
+        },
+        {
+          "word": " by",
+          "start": 212.1,
+          "end": 212.36,
+          "probability": 0.998046875,
+          "source_start": 1075.1,
+          "source_end": 1075.3600000000001
+        },
+        {
+          "word": " access,",
+          "start": 212.36,
+          "end": 212.8,
+          "probability": 0.96728515625,
+          "source_start": 1075.3600000000001,
+          "source_end": 1075.8
+        }
+      ],
+      "source_start": 1074.78,
+      "source_end": 1075.8
+    },
+    {
+      "id": 78,
+      "seek": 21122,
+      "start": 213.06,
+      "end": 214.02,
+      "text": " because we can",
+      "tokens": [
+        50469,
+        570,
+        321,
+        393,
+        50508
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.4500259345685932,
+      "compression_ratio": 1.3873239436619718,
+      "no_speech_prob": 1.0048711862609139e-11,
+      "words": [
+        {
+          "word": " because",
+          "start": 213.06,
+          "end": 213.7,
+          "probability": 0.99462890625,
+          "source_start": 1076.06,
+          "source_end": 1076.7
+        },
+        {
+          "word": " we",
+          "start": 213.7,
+          "end": 213.84,
+          "probability": 0.9970703125,
+          "source_start": 1076.7,
+          "source_end": 1076.84
+        },
+        {
+          "word": " can",
+          "start": 213.84,
+          "end": 214.02,
+          "probability": 0.9970703125,
+          "source_start": 1076.84,
+          "source_end": 1077.02
+        }
+      ],
+      "source_start": 1076.06,
+      "source_end": 1077.02
+    },
+    {
+      "id": 79,
+      "seek": 21122,
+      "start": 214.02,
+      "end": 215.02,
+      "text": " access everything.",
+      "tokens": [
+        50508,
+        2105,
+        1203,
+        13,
+        50558
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.4500259345685932,
+      "compression_ratio": 1.3873239436619718,
+      "no_speech_prob": 1.0048711862609139e-11,
+      "words": [
+        {
+          "word": " access",
+          "start": 214.02,
+          "end": 214.6,
+          "probability": 0.9453125,
+          "source_start": 1077.02,
+          "source_end": 1077.6
+        },
+        {
+          "word": " everything.",
+          "start": 214.6,
+          "end": 215.02,
+          "probability": 0.99853515625,
+          "source_start": 1077.6,
+          "source_end": 1078.02
+        }
+      ],
+      "source_start": 1077.02,
+      "source_end": 1078.02
+    },
+    {
+      "id": 80,
+      "seek": 21122,
+      "start": 215.52,
+      "end": 216.12,
+      "text": " And choosing",
+      "tokens": [
+        50581,
+        400,
+        10875,
+        50615
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.4500259345685932,
+      "compression_ratio": 1.3873239436619718,
+      "no_speech_prob": 1.0048711862609139e-11,
+      "words": [
+        {
+          "word": " And",
+          "start": 215.52,
+          "end": 215.6,
+          "probability": 0.89404296875,
+          "source_start": 1078.52,
+          "source_end": 1078.6
+        },
+        {
+          "word": " choosing",
+          "start": 215.6,
+          "end": 216.12,
+          "probability": 0.86962890625,
+          "source_start": 1078.6,
+          "source_end": 1079.12
+        }
+      ],
+      "source_start": 1078.52,
+      "source_end": 1079.12
+    },
+    {
+      "id": 81,
+      "seek": 21122,
+      "start": 216.12,
+      "end": 217.92,
+      "text": " is more important",
+      "tokens": [
+        50615,
+        307,
+        544,
+        1021,
+        50705
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.4500259345685932,
+      "compression_ratio": 1.3873239436619718,
+      "no_speech_prob": 1.0048711862609139e-11,
+      "words": [
+        {
+          "word": " is",
+          "start": 216.12,
+          "end": 217.1,
+          "probability": 0.994140625,
+          "source_start": 1079.12,
+          "source_end": 1080.1
+        },
+        {
+          "word": " more",
+          "start": 217.1,
+          "end": 217.36,
+          "probability": 0.99853515625,
+          "source_start": 1080.1,
+          "source_end": 1080.3600000000001
+        },
+        {
+          "word": " important",
+          "start": 217.36,
+          "end": 217.92,
+          "probability": 0.9990234375,
+          "source_start": 1080.3600000000001,
+          "source_end": 1080.92
+        }
+      ],
+      "source_start": 1079.12,
+      "source_end": 1080.92
+    },
+    {
+      "id": 82,
+      "seek": 21122,
+      "start": 217.92,
+      "end": 219.06,
+      "text": " than producing.",
+      "tokens": [
+        50705,
+        813,
+        10501,
+        13,
+        50759
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.4500259345685932,
+      "compression_ratio": 1.3873239436619718,
+      "no_speech_prob": 1.0048711862609139e-11,
+      "words": [
+        {
+          "word": " than",
+          "start": 217.92,
+          "end": 218.64,
+          "probability": 0.994140625,
+          "source_start": 1080.92,
+          "source_end": 1081.6399999999999
+        },
+        {
+          "word": " producing.",
+          "start": 218.64,
+          "end": 219.06,
+          "probability": 0.99853515625,
+          "source_start": 1081.6399999999999,
+          "source_end": 1082.06
+        }
+      ],
+      "source_start": 1080.92,
+      "source_end": 1082.06
+    },
+    {
+      "id": 83,
+      "seek": 21122,
+      "start": 221.88,
+      "end": 222.84,
+      "text": " So,",
+      "tokens": [
+        50914,
+        407,
+        11,
+        50948
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.4500259345685932,
+      "compression_ratio": 1.3873239436619718,
+      "no_speech_prob": 1.0048711862609139e-11,
+      "words": [
+        {
+          "word": " So,",
+          "start": 221.88,
+          "end": 222.84,
+          "probability": 0.9228515625,
+          "source_start": 1084.88,
+          "source_end": 1085.84
+        }
+      ],
+      "source_start": 1084.88,
+      "source_end": 1085.84
+    },
+    {
+      "id": 84,
+      "seek": 21122,
+      "start": 223.52,
+      "end": 225.42,
+      "text": " these things,",
+      "tokens": [
+        50975,
+        613,
+        721,
+        11,
+        51079
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.4500259345685932,
+      "compression_ratio": 1.3873239436619718,
+      "no_speech_prob": 1.0048711862609139e-11,
+      "words": [
+        {
+          "word": " these",
+          "start": 223.52,
+          "end": 224.76,
+          "probability": 0.9921875,
+          "source_start": 1086.52,
+          "source_end": 1087.76
+        },
+        {
+          "word": " things,",
+          "start": 224.76,
+          "end": 225.42,
+          "probability": 0.99853515625,
+          "source_start": 1087.76,
+          "source_end": 1088.42
+        }
+      ],
+      "source_start": 1086.52,
+      "source_end": 1088.42
+    },
+    {
+      "id": 85,
+      "seek": 21122,
+      "start": 225.66,
+      "end": 226.9,
+      "text": " like our spontaneity,",
+      "tokens": [
+        51087,
+        411,
+        527,
+        20795,
+        1929,
+        507,
+        11,
+        51150
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.4500259345685932,
+      "compression_ratio": 1.3873239436619718,
+      "no_speech_prob": 1.0048711862609139e-11,
+      "words": [
+        {
+          "word": " like",
+          "start": 225.66,
+          "end": 225.8,
+          "probability": 0.99267578125,
+          "source_start": 1088.66,
+          "source_end": 1088.8
+        },
+        {
+          "word": " our",
+          "start": 225.8,
+          "end": 226.04,
+          "probability": 0.99658203125,
+          "source_start": 1088.8,
+          "source_end": 1089.04
+        },
+        {
+          "word": " spontaneity,",
+          "start": 226.04,
+          "end": 226.9,
+          "probability": 0.99560546875,
+          "source_start": 1089.04,
+          "source_end": 1089.9
+        }
+      ],
+      "source_start": 1088.66,
+      "source_end": 1089.9
+    },
+    {
+      "id": 86,
+      "seek": 21122,
+      "start": 227.74,
+      "end": 228.76,
+      "text": " are so important.",
+      "tokens": [
+        51188,
+        366,
+        370,
+        1021,
+        13,
+        51246
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.4500259345685932,
+      "compression_ratio": 1.3873239436619718,
+      "no_speech_prob": 1.0048711862609139e-11,
+      "words": [
+        {
+          "word": " are",
+          "start": 227.74,
+          "end": 228.0,
+          "probability": 0.99560546875,
+          "source_start": 1090.74,
+          "source_end": 1091.0
+        },
+        {
+          "word": " so",
+          "start": 228.0,
+          "end": 228.22,
+          "probability": 0.9990234375,
+          "source_start": 1091.0,
+          "source_end": 1091.22
+        },
+        {
+          "word": " important.",
+          "start": 228.22,
+          "end": 228.76,
+          "probability": 0.99951171875,
+          "source_start": 1091.22,
+          "source_end": 1091.76
+        }
+      ],
+      "source_start": 1090.74,
+      "source_end": 1091.76
+    },
+    {
+      "id": 87,
+      "seek": 21122,
+      "start": 229.58,
+      "end": 231.04,
+      "text": " Our empathy,",
+      "tokens": [
+        51304,
+        2621,
+        18701,
+        11,
+        51356
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.4500259345685932,
+      "compression_ratio": 1.3873239436619718,
+      "no_speech_prob": 1.0048711862609139e-11,
+      "words": [
+        {
+          "word": " Our",
+          "start": 229.58,
+          "end": 230.54,
+          "probability": 0.99755859375,
+          "source_start": 1092.58,
+          "source_end": 1093.54
+        },
+        {
+          "word": " empathy,",
+          "start": 230.54,
+          "end": 231.04,
+          "probability": 0.998046875,
+          "source_start": 1093.54,
+          "source_end": 1094.04
+        }
+      ],
+      "source_start": 1092.58,
+      "source_end": 1094.04
+    },
+    {
+      "id": 88,
+      "seek": 21122,
+      "start": 231.54,
+      "end": 232.92,
+      "text": " that we feel,",
+      "tokens": [
+        51406,
+        300,
+        321,
+        841,
+        11,
+        51451
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.4500259345685932,
+      "compression_ratio": 1.3873239436619718,
+      "no_speech_prob": 1.0048711862609139e-11,
+      "words": [
+        {
+          "word": " that",
+          "start": 231.54,
+          "end": 232.3,
+          "probability": 0.98876953125,
+          "source_start": 1094.54,
+          "source_end": 1095.3
+        },
+        {
+          "word": " we",
+          "start": 232.3,
+          "end": 232.52,
+          "probability": 0.99951171875,
+          "source_start": 1095.3,
+          "source_end": 1095.52
+        },
+        {
+          "word": " feel,",
+          "start": 232.52,
+          "end": 232.92,
+          "probability": 0.99853515625,
+          "source_start": 1095.52,
+          "source_end": 1095.92
+        }
+      ],
+      "source_start": 1094.54,
+      "source_end": 1095.92
+    },
+    {
+      "id": 89,
+      "seek": 23292,
+      "start": 234.12,
+      "end": 235.48,
+      "text": " our opinions,",
+      "tokens": [
+        50365,
+        527,
+        11819,
+        11,
+        50502
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.43486322675432476,
+      "compression_ratio": 1.421487603305785,
+      "no_speech_prob": 1.4059462795368294e-11,
+      "words": [
+        {
+          "word": " our",
+          "start": 234.12,
+          "end": 235.0,
+          "probability": 0.2310791015625,
+          "source_start": 1097.12,
+          "source_end": 1098.0
+        },
+        {
+          "word": " opinions,",
+          "start": 235.0,
+          "end": 235.48,
+          "probability": 0.994140625,
+          "source_start": 1098.0,
+          "source_end": 1098.48
+        }
+      ],
+      "source_start": 1097.12,
+      "source_end": 1098.48
+    },
+    {
+      "id": 90,
+      "seek": 23292,
+      "start": 235.88,
+      "end": 237.14,
+      "text": " our personal judgment,",
+      "tokens": [
+        50502,
+        527,
+        2973,
+        12216,
+        11,
+        50580
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.43486322675432476,
+      "compression_ratio": 1.421487603305785,
+      "no_speech_prob": 1.4059462795368294e-11,
+      "words": [
+        {
+          "word": " our",
+          "start": 235.88,
+          "end": 236.3,
+          "probability": 0.99951171875,
+          "source_start": 1098.88,
+          "source_end": 1099.3
+        },
+        {
+          "word": " personal",
+          "start": 236.3,
+          "end": 236.72,
+          "probability": 0.99951171875,
+          "source_start": 1099.3,
+          "source_end": 1099.72
+        },
+        {
+          "word": " judgment,",
+          "start": 236.72,
+          "end": 237.14,
+          "probability": 0.84912109375,
+          "source_start": 1099.72,
+          "source_end": 1100.1399999999999
+        }
+      ],
+      "source_start": 1098.88,
+      "source_end": 1100.1399999999999
+    },
+    {
+      "id": 91,
+      "seek": 23292,
+      "start": 238.8,
+      "end": 240.3,
+      "text": " our curiosity,",
+      "tokens": [
+        50637,
+        527,
+        18769,
+        11,
+        50734
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.43486322675432476,
+      "compression_ratio": 1.421487603305785,
+      "no_speech_prob": 1.4059462795368294e-11,
+      "words": [
+        {
+          "word": " our",
+          "start": 238.8,
+          "end": 239.68,
+          "probability": 0.9990234375,
+          "source_start": 1101.8,
+          "source_end": 1102.68
+        },
+        {
+          "word": " curiosity,",
+          "start": 239.68,
+          "end": 240.3,
+          "probability": 0.9990234375,
+          "source_start": 1102.68,
+          "source_end": 1103.3
+        }
+      ],
+      "source_start": 1101.8,
+      "source_end": 1103.3
+    },
+    {
+      "id": 92,
+      "seek": 23292,
+      "start": 240.3,
+      "end": 241.84,
+      "text": " always want",
+      "tokens": [
+        50756,
+        1009,
+        528,
+        50813
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.43486322675432476,
+      "compression_ratio": 1.421487603305785,
+      "no_speech_prob": 1.4059462795368294e-11,
+      "words": [
+        {
+          "word": " always",
+          "start": 240.3,
+          "end": 241.52,
+          "probability": 0.95947265625,
+          "source_start": 1103.3,
+          "source_end": 1104.52
+        },
+        {
+          "word": " want",
+          "start": 241.52,
+          "end": 241.84,
+          "probability": 0.8310546875,
+          "source_start": 1104.52,
+          "source_end": 1104.84
+        }
+      ],
+      "source_start": 1103.3,
+      "source_end": 1104.84
+    },
+    {
+      "id": 93,
+      "seek": 23292,
+      "start": 241.84,
+      "end": 243.44,
+      "text": " to find something new,",
+      "tokens": [
+        50813,
+        281,
+        915,
+        746,
+        777,
+        11,
+        50894
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.43486322675432476,
+      "compression_ratio": 1.421487603305785,
+      "no_speech_prob": 1.4059462795368294e-11,
+      "words": [
+        {
+          "word": " to",
+          "start": 241.84,
+          "end": 242.28,
+          "probability": 0.99951171875,
+          "source_start": 1104.84,
+          "source_end": 1105.28
+        },
+        {
+          "word": " find",
+          "start": 242.28,
+          "end": 242.52,
+          "probability": 0.99951171875,
+          "source_start": 1105.28,
+          "source_end": 1105.52
+        },
+        {
+          "word": " something",
+          "start": 242.52,
+          "end": 242.92,
+          "probability": 1.0,
+          "source_start": 1105.52,
+          "source_end": 1105.92
+        },
+        {
+          "word": " new,",
+          "start": 242.92,
+          "end": 243.44,
+          "probability": 0.99951171875,
+          "source_start": 1105.92,
+          "source_end": 1106.44
+        }
+      ],
+      "source_start": 1104.84,
+      "source_end": 1106.44
+    },
+    {
+      "id": 94,
+      "seek": 23292,
+      "start": 244.52,
+      "end": 245.4,
+      "text": " and",
+      "tokens": [
+        50941,
+        293,
+        50991
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.43486322675432476,
+      "compression_ratio": 1.421487603305785,
+      "no_speech_prob": 1.4059462795368294e-11,
+      "words": [
+        {
+          "word": " and",
+          "start": 244.52,
+          "end": 245.4,
+          "probability": 0.9990234375,
+          "source_start": 1107.52,
+          "source_end": 1108.4
+        }
+      ],
+      "source_start": 1107.52,
+      "source_end": 1108.4
+    },
+    {
+      "id": 95,
+      "seek": 23292,
+      "start": 245.4,
+      "end": 247.46,
+      "text": " the feeling",
+      "tokens": [
+        50991,
+        264,
+        2633,
+        51096
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.43486322675432476,
+      "compression_ratio": 1.421487603305785,
+      "no_speech_prob": 1.4059462795368294e-11,
+      "words": [
+        {
+          "word": " the",
+          "start": 245.4,
+          "end": 247.06,
+          "probability": 0.9951171875,
+          "source_start": 1108.4,
+          "source_end": 1110.06
+        },
+        {
+          "word": " feeling",
+          "start": 247.06,
+          "end": 247.46,
+          "probability": 0.99951171875,
+          "source_start": 1110.06,
+          "source_end": 1110.46
+        }
+      ],
+      "source_start": 1108.4,
+      "source_end": 1110.46
+    },
+    {
+      "id": 96,
+      "seek": 23292,
+      "start": 247.46,
+      "end": 248.92,
+      "text": " of fascination",
+      "tokens": [
+        51096,
+        295,
+        7184,
+        2486,
+        51167
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.43486322675432476,
+      "compression_ratio": 1.421487603305785,
+      "no_speech_prob": 1.4059462795368294e-11,
+      "words": [
+        {
+          "word": " of",
+          "start": 247.46,
+          "end": 248.16,
+          "probability": 1.0,
+          "source_start": 1110.46,
+          "source_end": 1111.16
+        },
+        {
+          "word": " fascination",
+          "start": 248.16,
+          "end": 248.92,
+          "probability": 0.9990234375,
+          "source_start": 1111.16,
+          "source_end": 1111.92
+        }
+      ],
+      "source_start": 1110.46,
+      "source_end": 1111.92
+    },
+    {
+      "id": 97,
+      "seek": 23292,
+      "start": 248.92,
+      "end": 251.64,
+      "text": " when we find something",
+      "tokens": [
+        51167,
+        562,
+        321,
+        915,
+        746,
+        51306
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.43486322675432476,
+      "compression_ratio": 1.421487603305785,
+      "no_speech_prob": 1.4059462795368294e-11,
+      "words": [
+        {
+          "word": " when",
+          "start": 248.92,
+          "end": 250.36,
+          "probability": 0.96728515625,
+          "source_start": 1111.92,
+          "source_end": 1113.3600000000001
+        },
+        {
+          "word": " we",
+          "start": 250.36,
+          "end": 250.64,
+          "probability": 1.0,
+          "source_start": 1113.3600000000001,
+          "source_end": 1113.6399999999999
+        },
+        {
+          "word": " find",
+          "start": 250.64,
+          "end": 251.26,
+          "probability": 0.99951171875,
+          "source_start": 1113.6399999999999,
+          "source_end": 1114.26
+        },
+        {
+          "word": " something",
+          "start": 251.26,
+          "end": 251.64,
+          "probability": 1.0,
+          "source_start": 1114.26,
+          "source_end": 1114.6399999999999
+        }
+      ],
+      "source_start": 1111.92,
+      "source_end": 1114.6399999999999
+    },
+    {
+      "id": 98,
+      "seek": 23292,
+      "start": 251.64,
+      "end": 253.4,
+      "text": " that we have never seen before.",
+      "tokens": [
+        51306,
+        300,
+        321,
+        362,
+        1128,
+        1612,
+        949,
+        13,
+        51392
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.43486322675432476,
+      "compression_ratio": 1.421487603305785,
+      "no_speech_prob": 1.4059462795368294e-11,
+      "words": [
+        {
+          "word": " that",
+          "start": 251.64,
+          "end": 252.08,
+          "probability": 0.990234375,
+          "source_start": 1114.6399999999999,
+          "source_end": 1115.08
+        },
+        {
+          "word": " we",
+          "start": 252.08,
+          "end": 252.2,
+          "probability": 1.0,
+          "source_start": 1115.08,
+          "source_end": 1115.2
+        },
+        {
+          "word": " have",
+          "start": 252.2,
+          "end": 252.38,
+          "probability": 0.9990234375,
+          "source_start": 1115.2,
+          "source_end": 1115.38
+        },
+        {
+          "word": " never",
+          "start": 252.38,
+          "end": 252.64,
+          "probability": 1.0,
+          "source_start": 1115.38,
+          "source_end": 1115.6399999999999
+        },
+        {
+          "word": " seen",
+          "start": 252.64,
+          "end": 252.96,
+          "probability": 0.99951171875,
+          "source_start": 1115.6399999999999,
+          "source_end": 1115.96
+        },
+        {
+          "word": " before.",
+          "start": 252.96,
+          "end": 253.4,
+          "probability": 0.99951171875,
+          "source_start": 1115.96,
+          "source_end": 1116.4
+        }
+      ],
+      "source_start": 1114.6399999999999,
+      "source_end": 1116.4
+    },
+    {
+      "id": 99,
+      "seek": 25340,
+      "start": 257.03999999999996,
+      "end": 258.36,
+      "text": " these instincts",
+      "tokens": [
+        50365,
+        613,
+        38997,
+        50615
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.3591623698195366,
+      "compression_ratio": 1.3766233766233766,
+      "no_speech_prob": 1.2512019198496205e-11,
+      "words": [
+        {
+          "word": " these",
+          "start": 257.03999999999996,
+          "end": 257.84,
+          "probability": 0.0257568359375,
+          "source_start": 1120.04,
+          "source_end": 1120.84
+        },
+        {
+          "word": " instincts",
+          "start": 257.84,
+          "end": 258.36,
+          "probability": 0.99755859375,
+          "source_start": 1120.84,
+          "source_end": 1121.3600000000001
+        }
+      ],
+      "source_start": 1120.04,
+      "source_end": 1121.3600000000001
+    },
+    {
+      "id": 100,
+      "seek": 25340,
+      "start": 258.36,
+      "end": 260.16,
+      "text": " make uncertainty",
+      "tokens": [
+        50615,
+        652,
+        15697,
+        50704
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.3591623698195366,
+      "compression_ratio": 1.3766233766233766,
+      "no_speech_prob": 1.2512019198496205e-11,
+      "words": [
+        {
+          "word": " make",
+          "start": 258.36,
+          "end": 259.46,
+          "probability": 0.99072265625,
+          "source_start": 1121.3600000000001,
+          "source_end": 1122.46
+        },
+        {
+          "word": " uncertainty",
+          "start": 259.46,
+          "end": 260.16,
+          "probability": 0.994140625,
+          "source_start": 1122.46,
+          "source_end": 1123.16
+        }
+      ],
+      "source_start": 1121.3600000000001,
+      "source_end": 1123.16
+    },
+    {
+      "id": 101,
+      "seek": 25340,
+      "start": 260.16,
+      "end": 261.14,
+      "text": " beautiful.",
+      "tokens": [
+        50704,
+        2238,
+        13,
+        50758
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.3591623698195366,
+      "compression_ratio": 1.3766233766233766,
+      "no_speech_prob": 1.2512019198496205e-11,
+      "words": [
+        {
+          "word": " beautiful.",
+          "start": 260.16,
+          "end": 261.14,
+          "probability": 0.9912109375,
+          "source_start": 1123.16,
+          "source_end": 1124.1399999999999
+        }
+      ],
+      "source_start": 1123.16,
+      "source_end": 1124.1399999999999
+    },
+    {
+      "id": 102,
+      "seek": 25340,
+      "start": 262.0,
+      "end": 262.8,
+      "text": " Creativity",
+      "tokens": [
+        50816,
+        11972,
+        4253,
+        50835
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.3591623698195366,
+      "compression_ratio": 1.3766233766233766,
+      "no_speech_prob": 1.2512019198496205e-11,
+      "words": [
+        {
+          "word": " Creativity",
+          "start": 262.0,
+          "end": 262.8,
+          "probability": 0.97265625,
+          "source_start": 1125.0,
+          "source_end": 1125.8
+        }
+      ],
+      "source_start": 1125.0,
+      "source_end": 1125.8
+    },
+    {
+      "id": 103,
+      "seek": 25340,
+      "start": 262.8,
+      "end": 263.42,
+      "text": " is not",
+      "tokens": [
+        50835,
+        307,
+        406,
+        50870
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.3591623698195366,
+      "compression_ratio": 1.3766233766233766,
+      "no_speech_prob": 1.2512019198496205e-11,
+      "words": [
+        {
+          "word": " is",
+          "start": 262.8,
+          "end": 263.18,
+          "probability": 0.99853515625,
+          "source_start": 1125.8,
+          "source_end": 1126.18
+        },
+        {
+          "word": " not",
+          "start": 263.18,
+          "end": 263.42,
+          "probability": 0.9990234375,
+          "source_start": 1126.18,
+          "source_end": 1126.42
+        }
+      ],
+      "source_start": 1125.8,
+      "source_end": 1126.42
+    },
+    {
+      "id": 104,
+      "seek": 25340,
+      "start": 263.42,
+      "end": 264.82,
+      "text": " about producing more.",
+      "tokens": [
+        50870,
+        466,
+        10501,
+        544,
+        13,
+        50939
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.3591623698195366,
+      "compression_ratio": 1.3766233766233766,
+      "no_speech_prob": 1.2512019198496205e-11,
+      "words": [
+        {
+          "word": " about",
+          "start": 263.42,
+          "end": 263.92,
+          "probability": 0.998046875,
+          "source_start": 1126.42,
+          "source_end": 1126.92
+        },
+        {
+          "word": " producing",
+          "start": 263.92,
+          "end": 264.38,
+          "probability": 0.998046875,
+          "source_start": 1126.92,
+          "source_end": 1127.38
+        },
+        {
+          "word": " more.",
+          "start": 264.38,
+          "end": 264.82,
+          "probability": 0.99951171875,
+          "source_start": 1127.38,
+          "source_end": 1127.82
+        }
+      ],
+      "source_start": 1126.42,
+      "source_end": 1127.82
+    },
+    {
+      "id": 105,
+      "seek": 25340,
+      "start": 265.84000000000003,
+      "end": 266.44,
+      "text": " It's about",
+      "tokens": [
+        50987,
+        467,
+        311,
+        466,
+        51019
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.3591623698195366,
+      "compression_ratio": 1.3766233766233766,
+      "no_speech_prob": 1.2512019198496205e-11,
+      "words": [
+        {
+          "word": " It's",
+          "start": 265.70000000000005,
+          "end": 266.1,
+          "probability": 0.9697265625,
+          "source_start": 1128.7,
+          "source_end": 1129.1
+        },
+        {
+          "word": " about",
+          "start": 266.1,
+          "end": 266.44,
+          "probability": 0.99951171875,
+          "source_start": 1129.1,
+          "source_end": 1129.44
+        }
+      ],
+      "source_start": 1128.8400000000001,
+      "source_end": 1129.44
+    },
+    {
+      "id": 106,
+      "seek": 25340,
+      "start": 266.44,
+      "end": 267.74,
+      "text": " choosing a direction",
+      "tokens": [
+        51019,
+        10875,
+        257,
+        3513,
+        51083
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.3591623698195366,
+      "compression_ratio": 1.3766233766233766,
+      "no_speech_prob": 1.2512019198496205e-11,
+      "words": [
+        {
+          "word": " choosing",
+          "start": 266.44,
+          "end": 267.14,
+          "probability": 0.998046875,
+          "source_start": 1129.44,
+          "source_end": 1130.1399999999999
+        },
+        {
+          "word": " a",
+          "start": 267.14,
+          "end": 267.36,
+          "probability": 0.99560546875,
+          "source_start": 1130.1399999999999,
+          "source_end": 1130.3600000000001
+        },
+        {
+          "word": " direction",
+          "start": 267.36,
+          "end": 267.74,
+          "probability": 0.99951171875,
+          "source_start": 1130.3600000000001,
+          "source_end": 1130.74
+        }
+      ],
+      "source_start": 1129.44,
+      "source_end": 1130.74
+    },
+    {
+      "id": 107,
+      "seek": 25340,
+      "start": 267.74,
+      "end": 268.82,
+      "text": " you want to go,",
+      "tokens": [
+        51083,
+        291,
+        528,
+        281,
+        352,
+        11,
+        51138
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.3591623698195366,
+      "compression_ratio": 1.3766233766233766,
+      "no_speech_prob": 1.2512019198496205e-11,
+      "words": [
+        {
+          "word": " you",
+          "start": 267.74,
+          "end": 268.26,
+          "probability": 0.99755859375,
+          "source_start": 1130.74,
+          "source_end": 1131.26
+        },
+        {
+          "word": " want",
+          "start": 268.26,
+          "end": 268.46,
+          "probability": 1.0,
+          "source_start": 1131.26,
+          "source_end": 1131.46
+        },
+        {
+          "word": " to",
+          "start": 268.46,
+          "end": 268.58,
+          "probability": 0.99951171875,
+          "source_start": 1131.46,
+          "source_end": 1131.58
+        },
+        {
+          "word": " go,",
+          "start": 268.58,
+          "end": 268.82,
+          "probability": 0.99951171875,
+          "source_start": 1131.58,
+          "source_end": 1131.82
+        }
+      ],
+      "source_start": 1130.74,
+      "source_end": 1131.82
+    },
+    {
+      "id": 108,
+      "seek": 25340,
+      "start": 269.76,
+      "end": 270.94,
+      "text": " and then we have",
+      "tokens": [
+        51188,
+        293,
+        550,
+        321,
+        362,
+        51244
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.3591623698195366,
+      "compression_ratio": 1.3766233766233766,
+      "no_speech_prob": 1.2512019198496205e-11,
+      "words": [
+        {
+          "word": " and",
+          "start": 269.76,
+          "end": 270.56,
+          "probability": 0.998046875,
+          "source_start": 1132.76,
+          "source_end": 1133.56
+        },
+        {
+          "word": " then",
+          "start": 270.56,
+          "end": 270.68,
+          "probability": 0.990234375,
+          "source_start": 1133.56,
+          "source_end": 1133.68
+        },
+        {
+          "word": " we",
+          "start": 270.68,
+          "end": 270.8,
+          "probability": 0.998046875,
+          "source_start": 1133.68,
+          "source_end": 1133.8
+        },
+        {
+          "word": " have",
+          "start": 270.8,
+          "end": 270.94,
+          "probability": 0.99951171875,
+          "source_start": 1133.8,
+          "source_end": 1133.94
+        }
+      ],
+      "source_start": 1132.76,
+      "source_end": 1133.94
+    },
+    {
+      "id": 109,
+      "seek": 25340,
+      "start": 270.94,
+      "end": 271.5,
+      "text": " to remember",
+      "tokens": [
+        51244,
+        281,
+        1604,
+        51272
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.3591623698195366,
+      "compression_ratio": 1.3766233766233766,
+      "no_speech_prob": 1.2512019198496205e-11,
+      "words": [
+        {
+          "word": " to",
+          "start": 270.94,
+          "end": 271.06,
+          "probability": 1.0,
+          "source_start": 1133.94,
+          "source_end": 1134.06
+        },
+        {
+          "word": " remember",
+          "start": 271.06,
+          "end": 271.5,
+          "probability": 0.9990234375,
+          "source_start": 1134.06,
+          "source_end": 1134.5
+        }
+      ],
+      "source_start": 1133.94,
+      "source_end": 1134.5
+    },
+    {
+      "id": 110,
+      "seek": 25340,
+      "start": 271.5,
+      "end": 272.66,
+      "text": " that AI",
+      "tokens": [
+        51272,
+        300,
+        7318,
+        51329
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.3591623698195366,
+      "compression_ratio": 1.3766233766233766,
+      "no_speech_prob": 1.2512019198496205e-11,
+      "words": [
+        {
+          "word": " that",
+          "start": 271.5,
+          "end": 272.32,
+          "probability": 0.9912109375,
+          "source_start": 1134.5,
+          "source_end": 1135.32
+        },
+        {
+          "word": " AI",
+          "start": 272.32,
+          "end": 272.66,
+          "probability": 0.9755859375,
+          "source_start": 1135.32,
+          "source_end": 1135.66
+        }
+      ],
+      "source_start": 1134.5,
+      "source_end": 1135.66
+    },
+    {
+      "id": 111,
+      "seek": 25340,
+      "start": 272.66,
+      "end": 273.7,
+      "text": " will always try",
+      "tokens": [
+        51329,
+        486,
+        1009,
+        853,
+        51383
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.3591623698195366,
+      "compression_ratio": 1.3766233766233766,
+      "no_speech_prob": 1.2512019198496205e-11,
+      "words": [
+        {
+          "word": " will",
+          "start": 272.66,
+          "end": 272.98,
+          "probability": 0.99951171875,
+          "source_start": 1135.66,
+          "source_end": 1135.98
+        },
+        {
+          "word": " always",
+          "start": 272.98,
+          "end": 273.34,
+          "probability": 0.99951171875,
+          "source_start": 1135.98,
+          "source_end": 1136.34
+        },
+        {
+          "word": " try",
+          "start": 273.34,
+          "end": 273.7,
+          "probability": 0.99951171875,
+          "source_start": 1136.34,
+          "source_end": 1136.7
+        }
+      ],
+      "source_start": 1135.66,
+      "source_end": 1136.7
+    },
+    {
+      "id": 112,
+      "seek": 25340,
+      "start": 273.7,
+      "end": 275.44,
+      "text": " to make everything",
+      "tokens": [
+        51383,
+        281,
+        652,
+        1203,
+        51469
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.3591623698195366,
+      "compression_ratio": 1.3766233766233766,
+      "no_speech_prob": 1.2512019198496205e-11,
+      "words": [
+        {
+          "word": " to",
+          "start": 273.7,
+          "end": 274.86,
+          "probability": 0.99951171875,
+          "source_start": 1136.7,
+          "source_end": 1137.8600000000001
+        },
+        {
+          "word": " make",
+          "start": 274.86,
+          "end": 275.06,
+          "probability": 0.9990234375,
+          "source_start": 1137.8600000000001,
+          "source_end": 1138.06
+        },
+        {
+          "word": " everything",
+          "start": 275.06,
+          "end": 275.44,
+          "probability": 0.9990234375,
+          "source_start": 1138.06,
+          "source_end": 1138.44
+        }
+      ],
+      "source_start": 1136.7,
+      "source_end": 1138.44
+    },
+    {
+      "id": 113,
+      "seek": 25340,
+      "start": 275.44,
+      "end": 275.88,
+      "text": " perfect.",
+      "tokens": [
+        51469,
+        2176,
+        13,
+        51494
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.3591623698195366,
+      "compression_ratio": 1.3766233766233766,
+      "no_speech_prob": 1.2512019198496205e-11,
+      "words": [
+        {
+          "word": " perfect.",
+          "start": 275.44,
+          "end": 275.88,
+          "probability": 0.9990234375,
+          "source_start": 1138.44,
+          "source_end": 1138.88
+        }
+      ],
+      "source_start": 1138.44,
+      "source_end": 1138.88
+    },
+    {
+      "id": 114,
+      "seek": 27588,
+      "start": 275.88,
+      "end": 276.02,
+      "text": " perfect.",
+      "tokens": [
+        50365,
+        2176,
+        13,
+        50371
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.349210402544807,
+      "compression_ratio": 1.3586206896551725,
+      "no_speech_prob": 2.9044606997263855e-11,
+      "words": [
+        {
+          "word": " perfect.",
+          "start": 275.88,
+          "end": 276.02,
+          "probability": 3.820657730102539e-05,
+          "source_start": 1138.88,
+          "source_end": 1139.02
+        }
+      ],
+      "source_start": 1138.88,
+      "source_end": 1139.02
+    },
+    {
+      "id": 115,
+      "seek": 27588,
+      "start": 276.90000000000003,
+      "end": 278.08,
+      "text": " But we humans",
+      "tokens": [
+        50419,
+        583,
+        321,
+        6255,
+        50476
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.349210402544807,
+      "compression_ratio": 1.3586206896551725,
+      "no_speech_prob": 2.9044606997263855e-11,
+      "words": [
+        {
+          "word": " But",
+          "start": 276.90000000000003,
+          "end": 277.42,
+          "probability": 0.9794921875,
+          "source_start": 1139.9,
+          "source_end": 1140.42
+        },
+        {
+          "word": " we",
+          "start": 277.42,
+          "end": 277.64,
+          "probability": 0.9873046875,
+          "source_start": 1140.42,
+          "source_end": 1140.6399999999999
+        },
+        {
+          "word": " humans",
+          "start": 277.64,
+          "end": 278.08,
+          "probability": 0.986328125,
+          "source_start": 1140.6399999999999,
+          "source_end": 1141.08
+        }
+      ],
+      "source_start": 1139.9,
+      "source_end": 1141.08
+    },
+    {
+      "id": 116,
+      "seek": 27588,
+      "start": 278.08,
+      "end": 279.24,
+      "text": " are not perfect,",
+      "tokens": [
+        50476,
+        366,
+        406,
+        2176,
+        11,
+        50536
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.349210402544807,
+      "compression_ratio": 1.3586206896551725,
+      "no_speech_prob": 2.9044606997263855e-11,
+      "words": [
+        {
+          "word": " are",
+          "start": 278.08,
+          "end": 278.54,
+          "probability": 0.9794921875,
+          "source_start": 1141.08,
+          "source_end": 1141.54
+        },
+        {
+          "word": " not",
+          "start": 278.54,
+          "end": 278.78,
+          "probability": 0.99755859375,
+          "source_start": 1141.54,
+          "source_end": 1141.78
+        },
+        {
+          "word": " perfect,",
+          "start": 278.78,
+          "end": 279.24,
+          "probability": 0.9990234375,
+          "source_start": 1141.78,
+          "source_end": 1142.24
+        }
+      ],
+      "source_start": 1141.08,
+      "source_end": 1142.24
+    },
+    {
+      "id": 117,
+      "seek": 27588,
+      "start": 279.5,
+      "end": 280.54,
+      "text": " and we will never be.",
+      "tokens": [
+        50557,
+        293,
+        321,
+        486,
+        1128,
+        312,
+        13,
+        50600
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.349210402544807,
+      "compression_ratio": 1.3586206896551725,
+      "no_speech_prob": 2.9044606997263855e-11,
+      "words": [
+        {
+          "word": " and",
+          "start": 279.5,
+          "end": 279.82,
+          "probability": 0.9931640625,
+          "source_start": 1142.5,
+          "source_end": 1142.82
+        },
+        {
+          "word": " we",
+          "start": 279.82,
+          "end": 279.92,
+          "probability": 0.99365234375,
+          "source_start": 1142.82,
+          "source_end": 1142.92
+        },
+        {
+          "word": " will",
+          "start": 279.92,
+          "end": 280.06,
+          "probability": 0.99462890625,
+          "source_start": 1142.92,
+          "source_end": 1143.06
+        },
+        {
+          "word": " never",
+          "start": 280.06,
+          "end": 280.28,
+          "probability": 0.99951171875,
+          "source_start": 1143.06,
+          "source_end": 1143.28
+        },
+        {
+          "word": " be.",
+          "start": 280.28,
+          "end": 280.54,
+          "probability": 0.99951171875,
+          "source_start": 1143.28,
+          "source_end": 1143.54
+        }
+      ],
+      "source_start": 1142.5,
+      "source_end": 1143.54
+    },
+    {
+      "id": 118,
+      "seek": 27588,
+      "start": 281.8,
+      "end": 282.84,
+      "text": " And that is something",
+      "tokens": [
+        50672,
+        400,
+        300,
+        307,
+        746,
+        50714
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.349210402544807,
+      "compression_ratio": 1.3586206896551725,
+      "no_speech_prob": 2.9044606997263855e-11,
+      "words": [
+        {
+          "word": " And",
+          "start": 281.8,
+          "end": 282.32,
+          "probability": 0.97802734375,
+          "source_start": 1144.8,
+          "source_end": 1145.32
+        },
+        {
+          "word": " that",
+          "start": 282.32,
+          "end": 282.44,
+          "probability": 0.9912109375,
+          "source_start": 1145.32,
+          "source_end": 1145.44
+        },
+        {
+          "word": " is",
+          "start": 282.44,
+          "end": 282.56,
+          "probability": 0.99609375,
+          "source_start": 1145.44,
+          "source_end": 1145.56
+        },
+        {
+          "word": " something",
+          "start": 282.56,
+          "end": 282.84,
+          "probability": 0.9990234375,
+          "source_start": 1145.56,
+          "source_end": 1145.84
+        }
+      ],
+      "source_start": 1144.8,
+      "source_end": 1145.84
+    },
+    {
+      "id": 119,
+      "seek": 27588,
+      "start": 282.84,
+      "end": 283.72,
+      "text": " we have to cherish,",
+      "tokens": [
+        50714,
+        321,
+        362,
+        281,
+        38277,
+        11,
+        50761
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.349210402544807,
+      "compression_ratio": 1.3586206896551725,
+      "no_speech_prob": 2.9044606997263855e-11,
+      "words": [
+        {
+          "word": " we",
+          "start": 282.84,
+          "end": 283.04,
+          "probability": 0.99365234375,
+          "source_start": 1145.84,
+          "source_end": 1146.04
+        },
+        {
+          "word": " have",
+          "start": 283.04,
+          "end": 283.2,
+          "probability": 0.998046875,
+          "source_start": 1146.04,
+          "source_end": 1146.2
+        },
+        {
+          "word": " to",
+          "start": 283.2,
+          "end": 283.32,
+          "probability": 0.99853515625,
+          "source_start": 1146.2,
+          "source_end": 1146.32
+        },
+        {
+          "word": " cherish,",
+          "start": 283.32,
+          "end": 283.72,
+          "probability": 0.998046875,
+          "source_start": 1146.32,
+          "source_end": 1146.72
+        }
+      ],
+      "source_start": 1145.84,
+      "source_end": 1146.72
+    },
+    {
+      "id": 120,
+      "seek": 27588,
+      "start": 284.02,
+      "end": 285.22,
+      "text": " because that is exactly",
+      "tokens": [
+        50781,
+        570,
+        300,
+        307,
+        2293,
+        50833
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.349210402544807,
+      "compression_ratio": 1.3586206896551725,
+      "no_speech_prob": 2.9044606997263855e-11,
+      "words": [
+        {
+          "word": " because",
+          "start": 284.02,
+          "end": 284.44,
+          "probability": 0.99853515625,
+          "source_start": 1147.02,
+          "source_end": 1147.44
+        },
+        {
+          "word": " that",
+          "start": 284.44,
+          "end": 284.68,
+          "probability": 0.998046875,
+          "source_start": 1147.44,
+          "source_end": 1147.68
+        },
+        {
+          "word": " is",
+          "start": 284.68,
+          "end": 284.84,
+          "probability": 0.998046875,
+          "source_start": 1147.68,
+          "source_end": 1147.84
+        },
+        {
+          "word": " exactly",
+          "start": 284.84,
+          "end": 285.22,
+          "probability": 0.99560546875,
+          "source_start": 1147.84,
+          "source_end": 1148.22
+        }
+      ],
+      "source_start": 1147.02,
+      "source_end": 1148.22
+    },
+    {
+      "id": 121,
+      "seek": 27588,
+      "start": 285.22,
+      "end": 286.26,
+      "text": " what makes us unique.",
+      "tokens": [
+        50833,
+        437,
+        1669,
+        505,
+        3845,
+        13,
+        50886
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.349210402544807,
+      "compression_ratio": 1.3586206896551725,
+      "no_speech_prob": 2.9044606997263855e-11,
+      "words": [
+        {
+          "word": " what",
+          "start": 285.22,
+          "end": 285.48,
+          "probability": 0.99853515625,
+          "source_start": 1148.22,
+          "source_end": 1148.48
+        },
+        {
+          "word": " makes",
+          "start": 285.48,
+          "end": 285.72,
+          "probability": 0.99951171875,
+          "source_start": 1148.48,
+          "source_end": 1148.72
+        },
+        {
+          "word": " us",
+          "start": 285.72,
+          "end": 285.9,
+          "probability": 0.9990234375,
+          "source_start": 1148.72,
+          "source_end": 1148.9
+        },
+        {
+          "word": " unique.",
+          "start": 285.9,
+          "end": 286.26,
+          "probability": 0.998046875,
+          "source_start": 1148.9,
+          "source_end": 1149.26
+        }
+      ],
+      "source_start": 1148.22,
+      "source_end": 1149.26
+    },
+    {
+      "id": 122,
+      "seek": 27588,
+      "start": 286.98,
+      "end": 287.74,
+      "text": " Thank you.",
+      "tokens": [
+        50926,
+        1044,
+        291,
+        13,
+        50958
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.349210402544807,
+      "compression_ratio": 1.3586206896551725,
+      "no_speech_prob": 2.9044606997263855e-11,
+      "words": [
+        {
+          "word": " Thank",
+          "start": 286.98,
+          "end": 287.5,
+          "probability": 0.99462890625,
+          "source_start": 1149.98,
+          "source_end": 1150.5
+        },
+        {
+          "word": " you.",
+          "start": 287.5,
+          "end": 287.74,
+          "probability": 0.9970703125,
+          "source_start": 1150.5,
+          "source_end": 1150.74
+        }
+      ],
+      "source_start": 1149.98,
+      "source_end": 1150.74
+    },
+    {
+      "id": 123,
+      "seek": 27588,
+      "start": 288.28,
+      "end": 289.06,
+      "text": " Dennis Derong,",
+      "tokens": [
+        50990,
+        23376,
+        5618,
+        556,
+        11,
+        51025
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.349210402544807,
+      "compression_ratio": 1.3586206896551725,
+      "no_speech_prob": 2.9044606997263855e-11,
+      "words": [
+        {
+          "word": " Dennis",
+          "start": 288.28,
+          "end": 288.64,
+          "probability": 0.3291015625,
+          "source_start": 1151.28,
+          "source_end": 1151.6399999999999
+        },
+        {
+          "word": " Derong,",
+          "start": 288.64,
+          "end": 289.06,
+          "probability": 0.27197265625,
+          "source_start": 1151.6399999999999,
+          "source_end": 1152.06
+        }
+      ],
+      "source_start": 1151.28,
+      "source_end": 1152.06
+    },
+    {
+      "id": 124,
+      "seek": 27588,
+      "start": 289.2,
+      "end": 289.8,
+      "text": " ladies and gentlemen.",
+      "tokens": [
+        51029,
+        9974,
+        293,
+        11669,
+        13,
+        51062
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.349210402544807,
+      "compression_ratio": 1.3586206896551725,
+      "no_speech_prob": 2.9044606997263855e-11,
+      "words": [
+        {
+          "word": " ladies",
+          "start": 289.2,
+          "end": 289.34,
+          "probability": 0.99853515625,
+          "source_start": 1152.2,
+          "source_end": 1152.34
+        },
+        {
+          "word": " and",
+          "start": 289.34,
+          "end": 289.54,
+          "probability": 0.9990234375,
+          "source_start": 1152.34,
+          "source_end": 1152.54
+        },
+        {
+          "word": " gentlemen.",
+          "start": 289.54,
+          "end": 289.8,
+          "probability": 0.99560546875,
+          "source_start": 1152.54,
+          "source_end": 1152.8
+        }
+      ],
+      "source_start": 1152.2,
+      "source_end": 1152.8
+    },
+    {
+      "id": 125,
+      "seek": 28980,
+      "start": 289.8,
+      "end": 290.56,
+      "text": " Thank you.",
+      "tokens": [
+        50365,
+        1044,
+        291,
+        13,
+        50405
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.3306938012440999,
+      "compression_ratio": 0.5555555555555556,
+      "no_speech_prob": 7.769309501304278e-12,
+      "words": [
+        {
+          "word": " Thank",
+          "start": 289.8,
+          "end": 290.36,
+          "probability": 0.50146484375,
+          "source_start": 1152.8,
+          "source_end": 1153.3600000000001
+        },
+        {
+          "word": " you.",
+          "start": 290.36,
+          "end": 290.56,
+          "probability": 0.994140625,
+          "source_start": 1153.3600000000001,
+          "source_end": 1153.56
+        }
+      ],
+      "source_start": 1152.8,
+      "source_end": 1153.56
+    }
+  ]
+}

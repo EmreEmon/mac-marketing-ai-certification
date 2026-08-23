@@ -1,0 +1,32 @@
+{
+  "pass": true,
+  "reviewed": [
+    "U3-Q02",
+    "U3-Q07",
+    "U3-Q12",
+    "U4-Q06",
+    "U6-Q01",
+    "U6-Q03",
+    "U6-Q06",
+    "U6-Q08",
+    "U6-Q09",
+    "U6-Q11"
+  ],
+  "resolutionRoutes": {
+    "retainedSourceRewrite": 10,
+    "externalSupport": 0,
+    "stillBlocked": 0
+  },
+  "answerKeysChanged": [],
+  "totalApproved": 65,
+  "totalBlocked": 7,
+  "blockedByRemainingCategory": {
+    "legalCurrentness": 5,
+    "rightsPermissions": 2,
+    "methodologyStatistics": 0,
+    "sourceRecovery": 0
+  },
+  "nonTargetQuestionRowsChanged": 0,
+  "assessmentEngineModified": false,
+  "failures": []
+}

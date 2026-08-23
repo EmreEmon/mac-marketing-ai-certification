@@ -1,0 +1,23 @@
+.dev-tools { position: relative; }
+.dev-tools > summary { display: flex; align-items: center; gap: 6px; list-style: none; border: 1px solid #c9c4bb; border-radius: 999px; background: #fff; padding: 5px 8px; color: #6f6961; font-size: 9px; letter-spacing: .08em; cursor: pointer; user-select: none; }
+.dev-tools > summary::-webkit-details-marker { display: none; }
+.dev-tools > summary span { border-radius: 999px; background: #2c2925; color: #fff; padding: 2px 5px; font-weight: 700; }
+.dev-tools > summary b { font-weight: 600; }
+.dev-tools.is-active > summary { border-color: #e39200; background: #fff4d6; color: #6d4600; }
+.dev-tools-panel { position: absolute; top: calc(100% + 10px); right: 0; z-index: 100; width: 270px; border: 1px solid #3d3933; border-radius: 10px; background: #1d1b19; color: #fff; padding: 16px; box-shadow: 0 18px 50px #0003; }
+.dev-tools-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 13px; }
+.dev-tools-heading strong { font-size: 13px; }
+.dev-tools-heading small { color: #a9a198; font-size: 9px; text-transform: uppercase; letter-spacing: .08em; }
+.dev-god-toggle { display: flex; align-items: center; justify-content: space-between; width: 100%; border: 1px solid #4e4942; border-radius: 7px; background: #292622; color: #fff; padding: 9px 10px; font-size: 11px; }
+.dev-god-toggle i { position: relative; width: 30px; height: 17px; border-radius: 999px; background: #5b554e; }
+.dev-god-toggle i::after { position: absolute; top: 3px; left: 3px; width: 11px; height: 11px; border-radius: 50%; background: #fff; content: ""; transition: transform .15s ease; }
+.dev-tools.is-active .dev-god-toggle i { background: #ffa400; }
+.dev-tools.is-active .dev-god-toggle i::after { transform: translateX(13px); }
+.dev-tools-actions { display: grid; gap: 6px; margin-top: 12px; }
+.dev-tools-actions button { border: 1px solid #49443e; border-radius: 6px; background: #292622; color: #eeeae4; padding: 8px 9px; text-align: left; font-size: 10px; }
+.dev-tools-actions button:hover:not(:disabled) { border-color: #ffa400; color: #fff; }
+.dev-tools-actions button:disabled { cursor: not-allowed; opacity: .4; }
+.dev-tools-actions button.is-danger { border-color: #74463d; color: #ffb7a8; }
+.dev-tools-panel > p { margin: 10px 0 0; color: #ffc45b; font-size: 10px; }
+.dev-storage-note { display: block; margin-top: 10px; border-top: 1px solid #3d3933; padding-top: 9px; color: #817a72; font-size: 8px; line-height: 1.5; }
+@media (max-width: 700px) { .dev-tools-panel { position: fixed; top: 70px; right: 10px; width: min(270px, calc(100vw - 20px)); } }
