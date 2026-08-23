@@ -1,6 +1,6 @@
 :root {
   color-scheme: light;
-  font-family: Sohne, Aptos, Arial, sans-serif;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
   color: #171717;
   background: #f7f5f0;
   font-synthesis: none;
@@ -16,11 +16,12 @@
   --success: #16764a;
   --header-height: 72px;
   --rail-width: 340px;
+  --font-sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
 }
 
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
-body { margin: 0; min-width: 320px; background: var(--surface); color: var(--ink); font-family: Sohne, Aptos, Arial, sans-serif; font-weight: 300; line-height: 1.5; }
+body { margin: 0; min-width: 320px; background: var(--surface); color: var(--ink); font-family: var(--font-sans); font-weight: 400; line-height: 1.5; }
 button, input, select { color: inherit; font: inherit; }
 button { cursor: pointer; }
 a { color: inherit; }
@@ -336,6 +337,11 @@ a { color: inherit; }
   .lesson-workspace-heading h1 { font-size: 38px; }
   .academy-app .lesson-card .lesson-header { padding: 20px; }
   .academy-app .lesson-card .lesson-header h1 { font-size: 26px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .progress-track span { transition: none; }
 }
 
 @media (max-width: 520px) {

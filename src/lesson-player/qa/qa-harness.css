@@ -1,4 +1,4 @@
-.qa-shell { min-height: 100vh; background: #f3f3f1; color: #101010; font-family: "Sohne", "Helvetica Neue", sans-serif; }
+.qa-shell { min-height: 100vh; background: #f3f3f1; color: #101010; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
 .qa-toolbar, .qa-panel { width: min(calc(100% - 40px), 1040px); margin: 0 auto; }
 .qa-toolbar { display: flex; justify-content: space-between; gap: 24px; align-items: end; padding: 28px 0 10px; }
 .qa-toolbar h1, .qa-panel h2 { margin: 0; letter-spacing: -.03em; }

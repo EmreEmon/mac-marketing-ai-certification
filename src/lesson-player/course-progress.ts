@@ -1,5 +1,5 @@
 import lessonManifest from "./lesson-manifest.json";
-import { generateAttemptBlueprint } from "../assessment/assessment-engine";
+import { generateAttemptBlueprint, getQuestion, isAnswerComplete } from "../assessment/assessment-engine";
 import type { StableOptionId, StoredAssessmentAttempt } from "../assessment/types";
 
 export const PROGRESS_KEY = "ainm:v1:progress";
@@ -44,16 +44,47 @@ function sanitizeAssessments(input: unknown): LearnerState["assessments"] {
     const unit = Number(unitKey);
     if (!Number.isInteger(unit) || unit < 1 || unit > 6 || !raw || typeof raw !== "object") continue;
     const value = raw as Partial<UnitAssessmentProgress>;
+    const currentAttempt = sanitizeAttempt(value.currentAttempt, unit);
     result[unitKey] = {
       attemptCount: Number.isInteger(value.attemptCount) && (value.attemptCount ?? 0) >= 0 ? value.attemptCount! : 0,
       latestScore: typeof value.latestScore === "number" ? value.latestScore : null,
       highestScore: typeof value.highestScore === "number" ? value.highestScore : null,
       passed: value.passed === true,
       latestStatus: ["not-started", "in-progress", "passed", "failed"].includes(value.latestStatus ?? "") ? value.latestStatus! : "not-started",
-      ...(value.currentAttempt && typeof value.currentAttempt === "object" ? { currentAttempt: value.currentAttempt } : {}),
+      ...(currentAttempt ? { currentAttempt } : {}),
     };
   }
   return result;
+}
+
+function sanitizeAttempt(input: unknown, unit: number): StoredAssessmentAttempt | null {
+  if (!input || typeof input !== "object" || Array.isArray(input)) return null;
+  const value = input as Partial<StoredAssessmentAttempt>;
+  if (!Array.isArray(value.questionIds) || value.questionIds.length !== 8 || !value.questionIds.every((id) => typeof id === "string" && getQuestion(id)?.unit === unit)) return null;
+  if (!value.optionOrder || typeof value.optionOrder !== "object" || !value.answers || typeof value.answers !== "object") return null;
+  const validOptionIds = new Set<StableOptionId>(["A", "B", "C", "D"]);
+  const answers = Object.fromEntries(Object.entries(value.answers).filter(([questionId, answer]) => value.questionIds!.includes(questionId) && Array.isArray(answer)).map(([questionId, answer]) => [questionId, answer.filter((id): id is StableOptionId => validOptionIds.has(id as StableOptionId))]));
+  const rawSubmittedQuestionIds = Array.isArray(value.submittedQuestionIds) ? value.submittedQuestionIds : null;
+  const hasSubmissionState = rawSubmittedQuestionIds !== null;
+  const submittedQuestionIds = rawSubmittedQuestionIds
+    ? rawSubmittedQuestionIds.filter((id): id is string => typeof id === "string" && value.questionIds!.includes(id) && Boolean(answers[id]))
+    : [];
+  const submittedSet = new Set(submittedQuestionIds);
+  const earliestUnsubmittedIndex = value.questionIds.findIndex((id) => !submittedSet.has(id));
+  const restoredIndex = Math.min(7, Math.max(0, Number.isInteger(value.currentQuestionIndex) ? value.currentQuestionIndex! : 0));
+  const currentQuestionIndex = !hasSubmissionState ? 0 : earliestUnsubmittedIndex >= 0 && restoredIndex > earliestUnsubmittedIndex ? earliestUnsubmittedIndex : restoredIndex;
+  return {
+    id: typeof value.id === "string" ? value.id : `${unit}-restored`, unit,
+    questionIds: value.questionIds,
+    optionOrder: value.optionOrder,
+    answers,
+    submittedQuestionIds: [...new Set(submittedQuestionIds)],
+    currentQuestionIndex,
+    startedAt: typeof value.startedAt === "string" ? value.startedAt : new Date(0).toISOString(),
+    ...(typeof value.submittedAt === "string" ? { submittedAt: value.submittedAt } : {}),
+    ...(typeof value.score === "number" ? { score: value.score } : {}),
+    ...(typeof value.passed === "boolean" ? { passed: value.passed } : {}),
+  };
 }
 
 function persist(state: LearnerState) {
@@ -105,7 +136,7 @@ export function beginAssessmentAttempt(unit: number): StoredAssessmentAttempt {
     id: `${unit}-${Date.now()}-${previous.attemptCount + 1}`,
     unit,
     ...generateAttemptBlueprint(unit),
-    answers: {}, currentQuestionIndex: 0, startedAt: new Date().toISOString(),
+    answers: {}, submittedQuestionIds: [], currentQuestionIndex: 0, startedAt: new Date().toISOString(),
   };
   state.assessments[String(unit)] = { ...previous, attemptCount: previous.attemptCount + 1, latestStatus: "in-progress", currentAttempt: attempt };
   persist(state);
@@ -116,16 +147,41 @@ export function updateAssessmentAttempt(unit: number, updates: { answers?: Recor
   const state = readLearnerState();
   const progress = getUnitAssessmentProgress(unit, state);
   if (!progress.currentAttempt || progress.currentAttempt.submittedAt) return null;
-  progress.currentAttempt = { ...progress.currentAttempt, ...(updates.answers ? { answers: updates.answers } : {}), ...(typeof updates.currentQuestionIndex === "number" ? { currentQuestionIndex: updates.currentQuestionIndex } : {}) };
+  const locked = new Set(progress.currentAttempt.submittedQuestionIds);
+  const answers = updates.answers ? { ...updates.answers } : progress.currentAttempt.answers;
+  for (const questionId of locked) answers[questionId] = progress.currentAttempt.answers[questionId];
+  const nextIndex = typeof updates.currentQuestionIndex === "number"
+    ? Math.min(7, Math.max(progress.currentAttempt.currentQuestionIndex, updates.currentQuestionIndex))
+    : progress.currentAttempt.currentQuestionIndex;
+  progress.currentAttempt = { ...progress.currentAttempt, answers, currentQuestionIndex: nextIndex };
   state.assessments[String(unit)] = progress;
   persist(state);
   return progress.currentAttempt;
 }
 
-export function submitAssessmentAttempt(unit: number, score: number): UnitAssessmentProgress {
+export function submitAssessmentQuestion(unit: number, questionId: string): StoredAssessmentAttempt {
+  const state = readLearnerState();
+  const progress = getUnitAssessmentProgress(unit, state);
+  const attempt = progress.currentAttempt;
+  if (!attempt || attempt.submittedAt) throw new Error(`Unit ${unit} has no active attempt.`);
+  if (attempt.questionIds[attempt.currentQuestionIndex] !== questionId) throw new Error(`Question ${questionId} is not the current question.`);
+  if (attempt.submittedQuestionIds.includes(questionId)) return attempt;
+  const question = getQuestion(questionId);
+  if (!question || !isAnswerComplete(question, attempt.answers[questionId])) throw new Error(`Question ${questionId} does not have a complete answer.`);
+  attempt.submittedQuestionIds = [...attempt.submittedQuestionIds, questionId];
+  progress.currentAttempt = attempt;
+  state.assessments[String(unit)] = progress;
+  persist(state);
+  return attempt;
+}
+
+export function submitAssessmentAttempt(unit: number, score: number, options: { allowIncomplete?: boolean } = {}): UnitAssessmentProgress {
   const state = readLearnerState();
   const progress = getUnitAssessmentProgress(unit, state);
   if (!progress.currentAttempt) throw new Error(`Unit ${unit} has no current attempt.`);
+  if (!options.allowIncomplete && !progress.currentAttempt.questionIds.every((questionId) => progress.currentAttempt!.submittedQuestionIds.includes(questionId))) {
+    throw new Error(`Unit ${unit} cannot be finalized before all questions are submitted.`);
+  }
   const passedThisAttempt = score >= 6;
   progress.currentAttempt = { ...progress.currentAttempt, submittedAt: new Date().toISOString(), score, passed: passedThisAttempt };
   progress.latestScore = score;
@@ -139,7 +195,7 @@ export function submitAssessmentAttempt(unit: number, score: number): UnitAssess
 
 export function forceAssessmentResult(unit: number, score: number) {
   beginAssessmentAttempt(unit);
-  return submitAssessmentAttempt(unit, score);
+  return submitAssessmentAttempt(unit, score, { allowIncomplete: true });
 }
 
 export function resetUnitAssessment(unit: number) {

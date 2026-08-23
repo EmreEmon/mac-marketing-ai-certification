@@ -1,71 +1,138 @@
-import { useMemo, useState } from "react";
-import { isAnswerComplete, materializeAttempt, scoreAttempt } from "./assessment-engine";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { isAnswerComplete, isAnswerCorrect, materializeAttempt, scoreAttempt } from "./assessment-engine";
 import type { AssessmentQuestion, StableOptionId, StoredAssessmentAttempt } from "./types";
-import { beginAssessmentAttempt, getUnitAssessmentProgress, submitAssessmentAttempt, updateAssessmentAttempt } from "../lesson-player/course-progress";
+import { beginAssessmentAttempt, getUnitAssessmentProgress, submitAssessmentAttempt, submitAssessmentQuestion, updateAssessmentAttempt } from "../lesson-player/course-progress";
 import "./assessment.css";
 
 type Props = { unit: number; unitName: string; onExit: () => void; onPassed: () => void; onProgress: () => void };
+
+function useReducedMotion() {
+  const [reduced, setReduced] = useState(() => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  useEffect(() => {
+    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setReduced(query.matches);
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
+  return reduced;
+}
 
 export default function UnitAssessment({ unit, unitName, onExit, onPassed, onProgress }: Props) {
   const initialProgress = getUnitAssessmentProgress(unit);
   const [attempt, setAttempt] = useState<StoredAssessmentAttempt | null>(() => initialProgress.currentAttempt ?? null);
   const [screen, setScreen] = useState<"intro" | "questions" | "results">(() => initialProgress.currentAttempt?.submittedAt ? "results" : initialProgress.currentAttempt ? "questions" : "intro");
   const [error, setError] = useState("");
+  const questionHeadingRef = useRef<HTMLHeadingElement>(null);
+  const feedbackRef = useRef<HTMLDivElement>(null);
+  const reducedMotion = useReducedMotion();
+  const motionClass = reducedMotion ? " reduce-motion" : "";
   const questions = useMemo(() => attempt ? materializeAttempt(attempt) : [], [attempt]);
 
-  const start = () => { const next = beginAssessmentAttempt(unit); setAttempt(next); setScreen("questions"); setError(""); onProgress(); };
-  const save = (next: StoredAssessmentAttempt) => { setAttempt(next); updateAssessmentAttempt(unit, { answers: next.answers, currentQuestionIndex: next.currentQuestionIndex }); };
-  const select = (question: AssessmentQuestion, optionId: StableOptionId) => {
-    if (!attempt) return;
-    const current = attempt.answers[question.id] ?? [];
-    const answer = question.type === "Multi-select — choose 2"
-      ? current.includes(optionId) ? current.filter((id) => id !== optionId) : current.length < 2 ? [...current, optionId] : current
-      : [optionId];
-    save({ ...attempt, answers: { ...attempt.answers, [question.id]: answer } });
-  };
-  const goTo = (index: number) => { if (attempt) save({ ...attempt, currentQuestionIndex: index }); };
-  const submit = () => {
-    if (!attempt) return;
-    const missing = questions.map((question, index) => isAnswerComplete(question, attempt.answers[question.id]) ? null : index + 1).filter(Boolean);
-    if (missing.length) { setError(`Yanıtlanmamış sorular: ${missing.join(", ")}`); return; }
-    const score = scoreAttempt(questions, attempt.answers);
-    const progress = submitAssessmentAttempt(unit, score);
-    setAttempt(progress.currentAttempt ?? attempt); setScreen("results"); setError(""); onProgress();
+  const start = () => {
+    const next = beginAssessmentAttempt(unit);
+    setAttempt(next); setScreen("questions"); setError(""); onProgress();
   };
 
-  if (screen === "intro" || !attempt) return <section className="assessment-shell assessment-intro">
+  const saveDraft = (next: StoredAssessmentAttempt) => {
+    const stored = updateAssessmentAttempt(unit, { answers: next.answers, currentQuestionIndex: next.currentQuestionIndex });
+    setAttempt(stored ?? next);
+  };
+
+  const select = (question: AssessmentQuestion, optionId: StableOptionId) => {
+    if (!attempt || attempt.submittedQuestionIds.includes(question.id)) return;
+    const current = attempt.answers[question.id] ?? [];
+    if (question.type === "Multi-select — choose 2" && !current.includes(optionId) && current.length >= 2) {
+      setError("Başka bir seçenek işaretlemek için önce seçtiklerinden birini kaldır.");
+      return;
+    }
+    const answer = question.type === "Multi-select — choose 2"
+      ? current.includes(optionId) ? current.filter((id) => id !== optionId) : [...current, optionId]
+      : [optionId];
+    saveDraft({ ...attempt, answers: { ...attempt.answers, [question.id]: answer } });
+    setError("");
+  };
+
+  useEffect(() => {
+    if (screen === "questions") questionHeadingRef.current?.focus();
+  }, [attempt?.currentQuestionIndex, screen]);
+
+  if (screen === "intro" || !attempt) return <section className={`assessment-shell assessment-intro${motionClass}`}>
     <span className="entry-eyebrow">ÜNİTE {unit} DEĞERLENDİRMESİ</span><h1>{unitName}</h1>
-    <p>Bu değerlendirme, ünitede ele alınan temel kavramları ne kadar iyi öğrendiğini görmene yardımcı olur.</p>
+    <p>Her soruyu yanıtladıktan sonra cevabını kontrol edecek, açıklamayı okuyacak ve ardından devam edeceksin.</p>
     <div className="assessment-facts"><div><strong>8 soru</strong><span>Her denemede dengeli bir soru seçimi</span></div><div><strong>6 / 8</strong><span>Geçmek için gereken puan</span></div><div><strong>Sınırsız</strong><span>İstediğin kadar yeniden deneyebilirsin</span></div></div>
-    <p className="assessment-note">Yanıtların değerlendirme bitene kadar doğru veya yanlış olarak gösterilmez.</p>
-    <div className="assessment-actions"><button className="text-button" onClick={onExit}>Üniteye dön</button><button className="entry-primary" onClick={start}>Değerlendirmeye başla →</button></div>
+    <p className="assessment-note">Her soruda geri bildirim hemen görünür. Cevabını kontrol ettikten sonra değiştiremezsin.</p>
+    <div className="assessment-actions"><button type="button" className="text-button" onClick={onExit}>Üniteye dön</button><button type="button" className="entry-primary" onClick={start}>Değerlendirmeye başla →</button></div>
   </section>;
 
   if (screen === "results" && attempt.score !== undefined) {
-    const passed = attempt.passed === true;
-    const missedLessons = [...new Map(questions.filter((question) => {
-      const selected = attempt.answers[question.id] ?? [];
-      return selected.slice().sort().join() !== question.correctOptionIds.slice().sort().join();
-    }).map((question) => [question.remediation.lessonId, question.remediation])).values()];
-    return <section className="assessment-shell assessment-results">
-      <span className="entry-eyebrow">DEĞERLENDİRME SONUCU</span><h1>{passed ? "Üniteyi geçtin." : "Bir kez daha deneyebilirsin."}</h1>
-      <div className={`score-card ${passed ? "is-passed" : "is-failed"}`}><strong>{attempt.score} / 8</strong><span>{passed ? "Başarılı" : "Geçmek için 6 doğru yanıt gerekiyor"}</span></div>
-      {!passed && <section className="remediation-card"><h2>Gözden geçirilecek noktalar</h2>{questions.filter((question) => {
-        const selected = attempt.answers[question.id] ?? [];
-        return selected.slice().sort().join() !== question.correctOptionIds.slice().sort().join();
-      }).map((question) => <p key={question.id}>{question.question}</p>)}{missedLessons.length > 0 && <><h2>Yeniden göz atabileceğin dersler</h2>{missedLessons.map((item) => <a key={item.lessonId} href={`#/lesson/${item.lessonId}`}>{item.lessonTitle} →</a>)}</>}</section>}
-      <section className="answer-review"><h2>Yanıtların</h2>{questions.map((question, index) => <article key={question.id}><span>Soru {index + 1}</span><h3>{question.question}</h3><p><b>Senin yanıtın:</b> {question.options.filter((option) => attempt.answers[question.id]?.includes(option.id)).map((option) => option.text).join(" · ")}</p><p><b>Doğru yanıt:</b> {question.options.filter((option) => question.correctOptionIds.includes(option.id)).map((option) => option.text).join(" · ")}</p><p className="rationale">{question.rationale}</p></article>)}</section>
-      <div className="assessment-actions">{!passed && <button className="entry-primary" onClick={start}>Yeniden dene</button>}{passed && <button className="entry-primary" onClick={onPassed}>{unit < 6 ? "Sonraki üniteye geç →" : "Programa dön →"}</button>}<button className="text-button" onClick={onExit}>Üniteye dön</button></div>
+    const passedThisAttempt = attempt.passed === true;
+    const progress = getUnitAssessmentProgress(unit);
+    const missedLessons = [...new Map(questions.filter((question) => !isAnswerCorrect(question, attempt.answers[question.id])).map((question) => [question.remediation.lessonId, question.remediation])).values()];
+    return <section className={`assessment-shell assessment-results${motionClass}`}>
+      <span className="entry-eyebrow">DEĞERLENDİRME SONUCU</span>
+      <div className={`result-hero ${passedThisAttempt ? "is-passed" : "is-failed"}`}><strong>{attempt.score} / 8</strong><div><h1>{passedThisAttempt ? "Ünite tamamlandı" : "Bir kez daha deneyebilirsin"}</h1><p>{passedThisAttempt ? "Temel kavramları başarıyla tamamladın. Hazırsan öğrenme yolculuğuna devam et." : "Açıklamaları gözden geçirdin. İstersen önerilen derslere dönüp yeniden deneyebilirsin."}</p></div></div>
+      <div className="result-metrics" aria-label="Değerlendirme geçmişi"><div><span>Son puan</span><strong>{progress.latestScore ?? attempt.score} / 8</strong></div><div><span>En yüksek</span><strong>{progress.highestScore ?? attempt.score} / 8</strong></div><div><span>Deneme</span><strong>{progress.attemptCount}</strong></div></div>
+      {!passedThisAttempt && missedLessons.length > 0 && <section className="remediation-card"><span className="feedback-kicker">YENİDEN BAKABİLECEĞİN KONULAR</span><h2>Önerilen dersler</h2><p>Bu dersler, bu denemede zorlandığın kavramları yeniden ele alır.</p>{missedLessons.map((item) => <a key={item.lessonId} href={`#/lesson/${item.lessonId}`}>{item.lessonTitle}<span aria-hidden="true">→</span></a>)}</section>}
+      <div className="assessment-actions">{!passedThisAttempt && <button type="button" className="entry-primary" onClick={start}>Yeniden dene</button>}{passedThisAttempt && <button type="button" className="entry-primary" onClick={onPassed}>{unit < 6 ? "Sonraki üniteye geç →" : "Programa dön →"}</button>}<button type="button" className="text-button" onClick={onExit}>Üniteye dön</button></div>
     </section>;
   }
 
   const index = Math.min(attempt.currentQuestionIndex, questions.length - 1);
   const question = questions[index];
   const selected = attempt.answers[question.id] ?? [];
-  return <section className="assessment-shell assessment-question-screen">
-    <header><div><span className="entry-eyebrow">ÜNİTE {unit} DEĞERLENDİRMESİ</span><strong>Soru {index + 1} / 8</strong></div><div className="question-dots">{questions.map((item, itemIndex) => <button key={item.id} className={`${itemIndex === index ? "is-current" : ""} ${isAnswerComplete(item, attempt.answers[item.id]) ? "is-answered" : ""}`} onClick={() => goTo(itemIndex)} aria-label={`Soru ${itemIndex + 1}`}>{itemIndex + 1}</button>)}</div></header>
-    <article className="question-card"><span>{question.type === "Multi-select — choose 2" ? "Tam olarak iki yanıt seç" : "Bir yanıt seç"}</span><h1>{question.question}</h1><div className="option-list">{question.options.map((option, optionIndex) => <label key={option.id} className={selected.includes(option.id) ? "is-selected" : ""}><input type={question.type === "Multi-select — choose 2" ? "checkbox" : "radio"} name={question.id} checked={selected.includes(option.id)} onChange={() => select(question, option.id)} /><i>{String.fromCharCode(65 + optionIndex)}</i><span>{option.text}</span></label>)}</div></article>
-    {error && <p className="assessment-error" role="alert">{error}</p>}
-    <footer><button className="text-button" disabled={index === 0} onClick={() => goTo(index - 1)}>← Önceki</button>{index < 7 ? <button className="entry-primary" onClick={() => goTo(index + 1)}>Sonraki →</button> : <button className="entry-primary" onClick={submit}>Yanıtları gönder</button>}</footer>
+  const checked = attempt.submittedQuestionIds.includes(question.id);
+  const correct = checked && isAnswerCorrect(question, selected);
+
+  const checkAnswer = () => {
+    if (!isAnswerComplete(question, selected)) {
+      setError(question.type === "Multi-select — choose 2" ? "Cevabını kontrol etmek için tam olarak iki seçenek işaretle." : "Cevabını kontrol etmek için bir seçenek işaretle.");
+      return;
+    }
+    const stored = submitAssessmentQuestion(unit, question.id);
+    setAttempt({ ...stored }); setError(""); onProgress();
+    window.setTimeout(() => feedbackRef.current?.focus(), 0);
+  };
+
+  const continueAfterFeedback = () => {
+    if (!checked) return;
+    if (index === questions.length - 1) {
+      if (!questions.every((item) => attempt.submittedQuestionIds.includes(item.id))) {
+        setError("Sonucu görmek için tüm soruları sırayla kontrol et.");
+        return;
+      }
+      const score = scoreAttempt(questions, attempt.answers);
+      const progress = submitAssessmentAttempt(unit, score);
+      setAttempt(progress.currentAttempt ?? attempt); setScreen("results"); setError(""); onProgress();
+      return;
+    }
+    const stored = updateAssessmentAttempt(unit, { currentQuestionIndex: index + 1 });
+    if (stored) setAttempt({ ...stored });
+    setError("");
+  };
+
+  return <section className={`assessment-shell assessment-question-screen${motionClass}`}>
+    <header className="assessment-progress-header"><div><span className="entry-eyebrow">ÜNİTE {unit} DEĞERLENDİRMESİ</span><strong>Soru {index + 1} / 8</strong></div><div className="assessment-progress-track" role="progressbar" aria-label="Değerlendirme ilerlemesi" aria-valuemin={1} aria-valuemax={8} aria-valuenow={index + 1}><span style={{ width: `${((index + 1) / 8) * 100}%` }} /></div></header>
+    <article className="question-card" key={question.id}>
+      <span>{question.type === "Multi-select — choose 2" ? "Tam olarak iki yanıt seç" : "Bir yanıt seç"}</span>
+      <h1 ref={questionHeadingRef} tabIndex={-1}>{question.question}</h1>
+      {question.type === "Multi-select — choose 2" && !checked && <p className="selection-count" aria-live="polite">{selected.length} / 2 seçildi</p>}
+      <fieldset className="option-list" aria-describedby={checked ? `feedback-${question.id}` : undefined}>
+        <legend className="sr-only">{question.type === "Multi-select — choose 2" ? "Tam olarak iki yanıt seç" : "Bir yanıt seç"}</legend>
+        {question.options.map((option, optionIndex) => {
+          const isSelected = selected.includes(option.id);
+          const isCorrectOption = question.correctOptionIds.includes(option.id);
+          const stateClass = checked ? isCorrectOption ? "is-correct" : isSelected ? "is-incorrect" : "is-locked" : isSelected ? "is-selected" : "";
+          return <label key={option.id} className={stateClass} data-answer-state={checked ? isCorrectOption ? "correct" : isSelected ? "incorrect" : "locked" : isSelected ? "selected" : "default"}>
+            <input type={question.type === "Multi-select — choose 2" ? "checkbox" : "radio"} name={question.id} checked={isSelected} disabled={checked} onChange={() => select(question, option.id)} />
+            <i>{String.fromCharCode(65 + optionIndex)}</i><span>{option.text}</span>
+            {checked && isCorrectOption && <b className="option-state"><span aria-hidden="true">✓</span> Doğru yanıt</b>}
+            {checked && isSelected && !isCorrectOption && <b className="option-state"><span aria-hidden="true">×</span> Seçtiğin yanıt</b>}
+          </label>;
+        })}
+      </fieldset>
+      {error && <p className="assessment-error" role="alert">{error}</p>}
+      {checked && <div id={`feedback-${question.id}`} ref={feedbackRef} className={`question-feedback ${correct ? "is-correct" : "is-incorrect"}`} role="status" aria-live="polite" aria-atomic="true" tabIndex={-1}><div className="feedback-title"><span aria-hidden="true">{correct ? "✓" : "↺"}</span><strong>{correct ? "Doğru" : "Tekrar düşünelim"}</strong></div><p>{question.rationale}</p></div>}
+    </article>
+    <footer className="assessment-question-actions">{checked ? <button type="button" className="entry-primary" onClick={continueAfterFeedback}>{index === 7 ? "Sonucu gör →" : "Devam et →"}</button> : <button type="button" className="entry-primary" onClick={checkAnswer}>Cevabı kontrol et</button>}</footer>
   </section>;
 }

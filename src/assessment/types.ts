@@ -34,6 +34,7 @@ export type StoredAssessmentAttempt = AttemptBlueprint & {
   id: string;
   unit: number;
   answers: Record<string, StableOptionId[]>;
+  submittedQuestionIds: string[];
   currentQuestionIndex: number;
   startedAt: string;
   submittedAt?: string;
