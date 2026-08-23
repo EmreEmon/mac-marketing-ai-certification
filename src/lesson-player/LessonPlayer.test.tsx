@@ -109,7 +109,7 @@ describe("LessonPlayer Phase D regression", () => {
     expect(screen.getByRole("heading", { name: "Ders tamamlandı" })).toHaveFocus();
     expect(screen.getByText("Bu dersi tamamladınız.")).toBeInTheDocument();
     expect(onComplete).toHaveBeenCalledTimes(1);
-    expect(JSON.parse(localStorage.getItem(PROGRESS_KEY) ?? "{}")).toHaveProperty("1.1");
+    expect(JSON.parse(localStorage.getItem(PROGRESS_KEY) ?? "{}").lessons).toHaveProperty("1.1");
 
     act(() => player.play());
     tick(player, 902);

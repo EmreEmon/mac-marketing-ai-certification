@@ -53,6 +53,7 @@ type LessonPlayerProps = {
   showTestControls?: boolean;
   onComplete?: (lessonId: string) => void;
   onNext?: () => void;
+  nextLabel?: string;
 };
 
 const POLL_MS = 200;
@@ -80,6 +81,7 @@ export default function LessonPlayer({
   showTestControls = false,
   onComplete,
   onNext,
+  nextLabel = "Sonraki derse geç",
 }: LessonPlayerProps) {
   const lesson = useMemo(
     () => PROGRAM_LESSONS.find((item) => item.id === lessonId) ?? null,
@@ -382,7 +384,7 @@ export default function LessonPlayer({
                 <p>Bu dersi tamamladınız.</p>
                 <div className="completion-actions">
                   <button type="button" onClick={replayLesson} disabled={!ready}>Tekrar izle</button>
-                  {onNext && <button type="button" className="secondary" onClick={onNext}>Sonraki derse geç</button>}
+                  {onNext && <button type="button" className="secondary" onClick={onNext}>{nextLabel}</button>}
                 </div>
               </div>
             </div>

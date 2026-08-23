@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import lessonManifest from "../lesson-manifest.json";
-import { PROGRESS_KEY, writeCompletion } from "../lesson-player/course-progress";
+import { beginAssessmentAttempt, forceAssessmentResult, getUnitAssessmentProgress, PROGRESS_KEY, resetUnitAssessment, writeCompletion } from "../lesson-player/course-progress";
+import { materializeAttempt } from "../assessment/assessment-engine";
 import "./dev-tools.css";
 
 const GOD_MODE_KEY = "ainm:dev:god-mode";
@@ -89,6 +90,35 @@ export default function DevTools({
     window.location.hash = `#/unit/${currentUnitNumber}`;
   };
 
+  const openAssessment = () => {
+    if (!currentUnitNumber) return;
+    window.location.hash = `#/assessment/${currentUnitNumber}`;
+    setMessage(`Unit ${currentUnitNumber} assessment opened`);
+  };
+
+  const generateAttempt = () => {
+    if (!currentUnitNumber) return;
+    const attempt = beginAssessmentAttempt(currentUnitNumber);
+    onMutation();
+    window.location.hash = `#/assessment/${currentUnitNumber}`;
+    setMessage(`Generated ${attempt.id}`);
+  };
+
+  const forceResult = (score: number) => {
+    if (!currentUnitNumber) return;
+    forceAssessmentResult(currentUnitNumber, score);
+    announceProgressChange(); onMutation();
+    setMessage(`Unit ${currentUnitNumber} forced to ${score}/8`);
+  };
+
+  const resetAssessment = () => {
+    if (!currentUnitNumber) return;
+    resetUnitAssessment(currentUnitNumber); onMutation();
+    setMessage(`Unit ${currentUnitNumber} assessment reset`);
+  };
+
+  const attempt = currentUnitNumber ? getUnitAssessmentProgress(currentUnitNumber).currentAttempt : undefined;
+
   return (
     <details className={`dev-tools ${godMode ? "is-active" : ""}`}>
       <summary><span>DEV</span><b>{godMode ? "GOD ON" : "GOD OFF"}</b></summary>
@@ -100,11 +130,17 @@ export default function DevTools({
         <div className="dev-tools-actions">
           <button type="button" onClick={markLessonComplete} disabled={!currentLessonId}>Mark current lesson complete</button>
           <button type="button" onClick={markUnitComplete} disabled={!currentUnitNumber}>Mark current unit complete</button>
+          <button type="button" onClick={openAssessment} disabled={!currentUnitNumber}>Open current assessment</button>
+          <button type="button" onClick={generateAttempt} disabled={!currentUnitNumber}>Generate new attempt</button>
+          <button type="button" onClick={() => forceResult(6)} disabled={!currentUnitNumber}>Force pass (6/8)</button>
+          <button type="button" onClick={() => forceResult(5)} disabled={!currentUnitNumber}>Force fail (5/8)</button>
+          <button type="button" onClick={resetAssessment} disabled={!currentUnitNumber}>Reset unit assessment</button>
           <button type="button" onClick={revisitCurrentOnboarding} disabled={!currentUnitNumber}>Revisit current unit onboarding</button>
           <button type="button" onClick={resetOrientation}>Reset orientation/onboarding</button>
           <button className="is-danger" type="button" onClick={resetProgress}>Reset learner progress</button>
         </div>
         {message && <p role="status">{message}</p>}
+        {attempt && <details><summary>Inspect current attempt</summary><pre>{JSON.stringify(materializeAttempt(attempt).map((question) => ({ id: question.id, type: question.type, objective: question.objectiveTag, lesson: question.currentLessonId })), null, 2)}</pre></details>}
         <small className="dev-storage-note">God Mode: {GOD_MODE_KEY}<br />Progress remains: {PROGRESS_KEY}</small>
       </div>
     </details>

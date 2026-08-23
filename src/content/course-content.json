@@ -1,0 +1,272 @@
+{
+  "schemaVersion": "1.0",
+  "language": "tr",
+  "program": "MAC — Marketing AI Certification",
+  "units": [
+    {
+      "unit": 1,
+      "code": "READINESS",
+      "actionLabelTr": "Hazır Ol",
+      "taglineTr": "Denemek başka, ölçeğe taşımak başkadır.",
+      "introTr": "Yapay zekâ girişiminde araç seçimi, çözülmek istenen iş problemi, değişim ve değerle birlikte değerlendirilir. Bu ünite, tanımlı iş problemi, liderlik sahipliği, başarı ölçümü ve veri temeli gibi hazırlık unsurlarını birlikte değerlendirmeyi ele alır. Pilotların ölçeklenmesini etkileyebilen koşulları ve veri ile insan muhakemesinin kararlarda nasıl birlikte ele alınabileceğini inceleyeceksin.",
+      "outcomesTr": [
+        "Bir AI girişiminde liderlik, beceri, veri ve ölçümle ilgili hazırlık sorularını ayırt edebileceksin.",
+        "Bir pilotun ölçeğe taşınmasını etkileyebilen nedenleri kök nedene göre teşhis edebileceksin.",
+        "Veri kanıtını bağlam ve insan muhakemesiyle birlikte değerlendirmenin yollarını açıklayabileceksin."
+      ],
+      "watchForTr": "Konuşmacının hazırlığı teknoloji, organizasyon, süreç veya beceriler açısından nasıl tarif ettiğine dikkat et. Bu boyutların kararda nasıl birleştiğini not al.",
+      "lessons": [
+        {
+          "id": "1.1",
+          "title": "Where Enterprise AI Transformation Begins",
+          "descriptionTr": "Kurumsal AI dönüşümünde iş yapış biçimleri, veri ve müşteri beklentilerinin rolü."
+        },
+        {
+          "id": "1.2",
+          "title": "Measuring Value and Leading Change",
+          "descriptionTr": "AI yatırımının değerini ölçmek ve değişimi yönetmek."
+        },
+        {
+          "id": "1.3",
+          "title": "Leadership, Skills and the Readiness Gap",
+          "descriptionTr": "Liderlik sahipliği, beceri gelişimi ve organizasyonel hazırlık."
+        },
+        {
+          "id": "1.4",
+          "title": "Data + Intuition: The Human-Machine Decision Equation",
+          "descriptionTr": "Veri kanıtını bağlam ve insan muhakemesiyle birlikte değerlendirmek."
+        },
+        {
+          "id": "1.5",
+          "title": "Why AI Pilots Fail to Scale",
+          "descriptionTr": "Pilotların ölçeğe taşınmasını etkileyebilen strateji, veri, organizasyon ve yönetişim koşulları."
+        },
+        {
+          "id": "1.6",
+          "title": "Build the Data Foundation Before Scaling AI",
+          "descriptionTr": "AI'ı ölçeklemeden önce veri temeli, mimari ve kullanım bağlamını değerlendirmek."
+        },
+        {
+          "id": "1.7",
+          "title": "From Customer Data to AI-Powered Experiences",
+          "descriptionTr": "Müşteri verisini deneyim, strateji ve değer yaratma bağlamında ele almak."
+        }
+      ]
+    },
+    {
+      "unit": 2,
+      "code": "CREATIVITY",
+      "actionLabelTr": "Fark Yarat",
+      "taglineTr": "Hacim ucuzdur, fikir değildir.",
+      "introTr": "Üretken yapay zekâ içerik üretim hızını artırabilir. Bu hız, insan editoryal kararının hangi noktalarda gerekli olduğunu daha görünür kılar. Bu ünite, duygu ve kişisel alakanın yaratıcı mesajdaki rolünü; platform-native tasarımı; üretken yaratıcı araçları; sentetik ses ve görüntü kullanılan çalışmalarda değerlendirilmesi gereken bağlam ve sorumluluk sorularını inceler.",
+      "outcomesTr": [
+        "\"AI slop\" riskini tanıyıp bir içerik hattında insan editoryal incelemesinin nerede değer kattığını değerlendirebileceksin.",
+        "Bir mesajı platforma özgü hale getirmenin yalnızca boyut değiştirmekten nasıl ayrıldığını uygulayabileceksin.",
+        "Sentetik ses veya görüntü kullanılan bir projede uygulanabilir hak, izin, açıklama ve hukuki gereklilikleri doğrulaman gerektiğini öğreneceksin."
+      ],
+      "watchForTr": "Bir yaratıcı çıktının hangi noktasında insan editoryal kararının görünür olduğunu not al. Araç süreci destekliyor mu, yoksa seçimi de mi yapıyor?",
+      "lessons": [
+        {
+          "id": "2.1",
+          "title": "Creativity, Emotion and Personal Relevance",
+          "descriptionTr": "Yaratıcı mesajda duygu, kişisel alaka ve marka algısı."
+        },
+        {
+          "id": "2.2",
+          "title": "Authenticity, AI Slop and Creative Evolution",
+          "descriptionTr": "Özgünlük, AI slop riski ve yaratıcı üretimin dönüşümü."
+        },
+        {
+          "id": "2.3",
+          "title": "Human Judgment, Emotion and Imperfection",
+          "descriptionTr": "İnsan yargısı, duygu ve kusurun yaratıcı içerikteki yeri."
+        },
+        {
+          "id": "2.4",
+          "title": "Platform-Native Creative",
+          "descriptionTr": "İçeriği platformun davranışına ve yaratıcı diline göre tasarlamak."
+        },
+        {
+          "id": "2.5",
+          "title": "TikTok One, Content Suite and Generative Creative",
+          "descriptionTr": "TikTok One, Content Suite ve üretken yaratıcı araçların iş akışındaki yeri."
+        },
+        {
+          "id": "2.6",
+          "title": "Vision of Sakıp Sabancı AI Voice and Podcast",
+          "descriptionTr": "Sakıp Sabancı AI Voice ve Podcast vakasında sentetik ses/görüntü, bağlam ve sorumluluk soruları."
+        }
+      ]
+    },
+    {
+      "unit": 3,
+      "code": "EXPERIENCE",
+      "actionLabelTr": "Müşteriyi Tanı",
+      "taglineTr": "Segment değil, kişi tasarla.",
+      "introTr": "Davranış verisinden üretilen persona, test edilmesi gereken bir varsayım olarak ele alınabilir. Sentetik araştırma bulgularının gerçek kullanıcı araştırmasıyla nasıl karşılaştırılabileceğini inceleyeceksin. Ünite ayrıca alışveriş asistanları, öneri sistemleri ve kişiselleştirme deneyimlerinde niyet, bağlam, sürtünme ve kullanıcı kontrolüyle ilgili tasarım tercihlerini ele alır. Gerçek zamanlı kişiselleştirmede izin, frekans ve güvenle ilgili tasarım seçimlerini değerlendireceksin.",
+      "outcomesTr": [
+        "Persona yaklaşımında varsayımları test etme ile sabit stereotiplere dayanma arasındaki farkı ayırt edebileceksin.",
+        "Sentetik araştırma bulgularını gerçek kullanıcı araştırmasıyla karşılaştırmak için sorulması gereken soruları açıklayabileceksin.",
+        "Kişiselleştirmede sürtünmeyi azaltma ile kullanıcı kontrolünü koruma arasındaki dengeyi örnekle açıklayabileceksin."
+      ],
+      "watchForTr": "Bir persona veya sentetik bulgu sunulduğunda, gerçek davranışla nasıl karşılaştırıldığını ara. Bu karşılaştırma görünmüyorsa hangi ek kanıtı isteyeceğini not al.",
+      "lessons": [
+        {
+          "id": "3.1",
+          "title": "From Behavioral Data to Living Personas",
+          "descriptionTr": "Davranış verisini yaşayan persona yaklaşımlarında kullanmak."
+        },
+        {
+          "id": "3.2",
+          "title": "Running a Synthetic Qualitative Study",
+          "descriptionTr": "Sentetik nitel araştırmanın kullanım alanları, çıktıları ve doğrulama soruları."
+        },
+        {
+          "id": "3.3",
+          "title": "Amazon's AI Shopping and Assistant Use Cases",
+          "descriptionTr": "AI alışveriş asistanlarında niyet, bağlam ve öneri kullanım örnekleri."
+        },
+        {
+          "id": "3.4",
+          "title": "AI, Recommendations and Frictionless Discovery",
+          "descriptionTr": "Öneri sistemlerinde keşif deneyimi, sürtünme ve kullanıcı kontrolü."
+        },
+        {
+          "id": "3.5",
+          "title": "Real-Time Personalization That Converts",
+          "descriptionTr": "Gerçek zamanlı kişiselleştirmede zamanlama, frekans, deneyim ve güven."
+        }
+      ]
+    },
+    {
+      "unit": 4,
+      "code": "GROWTH",
+      "actionLabelTr": "Büyümeyi Hızlandır",
+      "taglineTr": "Her pazar aynı hızda büyümez.",
+      "introTr": "Büyüme, farklı pazarların olgunluğu, yerel davranışları ve operasyonel bağlamları dikkate alınarak değerlendirilebilir. Bu ünite, Gen Z dikkatini kazanmak için platforma özgü anlatımı; AI-native çalışma biçimlerinde araçların, süreçlerin ve karar kültürünün ilişkisini; otomasyon ve topluluk odaklı büyüme yaklaşımlarını inceler. Güvenilir deney tasarımında önceden tanımlanmış metriklerin ve karşılaştırma yaklaşımının rolünü inceleyeceksin.",
+      "outcomesTr": [
+        "Bir büyüme taktiğinin farklı pazar bağlamlarına göre nasıl uyarlanabileceğini örnekle açıklayabileceksin.",
+        "Güvenilir deney tasarımında önceden tanımlanmış metriklerin ve karşılaştırma yaklaşımının rolünü açıklayabileceksin.",
+        "Otomasyon odaklı büyüme ile topluluk öncülüğünde büyüme arasındaki kaynak ve işleyiş farkını tanımlayabileceksin."
+      ],
+      "watchForTr": "Bir büyüme sonucu paylaşılırken bunun hangi pazara, hangi metriğe ve hangi karşılaştırma yaklaşımına dayandığına dikkat et.",
+      "lessons": [
+        {
+          "id": "4.1",
+          "title": "Growth Across Uneven Markets",
+          "descriptionTr": "Farklı olgunluk düzeyindeki pazarlarda büyüme yaklaşımlarını değerlendirmek."
+        },
+        {
+          "id": "4.2",
+          "title": "Data, Super Apps and Creator-Led Growth",
+          "descriptionTr": "Veri, süper uygulamalar ve yaratıcı öncülüğünde büyüme."
+        },
+        {
+          "id": "4.3",
+          "title": "Designing for Gen Z Attention and Retention",
+          "descriptionTr": "Gen Z dikkatini ve elde tutmayı platform bağlamında ele almak."
+        },
+        {
+          "id": "4.4",
+          "title": "Building an AI-Native Company With a Lean Team",
+          "descriptionTr": "Yalın ekipte AI-native çalışma biçimleri, süreçler ve karar alma."
+        },
+        {
+          "id": "4.5",
+          "title": "Operationalizing AI Across Teams and Processes",
+          "descriptionTr": "AI kullanımını ekipler ve süreçler boyunca operasyonelleştirmek."
+        },
+        {
+          "id": "4.6",
+          "title": "From Automation to Community-Led Growth",
+          "descriptionTr": "Otomasyondan topluluk öncülüğünde büyümeye uzanan yaklaşımlar."
+        },
+        {
+          "id": "4.7",
+          "title": "Scaling Growth Through AI and Experimentation",
+          "descriptionTr": "AI ve deney yoluyla büyümeyi ölçeklemek; metrik ve öğrenme döngülerini değerlendirmek."
+        }
+      ]
+    },
+    {
+      "unit": 5,
+      "code": "ALLIANCE",
+      "actionLabelTr": "Gücünü Birleştir",
+      "taglineTr": "Tek başına üretilemeyen değeri birlikte kur.",
+      "introTr": "Ortaklıklar, bir markanın tek başına erişemeyeceği yetkinlikleri, dağıtım noktalarını veya müşteri deneyimlerini bir araya getirebilir. Bu ünite, iç ittifaklardan mobil ekosistem ortaklıklarına; ortak veriyle kitle ve değer oluşturmaktan kolektif katkıların ölçek etkisine kadar farklı işbirliği biçimlerini inceler. Hizmetlerin aynı yüzeyde sunulmasının ötesinde, ortak müşteri ihtiyacı etrafında koordinasyon ve veri paylaşımı için nasıl hesap verebilirlik kurulabileceğini inceler.",
+      "outcomesTr": [
+        "Bir iç ittifakın koordinasyon, müşteri ihtiyacı ve operasyon boyutlarını değerlendirebileceksin.",
+        "Bir ekosistem ortaklığının sadakat ve tekrar değer üretimine katkısını değerlendirebileceksin.",
+        "Bir veri paylaşımı ortaklığında hesap verebilirliğin nasıl tanımlanabileceğini açıklayabileceksin."
+      ],
+      "watchForTr": "Bir ortaklık örneği sunulurken ortakların aynı yüzeyde görünmesinin ötesinde, müşteri ihtiyacı, veri ve operasyon düzeyinde nasıl koordine olduğunu ara.",
+      "lessons": [
+        {
+          "id": "5.1",
+          "title": "Building a Retail Super App Through Internal Alliances",
+          "descriptionTr": "İç ittifaklarla perakende süper uygulamasında hizmetleri ve veriyi birleştirmek."
+        },
+        {
+          "id": "5.2",
+          "title": "From Ecosystem Partners to Loyalty",
+          "descriptionTr": "Ekosistem ortaklıkları, ödüller, müşteri ihtiyacı ve sadakat."
+        },
+        {
+          "id": "5.3",
+          "title": "Why Mobile Fragmentation Demands Direct Partnerships",
+          "descriptionTr": "Mobil ekosistem parçalanması karşısında doğrudan ortaklıkların rolü."
+        },
+        {
+          "id": "5.4",
+          "title": "Using Alliance Data to Find Audiences and Prove Value",
+          "descriptionTr": "Ortaklık verisiyle kitle bulma, içgörü üretme ve değeri değerlendirme."
+        },
+        {
+          "id": "5.5",
+          "title": "Unlikely and Collective Alliances",
+          "descriptionTr": "Beklenmedik ve kolektif ittifaklarda küçük katkıların ölçek etkisi."
+        }
+      ]
+    },
+    {
+      "unit": 6,
+      "code": "TRUST",
+      "actionLabelTr": "Güveni Kazan",
+      "taglineTr": "Sonuncusu, ama en zor sınav.",
+      "introTr": "Programın son ünitesi, AI kullanımını sorumluluk, güven ve toplumsal etki bağlamında ele alır. Sorumlu AI, ilkeleri günlük karar noktalarına uygulamaya dönüştürmeyi gerektirir. Bu ünitede şeffaflık, insan gözetimi, gizlilik ve içerik güvenliği uygulamalarının somut süreç kontrolleriyle nasıl ele alınabileceğini inceleyeceksin. Marka güvenliği ile marka uygunluğunun farklı bağlamlara baktığını; veri olgunluğu, gizlilik ve ölçümün karar süreçleriyle nasıl ilişkilendirilebileceğini değerlendireceksin.",
+      "outcomesTr": [
+        "Sorumlu AI ilkelerinin bir kararda somut kontrol noktasına nasıl dönüştürülebileceğini örnekle açıklayabileceksin.",
+        "Marka güvenliği ile marka uygunluğu arasındaki kapsam farkını ayırt edebileceksin.",
+        "İnsan gözetiminin bir süreçte nasıl tasarlanabileceğini ve hangi soruları gerektirdiğini açıklayabileceksin."
+      ],
+      "watchForTr": "Bir kurum “şeffafız” veya “insan gözetimi var” dediğinde, hangi açıklama, yetki ve kontrol mekanizmasının sunulduğunu sor.",
+      "lessons": [
+        {
+          "id": "6.1",
+          "title": "Responsible AI: From Principles to Societal Impact",
+          "descriptionTr": "Sorumlu AI'ın ilkelerden toplumsal etkiye uzanan uygulama alanları."
+        },
+        {
+          "id": "6.2",
+          "title": "Regulation, Transparency and Human Oversight",
+          "descriptionTr": "Düzenleme, şeffaflık ve insan gözetimiyle ilgili farklı yaklaşım ve uygulamalar."
+        },
+        {
+          "id": "6.3",
+          "title": "Privacy, Data Maturity and Measurement",
+          "descriptionTr": "Gizlilik, veri olgunluğu ve ölçümün karar süreçleriyle ilişkisi."
+        },
+        {
+          "id": "6.4",
+          "title": "From Brand Safety to Brand Suitability",
+          "descriptionTr": "Marka güvenliği ile marka uygunluğu arasındaki fark."
+        },
+        {
+          "id": "6.5",
+          "title": "Measuring and Governing Content Safety",
+          "descriptionTr": "İçerik güvenliğini ölçmek ve yönetişim içinde ele almak."
+        }
+      ]
+    }
+  ]
+}

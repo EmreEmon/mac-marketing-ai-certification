@@ -20,4 +20,5 @@
 .dev-tools-actions button.is-danger { border-color: #74463d; color: #ffb7a8; }
 .dev-tools-panel > p { margin: 10px 0 0; color: #ffc45b; font-size: 10px; }
 .dev-storage-note { display: block; margin-top: 10px; border-top: 1px solid #3d3933; padding-top: 9px; color: #817a72; font-size: 8px; line-height: 1.5; }
+.dev-tools pre { overflow: auto; max-height: 260px; border-radius: 6px; background: #111; color: #d9f7df; padding: 10px; font-size: 10px; }
 @media (max-width: 700px) { .dev-tools-panel { position: fixed; top: 70px; right: 10px; width: min(270px, calc(100vw - 20px)); } }

@@ -1,0 +1,42 @@
+export type StableOptionId = "A" | "B" | "C" | "D";
+
+export type AssessmentQuestionType =
+  | "Single-select"
+  | "Scenario-based single-select"
+  | "Multi-select — choose 2"
+  | "True/false";
+
+export type AssessmentOption = { id: StableOptionId; text: string };
+
+export type AssessmentQuestion = {
+  id: string;
+  unit: number;
+  unitLabel: string;
+  currentLessonId: string;
+  lessonTitle: string;
+  type: AssessmentQuestionType;
+  question: string;
+  options: AssessmentOption[];
+  correctOptionIds: StableOptionId[];
+  rationale: string;
+  objectiveTag: string;
+  difficulty: string;
+  remediation: { lessonId: string; lessonTitle: string };
+  internal: { evidenceStatus: string };
+};
+
+export type AttemptBlueprint = {
+  questionIds: string[];
+  optionOrder: Record<string, StableOptionId[]>;
+};
+
+export type StoredAssessmentAttempt = AttemptBlueprint & {
+  id: string;
+  unit: number;
+  answers: Record<string, StableOptionId[]>;
+  currentQuestionIndex: number;
+  startedAt: string;
+  submittedAt?: string;
+  score?: number;
+  passed?: boolean;
+};

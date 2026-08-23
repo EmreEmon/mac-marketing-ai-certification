@@ -1,0 +1,46 @@
+import { describe, expect, it } from "vitest";
+import { createSeededRandom, generateAttemptBlueprint, getQuestionBank, isAnswerCorrect, materializeAttempt, scoreAttempt, validateGeneratedAttempts } from "./assessment-engine";
+
+describe("assessment engine", () => {
+  it("loads exactly 72 approved questions, 12 per unit", () => {
+    const bank = getQuestionBank();
+    expect(bank).toHaveLength(72);
+    for (let unit = 1; unit <= 6; unit += 1) expect(bank.filter((question) => question.unit === unit)).toHaveLength(12);
+    expect(bank.every((question) => question.internal.evidenceStatus.startsWith("ONAYLANDI"))).toBe(true);
+  });
+
+  it("produces valid blueprints repeatedly for every unit", () => {
+    expect(validateGeneratedAttempts(100, createSeededRandom(20260824))).toEqual({ units: 6, attempts: 600 });
+  });
+
+  it("maximizes objective coverage for every unit", () => {
+    const expected = new Map([[1, 7], [2, 6], [3, 5], [4, 7], [5, 5], [6, 5]]);
+    for (let unit = 1; unit <= 6; unit += 1) {
+      for (let seed = 1; seed <= 25; seed += 1) {
+        const questions = materializeAttempt(generateAttemptBlueprint(unit, createSeededRandom(seed)));
+        expect(new Set(questions.map((question) => question.objectiveTag)).size).toBe(expected.get(unit));
+      }
+    }
+  });
+
+  it("keeps every remediation link mapped to a current lesson", () => {
+    const lessonIds = new Set(getQuestionBank().map((question) => question.currentLessonId));
+    expect(getQuestionBank().every((question) => lessonIds.has(question.remediation.lessonId) && question.remediation.lessonTitle.length > 0)).toBe(true);
+  });
+
+  it("preserves true/false order and randomizes other option order with stable IDs", () => {
+    const attempts = Array.from({ length: 20 }, (_, index) => materializeAttempt(generateAttemptBlueprint(1, createSeededRandom(index + 1))));
+    for (const attempt of attempts) for (const question of attempt) {
+      expect(new Set(question.options.map((option) => option.id))).toEqual(new Set(["A", "B", "C", "D"].slice(0, question.options.length)));
+      if (question.type === "True/false") expect(question.options.map((option) => option.id)).toEqual(["A", "B"]);
+    }
+    expect(new Set(attempts.flatMap((attempt) => attempt.filter((question) => question.type !== "True/false").map((question) => question.options.map((option) => option.id).join("")))).size).toBeGreaterThan(1);
+  });
+
+  it("requires the exact two approved options for multi-select and gives no partial credit", () => {
+    const question = getQuestionBank().find((item) => item.type === "Multi-select — choose 2")!;
+    expect(isAnswerCorrect(question, question.correctOptionIds)).toBe(true);
+    expect(isAnswerCorrect(question, [question.correctOptionIds[0]])).toBe(false);
+    expect(scoreAttempt([question], { [question.id]: [question.correctOptionIds[0]] })).toBe(0);
+  });
+});
