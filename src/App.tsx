@@ -3,6 +3,7 @@ import lessonManifest from "./lesson-manifest.json";
 import courseContentData from "./content/course-content.json";
 import LessonPlayer from "./lesson-player/LessonPlayer";
 import UnitAssessment from "./assessment/UnitAssessment";
+import { CreditsPage, HelpPage } from "./info/info-pages";
 import { areUnitLessonsComplete, getProgressCounts, getResumeAction, getUnitAssessmentProgress, isUnitAcademicallyComplete, readLearnerState, readProgress, type ProgressState } from "./lesson-player/course-progress";
 import "./lesson-player/lesson-player.css";
 import "./app.css";
@@ -169,7 +170,7 @@ function PublicFooter() {
     <footer className="public-footer">
       <Logo />
       <nav aria-label="Alt menü">
-        <a href="#/">Program hakkında</a><a href="#/">Gizlilik Politikası</a><a href="#/">Kullanım Koşulları</a><a href="#/">Çerez Tercihleri</a><a href="#/">Yardım</a>
+        <a href="#/">Program hakkında</a><a href="#/">Gizlilik Politikası</a><a href="#/">Kullanım Koşulları</a><a href="#/">Çerez Tercihleri</a><a href="#/help">Yardım</a><a href="#/credits">Teşekkür ve Proje Ekibi</a>
       </nav>
     </footer>
   );
@@ -284,7 +285,7 @@ function AcademyHeader({ registration, route, godMode, onGodModeChange, onDevMut
   const initials = `${registration.firstName.charAt(0)}${registration.lastName.charAt(0)}`.toUpperCase();
   const currentLessonId = route.startsWith("/lesson/") ? decodeURIComponent(route.split("/")[2] || "") : null;
   const currentUnitNumber = route.startsWith("/unit/") || route.startsWith("/assessment/") || currentLessonId ? Number((currentLessonId || route.split("/")[2] || "").split(".")[0]) : null;
-  return <header className="app-header"><button className="header-brand" onClick={() => go("/course")} aria-label="Program ana sayfası"><Logo /></button><div className="program-title"><span>AI Native Marketer Certification</span></div><div className="header-tools">{DevTools && <Suspense fallback={null}><DevTools godMode={godMode} currentLessonId={currentLessonId} currentUnitNumber={currentUnitNumber} onGodModeChange={onGodModeChange} onMutation={onDevMutation} /></Suspense>}<button className="help-button">Yardım</button><span className="avatar" title={`${registration.firstName} ${registration.lastName}`}>{initials}</span></div></header>;
+  return <header className="app-header"><button className="header-brand" onClick={() => go("/course")} aria-label="Program ana sayfası"><Logo /></button><div className="program-title"><span>AI Native Marketer Certification</span></div><div className="header-tools">{DevTools && <Suspense fallback={null}><DevTools godMode={godMode} currentLessonId={currentLessonId} currentUnitNumber={currentUnitNumber} onGodModeChange={onGodModeChange} onMutation={onDevMutation} /></Suspense>}<button className="help-button" onClick={() => go("/help")}>Yardım</button><span className="avatar" title={`${registration.firstName} ${registration.lastName}`}>{initials}</span></div></header>;
 }
 
 function CurriculumRail({ route, godMode }: { route: string; godMode: boolean }) {
@@ -302,7 +303,7 @@ function CurriculumRail({ route, godMode }: { route: string; godMode: boolean })
 }
 
 function AcademyLayout({ registration, route, godMode, onGodModeChange, onDevMutation, children }: { registration: Registration; route: string; godMode: boolean; onGodModeChange: (enabled: boolean) => void; onDevMutation: () => void; children: ReactNode }) {
-  return <div className="academy-app"><AcademyHeader registration={registration} route={route} godMode={godMode} onGodModeChange={onGodModeChange} onDevMutation={onDevMutation} /><div className="app-grid"><CurriculumRail route={route} godMode={godMode} /><main className="workspace"><div className="workspace-inner">{children}</div></main></div></div>;
+  return <div className="academy-app"><AcademyHeader registration={registration} route={route} godMode={godMode} onGodModeChange={onGodModeChange} onDevMutation={onDevMutation} /><div className="app-grid"><CurriculumRail route={route} godMode={godMode} /><main className="workspace"><div className="workspace-inner">{children}<footer className="academy-secondary-nav" aria-label="Destek ve proje bilgileri"><a href="#/help">Yardım</a><a href="#/credits">Teşekkür ve Proje Ekibi</a></footer></div></main></div></div>;
 }
 
 function CourseHome({ registration, godMode }: { registration: Registration; godMode: boolean }) {
@@ -390,6 +391,8 @@ export default function App() {
   }, [devRevision, godModeActive, registration, route]);
   if (route === "/") return <Landing registration={registration} />;
   if (route === "/register") return <RegistrationPage onRegistered={setRegistration} />;
+  if (route === "/help") return <main className="public-page"><PublicHeader registration={registration} /><HelpPage initialIdentity={registration ? { name: [registration.firstName, registration.lastName].map((value) => value?.trim()).filter(Boolean).join(" "), email: registration.email } : undefined} onBack={() => go(registration && hasCompletedOrientation() ? "/course" : "/")} /><PublicFooter /></main>;
+  if (route === "/credits") return <main className="public-page"><PublicHeader registration={registration} /><CreditsPage onBack={() => go(registration && hasCompletedOrientation() ? "/course" : "/")} /><PublicFooter /></main>;
   if (!registration) return <RegistrationPage onRegistered={setRegistration} />;
   if (route === "/introduction") return <ProgramIntroduction registration={registration} />;
   if (!godModeActive && !hasCompletedOrientation()) return <ProgramIntroduction registration={registration} />;

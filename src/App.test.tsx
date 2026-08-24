@@ -98,4 +98,35 @@ describe("application progression wiring", () => {
     expect(localStorage.getItem(GOD_MODE_KEY)).toBe("0");
     expect(localStorage.getItem(PROGRESS_KEY)).toBeNull();
   });
+
+  it("opens Help from the learner header without changing progress", async () => {
+    localStorage.setItem(PROGRESS_KEY, JSON.stringify({ schemaVersion: 2, lessons: {}, assessments: {} }));
+    const progressBefore = localStorage.getItem(PROGRESS_KEY);
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Yardım" }));
+    await waitFor(() => expect(window.location.hash).toBe("#/help"));
+    expect(screen.getByRole("heading", { name: "Bir sorun mu yaşıyorsun?" })).toBeInTheDocument();
+    expect(screen.getByText("Test Learner")).toBeInTheDocument();
+    expect(screen.getByText(/test@example.com/)).toBeInTheDocument();
+    expect(screen.queryByLabelText("E-posta")).not.toBeInTheDocument();
+    expect(localStorage.getItem(PROGRESS_KEY)).toBe(progressBefore);
+  });
+
+  it("shows identity fields when Help is opened without registration", () => {
+    localStorage.removeItem(REGISTRATION_KEY);
+    window.location.hash = "#/help";
+    render(<App />);
+    expect(screen.getByLabelText("Ad Soyad")).toBeInTheDocument();
+    expect(screen.getByLabelText("E-posta")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Destek talebi gönder" })).toBeDisabled();
+  });
+
+  it("loads Credits directly and exposes the exact project team", () => {
+    window.location.hash = "#/credits";
+    render(<App />);
+    expect(screen.getByRole("heading", { name: "Teşekkür ve Proje Ekibi" })).toBeInTheDocument();
+    expect(screen.getByText("Emre Emon").closest("article")).toHaveTextContent("Project Lead");
+    expect(screen.getByText("Serkan Karaman").closest("article")).toHaveTextContent("Project Supervisor");
+    expect(screen.getByText("Alara Adışen").closest("article")).toHaveTextContent("Project Support");
+  });
 });
