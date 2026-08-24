@@ -1,7 +1,8 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import App from "./App";
-import { forceAssessmentResult, PROGRESS_KEY, writeCompletion } from "./lesson-player/course-progress";
+import lessonManifest from "./lesson-manifest.json";
+import { forceAssessmentResult, forceFinalAssessmentResult, PROGRESS_KEY, writeCompletion } from "./lesson-player/course-progress";
 
 type PlayerOptions = {
   events: { onReady: () => void; onStateChange: (event: { data: number }) => void };
@@ -46,6 +47,14 @@ function installYouTubeMock() {
     Player: MockYouTubePlayer as never,
     PlayerState: { PLAYING: 1, PAUSED: 2, ENDED: 0 },
   };
+}
+
+function completeEligibleLearner(finalScore = 20) {
+  for (const unit of lessonManifest.units) {
+    for (const lesson of unit.lessons) writeCompletion(lesson.id);
+    forceAssessmentResult(unit.unit, 6);
+  }
+  forceFinalAssessmentResult(finalScore);
 }
 
 describe("application progression wiring", () => {
@@ -112,6 +121,50 @@ describe("application progression wiring", () => {
     render(<App />);
     expect(screen.getByRole("heading", { name: "Altı üniteden tek bir final" })).toBeInTheDocument();
     expect(screen.getByText("18 / 24")).toBeInTheDocument();
+  });
+
+  it("gates the completion route when certificate eligibility is false", async () => {
+    window.location.hash = "#/completion";
+    render(<App />);
+    await waitFor(() => expect(window.location.hash).toBe("#/course"));
+    expect(screen.queryByRole("heading", { name: /Tebrikler/ })).not.toBeInTheDocument();
+  });
+
+  it("presents completed requirements, final score, eligibility, and a distinct not-issued state", () => {
+    completeEligibleLearner(20);
+    window.location.hash = "#/completion";
+    render(<App />);
+
+    expect(screen.getByRole("heading", { name: "Tebrikler, Test." })).toBeInTheDocument();
+    expect(screen.getByText("6 / 6")).toBeInTheDocument();
+    expect(screen.getByText("20 / 24")).toBeInTheDocument();
+    expect(screen.getByText("Sertifika almaya uygunsun.")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /Sertifika henüz düzenlenmedi/ })).toBeInTheDocument();
+    expect(screen.getByText(/daha sonra Certopus üzerinden bağlanacak/)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /indir|download|sertifika oluştur/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /doğrula|verification/i })).not.toBeInTheDocument();
+  });
+
+  it("restores the eligible completion state from browser-local progress after remount", () => {
+    completeEligibleLearner(19);
+    window.location.hash = "#/completion";
+    const firstRender = render(<App />);
+    expect(screen.getByText("19 / 24")).toBeInTheDocument();
+    firstRender.unmount();
+
+    render(<App />);
+    expect(screen.getByRole("heading", { name: "Tebrikler, Test." })).toBeInTheDocument();
+    expect(screen.getByText("19 / 24")).toBeInTheDocument();
+    expect(window.location.hash).toBe("#/completion");
+  });
+
+  it("routes returning eligible learners directly to their completion state", async () => {
+    completeEligibleLearner(18);
+    window.location.hash = "#/";
+    render(<App />);
+    fireEvent.click(screen.getAllByRole("button", { name: /Kaldığın yerden devam et/ })[0]);
+    await waitFor(() => expect(window.location.hash).toBe("#/completion"));
+    expect(screen.getByRole("heading", { name: "Tebrikler, Test." })).toBeInTheDocument();
   });
 
   it("opens Help from the learner header without changing progress", async () => {

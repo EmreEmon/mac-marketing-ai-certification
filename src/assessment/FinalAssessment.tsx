@@ -73,7 +73,7 @@ export default function FinalAssessment({ onExit, onPassed, onProgress }: Props)
       })}</section>}
       {error && <p className="assessment-error" role="alert">{error}</p>}
       <div className="assessment-actions">
-        {passed && <button type="button" className="entry-primary" onClick={onPassed}>Programa dön →</button>}
+        {passed && <button type="button" className="entry-primary" onClick={onPassed}>Tamamlama durumunu gör →</button>}
         {!passed && progress.latestStatus === "failed" && <button type="button" className="entry-primary" onClick={start}>İkinci denemeye başla →</button>}
         {!passed && progress.latestStatus === "remediation-required" && <button type="button" className="entry-primary" onClick={start} disabled={!remediationComplete}>Yeni 2 denemelik döngüyü başlat →</button>}
         <button type="button" className="text-button" onClick={onExit}>Programa dön</button>
