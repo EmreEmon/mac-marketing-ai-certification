@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import lessonManifest from "./lesson-manifest.json";
 import { materializeAttempt } from "../assessment/assessment-engine";
-import { beginAssessmentAttempt, forceAssessmentResult, getResumeAction, getUnitAssessmentProgress, isUnitAcademicallyComplete, PROGRESS_KEY, readLearnerState, submitAssessmentAttempt, submitAssessmentQuestion, updateAssessmentAttempt, writeCompletion } from "./course-progress";
+import { beginAssessmentAttempt, beginFinalAssessmentAttempt, forceAssessmentResult, forceFinalAssessmentResult, getFinalAssessmentProgress, getResumeAction, getUnitAssessmentProgress, isFinalAssessmentUnlocked, isFinalRemediationComplete, isUnitAcademicallyComplete, PROGRESS_KEY, readLearnerState, recordFinalRemediationVisit, submitAssessmentAttempt, submitAssessmentQuestion, updateAssessmentAttempt, writeCompletion } from "./course-progress";
 
 describe("learner state and assessment gating", () => {
   beforeEach(() => localStorage.clear());
@@ -11,6 +11,15 @@ describe("learner state and assessment gating", () => {
     const state = readLearnerState();
     expect(state.lessons["1.1"]?.completedAt).toBe("2026-01-01T00:00:00.000Z");
     expect(state.lessons).not.toHaveProperty("obsolete");
+  });
+
+  it("migrates the v2 learner-state envelope without losing lessons or unit assessments", () => {
+    localStorage.setItem(PROGRESS_KEY, JSON.stringify({ schemaVersion: 2, lessons: { "1.1": { completedAt: "2026-01-01T00:00:00.000Z" } }, assessments: { "1": { attemptCount: 1, latestScore: 6, highestScore: 6, passed: true, latestStatus: "passed" } } }));
+    const state = readLearnerState();
+    expect(state.schemaVersion).toBe(3);
+    expect(state.lessons["1.1"]?.completedAt).toBe("2026-01-01T00:00:00.000Z");
+    expect(state.assessments["1"]?.passed).toBe(true);
+    expect(state.finalAssessment.latestStatus).toBe("not-started");
   });
 
   it("keeps the next unit locked until lessons and a passing score both exist", () => {
@@ -83,5 +92,45 @@ describe("learner state and assessment gating", () => {
   it("resumes the owed assessment after the final lesson", () => {
     lessonManifest.units[0].lessons.forEach((lesson) => writeCompletion(lesson.id));
     expect(getResumeAction()).toEqual({ type: "assessment", unit: 1 });
+  });
+
+  it("unlocks and resumes the final only after all six unit assessments are passed", () => {
+    for (let unit = 1; unit <= 5; unit += 1) forceAssessmentResult(unit, 6);
+    expect(isFinalAssessmentUnlocked()).toBe(false);
+    forceAssessmentResult(6, 6);
+    expect(isFinalAssessmentUnlocked()).toBe(true);
+    expect(getResumeAction()).toEqual({ type: "lesson", lessonId: "1.1" });
+    for (const unit of lessonManifest.units) for (const lesson of unit.lessons) writeCompletion(lesson.id);
+    expect(getResumeAction()).toEqual({ type: "final-assessment" });
+  });
+
+  it("allows two immediate final attempts, then requires one recommended lesson visit per weak unit", () => {
+    forceFinalAssessmentResult(17);
+    expect(getFinalAssessmentProgress().latestStatus).toBe("failed");
+    expect(getFinalAssessmentProgress().attemptsInCycle).toBe(1);
+    forceFinalAssessmentResult(17);
+    const blocked = getFinalAssessmentProgress();
+    expect(blocked.latestStatus).toBe("remediation-required");
+    expect(isFinalRemediationComplete(blocked)).toBe(false);
+    expect(() => beginFinalAssessmentAttempt({ allowLocked: true })).toThrow("Required lesson visits");
+    Object.values(blocked.remediation!.requiredLessonsByUnit).forEach((lessonIds) => recordFinalRemediationVisit(lessonIds[0]));
+    expect(isFinalRemediationComplete()).toBe(true);
+    const next = beginFinalAssessmentAttempt({ allowLocked: true });
+    expect(next.cycle).toBe(2);
+    expect(next.attemptInCycle).toBe(1);
+    expect(getFinalAssessmentProgress().attemptsInCycle).toBe(1);
+  });
+
+  it("derives and stores certificate eligibility only from six academic units plus a passed final", () => {
+    lessonManifest.units.forEach((unit) => {
+      unit.lessons.forEach((lesson) => writeCompletion(lesson.id));
+      forceAssessmentResult(unit.unit, 6);
+    });
+    expect(readLearnerState().certificateEligible).toBe(false);
+    forceFinalAssessmentResult(18);
+    const state = readLearnerState();
+    expect(state.finalAssessment.passed).toBe(true);
+    expect(state.certificateEligible).toBe(true);
+    expect(JSON.parse(localStorage.getItem(PROGRESS_KEY) ?? "{}").certificateEligible).toBe(true);
   });
 });

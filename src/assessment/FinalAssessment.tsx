@@ -1,0 +1,126 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import { FINAL_ASSESSMENT_SIZE, FINAL_PASSING_SCORE, isAnswerComplete, materializeAttempt } from "./assessment-engine";
+import type { AssessmentQuestion, StableOptionId, StoredFinalAssessmentAttempt } from "./types";
+import { beginFinalAssessmentAttempt, getFinalAssessmentProgress, isFinalRemediationComplete, submitFinalAssessmentAttempt, updateFinalAssessmentAttempt } from "../lesson-player/course-progress";
+import "./assessment.css";
+
+type Props = { onExit: () => void; onPassed: () => void; onProgress: () => void };
+
+export default function FinalAssessment({ onExit, onPassed, onProgress }: Props) {
+  const initialProgress = getFinalAssessmentProgress();
+  const [attempt, setAttempt] = useState<StoredFinalAssessmentAttempt | null>(() => initialProgress.currentAttempt ?? null);
+  const [screen, setScreen] = useState<"intro" | "questions" | "results">(() => initialProgress.currentAttempt?.submittedAt || initialProgress.passed ? "results" : initialProgress.currentAttempt ? "questions" : "intro");
+  const [error, setError] = useState("");
+  const questionHeadingRef = useRef<HTMLHeadingElement>(null);
+  const questions = useMemo(() => attempt ? materializeAttempt(attempt) : [], [attempt]);
+
+  useEffect(() => {
+    if (screen === "questions") questionHeadingRef.current?.focus();
+  }, [attempt?.currentQuestionIndex, screen]);
+
+  const start = () => {
+    try {
+      const next = beginFinalAssessmentAttempt();
+      setAttempt(next);
+      setScreen("questions");
+      setError("");
+      onProgress();
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Final değerlendirme başlatılamadı.");
+    }
+  };
+
+  const saveDraft = (next: StoredFinalAssessmentAttempt) => {
+    const stored = updateFinalAssessmentAttempt({ answers: next.answers, currentQuestionIndex: next.currentQuestionIndex });
+    setAttempt(stored ?? next);
+  };
+
+  const select = (question: AssessmentQuestion, optionId: StableOptionId) => {
+    if (!attempt || attempt.submittedAt) return;
+    const current = attempt.answers[question.id] ?? [];
+    if (question.type === "Multi-select — choose 2" && !current.includes(optionId) && current.length >= 2) {
+      setError("Başka bir seçenek işaretlemek için önce seçtiklerinden birini kaldır.");
+      return;
+    }
+    const answer = question.type === "Multi-select — choose 2"
+      ? current.includes(optionId) ? current.filter((id) => id !== optionId) : [...current, optionId]
+      : [optionId];
+    saveDraft({ ...attempt, answers: { ...attempt.answers, [question.id]: answer } });
+    setError("");
+  };
+
+  if (screen === "intro" || !attempt) return <section className="assessment-shell assessment-intro final-assessment">
+    <span className="entry-eyebrow">FİNAL DEĞERLENDİRMESİ</span><h1>Altı üniteden tek bir final</h1>
+    <p>Her üniteden dört soru yanıtlayacaksın. Bu değerlendirme toplamsaldır: doğruluk ve açıklamalar, yanıtlarını gönderene kadar gösterilmez.</p>
+    <div className="assessment-facts"><div><strong>24 soru</strong><span>Her üniteden 4, hedef ve ders dağılımı dengeli</span></div><div><strong>18 / 24</strong><span>Geçmek için gereken puan</span></div><div><strong>2 deneme</strong><span>Her deneme döngüsünde hemen kullanabileceğin hak</span></div></div>
+    <p className="assessment-note">İkinci başarısız denemeden sonra, yeni bir iki denemelik döngü açmak için her zayıf üniteden önerilen en az bir dersi ziyaret etmen gerekir.</p>
+    {error && <p className="assessment-error" role="alert">{error}</p>}
+    <div className="assessment-actions"><button type="button" className="text-button" onClick={onExit}>Programa dön</button><button type="button" className="entry-primary" onClick={start}>Final değerlendirmesine başla →</button></div>
+  </section>;
+
+  if (screen === "results" && attempt?.score !== undefined) {
+    const progress = getFinalAssessmentProgress();
+    const passed = attempt.passed === true;
+    const remediationComplete = isFinalRemediationComplete(progress);
+    const visited = new Set(progress.remediation?.visitedLessonIds ?? []);
+    return <section className="assessment-shell assessment-results final-assessment">
+      <span className="entry-eyebrow">FİNAL DEĞERLENDİRMESİ SONUCU</span>
+      <div className={`result-hero ${passed ? "is-passed" : "is-failed"}`}><strong>{attempt.score} / 24</strong><div><h1>{passed ? "Final değerlendirmesini geçtin" : progress.latestStatus === "remediation-required" ? "Dersleri yeniden ziyaret et" : "Bir deneme hakkın daha var"}</h1><p>{passed ? "Altı üniteyi ve final değerlendirmesini başarıyla tamamladın." : progress.latestStatus === "remediation-required" ? "Yeni deneme döngüsü için her zayıf üniteden önerilen en az bir dersi aç." : "Zayıf alanlarını gözden geçirip ikinci denemeye hemen başlayabilirsin."}</p></div></div>
+      <div className="result-metrics" aria-label="Final değerlendirmesi geçmişi"><div><span>Son puan</span><strong>{progress.latestScore ?? attempt.score} / 24</strong></div><div><span>En yüksek</span><strong>{progress.highestScore ?? attempt.score} / 24</strong></div><div><span>Döngü · deneme</span><strong>{progress.cycle} · {attempt.attemptInCycle}/2</strong></div></div>
+      {!passed && progress.weakAreas.length > 0 && <section className="final-weaknesses"><div><span className="feedback-kicker">KİŞİSELLEŞTİRİLMİŞ YÖNLENDİRME</span><h2>Zayıf üniteler ve hedefler</h2><p>Yanıt anahtarı gösterilmez. Aşağıdaki alanlar, kaçırdığın soruların öğrenme hedeflerine göre hazırlanmıştır.</p></div>{progress.weakAreas.map((area) => {
+        const unitVisited = area.recommendedLessons.some((lesson) => visited.has(lesson.lessonId));
+        return <article className="weak-unit-card" key={area.unit}><header><div><span>ÜNİTE {area.unit}</span><h3>{area.unitLabel}</h3></div>{progress.latestStatus === "remediation-required" && <b className={unitVisited ? "is-visited" : ""}>{unitVisited ? "✓ Ziyaret edildi" : "1 ders gerekli"}</b>}</header><p><strong>Geliştirilecek hedefler:</strong> {area.objectives.join(" · ")}</p><div className="recommended-links">{area.recommendedLessons.map((lesson) => <a key={lesson.lessonId} href={`#/lesson/${lesson.lessonId}`} className={visited.has(lesson.lessonId) ? "is-visited" : ""}>{visited.has(lesson.lessonId) ? "✓ " : ""}{lesson.lessonTitle}<span aria-hidden="true">→</span></a>)}</div></article>;
+      })}</section>}
+      {error && <p className="assessment-error" role="alert">{error}</p>}
+      <div className="assessment-actions">
+        {passed && <button type="button" className="entry-primary" onClick={onPassed}>Programa dön →</button>}
+        {!passed && progress.latestStatus === "failed" && <button type="button" className="entry-primary" onClick={start}>İkinci denemeye başla →</button>}
+        {!passed && progress.latestStatus === "remediation-required" && <button type="button" className="entry-primary" onClick={start} disabled={!remediationComplete}>Yeni 2 denemelik döngüyü başlat →</button>}
+        <button type="button" className="text-button" onClick={onExit}>Programa dön</button>
+      </div>
+    </section>;
+  }
+
+  const index = Math.min(attempt.currentQuestionIndex, questions.length - 1);
+  const question = questions[index];
+  const selected = attempt.answers[question.id] ?? [];
+  const move = (nextIndex: number) => {
+    if (nextIndex > index && !isAnswerComplete(question, selected)) {
+      setError(question.type === "Multi-select — choose 2" ? "Devam etmek için tam olarak iki seçenek işaretle." : "Devam etmek için bir seçenek işaretle.");
+      return;
+    }
+    const stored = updateFinalAssessmentAttempt({ currentQuestionIndex: nextIndex });
+    if (stored) setAttempt({ ...stored });
+    setError("");
+  };
+  const submit = () => {
+    if (!isAnswerComplete(question, selected)) {
+      setError(question.type === "Multi-select — choose 2" ? "Göndermeden önce tam olarak iki seçenek işaretle." : "Göndermeden önce bir seçenek işaretle.");
+      return;
+    }
+    try {
+      const progress = submitFinalAssessmentAttempt();
+      setAttempt(progress.currentAttempt ?? attempt);
+      setScreen("results");
+      setError("");
+      onProgress();
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Yanıtlar gönderilemedi.");
+    }
+  };
+
+  return <section className="assessment-shell assessment-question-screen final-assessment">
+    <header className="assessment-progress-header"><div><span className="entry-eyebrow">FİNAL · DÖNGÜ {attempt.cycle} · DENEME {attempt.attemptInCycle}/2</span><strong>Soru {index + 1} / {FINAL_ASSESSMENT_SIZE}</strong></div><div className="assessment-progress-track" role="progressbar" aria-label="Final değerlendirmesi ilerlemesi" aria-valuemin={1} aria-valuemax={FINAL_ASSESSMENT_SIZE} aria-valuenow={index + 1}><span style={{ width: `${((index + 1) / FINAL_ASSESSMENT_SIZE) * 100}%` }} /></div></header>
+    <article className="question-card" key={question.id}>
+      <span>{question.type === "Multi-select — choose 2" ? "Tam olarak iki yanıt seç" : "Bir yanıt seç"}</span>
+      <h1 ref={questionHeadingRef} tabIndex={-1}>{question.question}</h1>
+      {question.type === "Multi-select — choose 2" && <p className="selection-count" aria-live="polite">{selected.length} / 2 seçildi</p>}
+      <fieldset className="option-list"><legend className="sr-only">{question.type === "Multi-select — choose 2" ? "Tam olarak iki yanıt seç" : "Bir yanıt seç"}</legend>{question.options.map((option, optionIndex) => {
+        const isSelected = selected.includes(option.id);
+        return <label key={option.id} className={isSelected ? "is-selected" : ""} data-answer-state={isSelected ? "selected" : "default"}><input type={question.type === "Multi-select — choose 2" ? "checkbox" : "radio"} name={question.id} checked={isSelected} onChange={() => select(question, option.id)} /><i>{String.fromCharCode(65 + optionIndex)}</i><span>{option.text}</span></label>;
+      })}</fieldset>
+      {error && <p className="assessment-error" role="alert">{error}</p>}
+    </article>
+    <footer className="assessment-question-actions final-question-actions">{index > 0 && <button type="button" className="text-button" onClick={() => move(index - 1)}>← Önceki soru</button>}<button type="button" className="entry-primary" onClick={() => index === FINAL_ASSESSMENT_SIZE - 1 ? submit() : move(index + 1)}>{index === FINAL_ASSESSMENT_SIZE - 1 ? `Yanıtları gönder · ${FINAL_PASSING_SCORE}/24 hedefi →` : "Sonraki soru →"}</button></footer>
+  </section>;
+}

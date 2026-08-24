@@ -1,8 +1,12 @@
 import questionBankData from "./question-bank.json";
-import type { AssessmentQuestion, AttemptBlueprint, StableOptionId } from "./types";
+import type { AssessmentQuestion, AttemptBlueprint, FinalWeakArea, StableOptionId } from "./types";
 
 export const ASSESSMENT_SIZE = 8;
 export const PASSING_SCORE = 6;
+export const FINAL_ASSESSMENT_SIZE = 24;
+export const FINAL_QUESTIONS_PER_UNIT = 4;
+export const FINAL_PASSING_SCORE = 18;
+export const FINAL_MAX_QUESTIONS_PER_LESSON = 2;
 
 const questions = questionBankData.questions as AssessmentQuestion[];
 const questionById = new Map(questions.map((question) => [question.id, question]));
@@ -87,6 +91,40 @@ export function generateAttemptBlueprint(unit: number, random: () => number = Ma
   return { questionIds: selected.map((question) => question.id), optionOrder };
 }
 
+function validateFinalUnitSelection(unit: number, candidate: AssessmentQuestion[]) {
+  const errors: string[] = [];
+  if (candidate.length !== FINAL_QUESTIONS_PER_UNIT) errors.push(`unit ${unit} expected ${FINAL_QUESTIONS_PER_UNIT} questions`);
+  if (candidate.some((question) => question.unit !== unit)) errors.push(`unit ${unit} contains a question from another unit`);
+  if (new Set(candidate.map((question) => question.objectiveTag)).size !== FINAL_QUESTIONS_PER_UNIT) errors.push(`unit ${unit} does not cover four distinct objectives`);
+  const lessonCounts = new Map<string, number>();
+  for (const question of candidate) lessonCounts.set(question.currentLessonId, (lessonCounts.get(question.currentLessonId) ?? 0) + 1);
+  for (const [lessonId, count] of lessonCounts) if (count > FINAL_MAX_QUESTIONS_PER_LESSON) errors.push(`lesson ${lessonId} appears ${count} times`);
+  return errors;
+}
+
+export function validateFinalAttemptQuestions(attemptQuestions: AssessmentQuestion[]) {
+  const errors: string[] = [];
+  if (attemptQuestions.length !== FINAL_ASSESSMENT_SIZE) errors.push(`expected ${FINAL_ASSESSMENT_SIZE} questions`);
+  for (let unit = 1; unit <= 6; unit += 1) errors.push(...validateFinalUnitSelection(unit, attemptQuestions.filter((question) => question.unit === unit)));
+  return errors;
+}
+
+export function generateFinalAttemptBlueprint(random: () => number = Math.random): AttemptBlueprint {
+  const selected: AssessmentQuestion[] = [];
+  for (let unit = 1; unit <= 6; unit += 1) {
+    const unitQuestions = getUnitQuestions(unit);
+    if (unitQuestions.length !== 12) throw new Error(`Unit ${unit} must contain exactly 12 approved questions; found ${unitQuestions.length}.`);
+    const eligible = combinations(unitQuestions, FINAL_QUESTIONS_PER_UNIT).filter((candidate) => validateFinalUnitSelection(unit, candidate).length === 0);
+    if (!eligible.length) throw new Error(`Unit ${unit} cannot produce a valid final-assessment selection.`);
+    const maximumLessonCoverage = Math.max(...eligible.map((candidate) => new Set(candidate.map((question) => question.currentLessonId)).size));
+    const balanced = eligible.filter((candidate) => new Set(candidate.map((question) => question.currentLessonId)).size === maximumLessonCoverage);
+    selected.push(...balanced[Math.floor(random() * balanced.length)]);
+  }
+  const ordered = shuffle(selected, random);
+  const optionOrder = Object.fromEntries(ordered.map((question) => [question.id, question.type === "True/false" ? question.options.map((option) => option.id) : shuffle(question.options.map((option) => option.id), random)])) as Record<string, StableOptionId[]>;
+  return { questionIds: ordered.map((question) => question.id), optionOrder };
+}
+
 export function materializeAttempt(blueprint: AttemptBlueprint) {
   return blueprint.questionIds.map((questionId) => {
     const question = getQuestion(questionId);
@@ -115,6 +153,22 @@ export function isAnswerCorrect(question: AssessmentQuestion, answer: StableOpti
 
 export function scoreAttempt(attemptQuestions: AssessmentQuestion[], answers: Record<string, StableOptionId[]>) {
   return attemptQuestions.reduce((score, question) => score + (isAnswerCorrect(question, answers[question.id]) ? 1 : 0), 0);
+}
+
+export function analyzeWeakAreas(attemptQuestions: AssessmentQuestion[], answers: Record<string, StableOptionId[]>): FinalWeakArea[] {
+  const missed = attemptQuestions.filter((question) => !isAnswerCorrect(question, answers[question.id]));
+  const units = [...new Set(missed.map((question) => question.unit))].sort((left, right) => left - right);
+  return units.map((unit) => {
+    const questionsForUnit = missed.filter((question) => question.unit === unit);
+    const recommendedLessons = [...new Map(questionsForUnit.map((question) => [question.remediation.lessonId, question.remediation])).values()];
+    return {
+      unit,
+      unitLabel: questionsForUnit[0].unitLabel,
+      missedQuestionCount: questionsForUnit.length,
+      objectives: [...new Set(questionsForUnit.map((question) => question.objectiveTag))],
+      recommendedLessons,
+    };
+  });
 }
 
 export function validateGeneratedAttempts(iterationsPerUnit = 250, random: () => number = Math.random) {

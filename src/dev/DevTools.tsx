@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import lessonManifest from "../lesson-manifest.json";
-import { beginAssessmentAttempt, forceAssessmentResult, getUnitAssessmentProgress, PROGRESS_KEY, resetUnitAssessment, writeCompletion } from "../lesson-player/course-progress";
+import { beginAssessmentAttempt, forceAssessmentResult, forceFinalAssessmentResult, getFinalAssessmentProgress, getUnitAssessmentProgress, PROGRESS_KEY, recordFinalRemediationVisit, resetFinalAssessment, resetUnitAssessment, writeCompletion } from "../lesson-player/course-progress";
 import { materializeAttempt } from "../assessment/assessment-engine";
 import "./dev-tools.css";
 
@@ -12,6 +12,7 @@ type DevToolsProps = {
   godMode: boolean;
   currentLessonId: string | null;
   currentUnitNumber: number | null;
+  finalAssessmentActive?: boolean;
   onGodModeChange: (enabled: boolean) => void;
   onMutation: () => void;
 };
@@ -24,6 +25,7 @@ export default function DevTools({
   godMode,
   currentLessonId,
   currentUnitNumber,
+  finalAssessmentActive = false,
   onGodModeChange,
   onMutation,
 }: DevToolsProps) {
@@ -117,7 +119,58 @@ export default function DevTools({
     setMessage(`Unit ${currentUnitNumber} assessment reset`);
   };
 
+  const completeFinalPrerequisites = () => {
+    lessonManifest.units.forEach((unit) => {
+      unit.lessons.forEach((lesson) => writeCompletion(lesson.id));
+      if (!getUnitAssessmentProgress(unit.unit).passed) forceAssessmentResult(unit.unit, 6);
+    });
+    announceProgressChange(); onMutation();
+    setMessage("All six unit assessments passed; final unlocked");
+  };
+
+  const openFinalAssessment = () => {
+    window.location.hash = "#/final-assessment";
+    setMessage("Final assessment opened");
+  };
+
+  const forceFinalResult = (score: number) => {
+    try {
+      forceFinalAssessmentResult(score);
+      announceProgressChange(); onMutation();
+      window.location.hash = "#/final-assessment";
+      setMessage(`Final forced to ${score}/24`);
+    } catch (reason) {
+      setMessage(reason instanceof Error ? reason.message : "Final result could not be forced");
+    }
+  };
+
+  const forceFinalRemediation = () => {
+    resetFinalAssessment();
+    forceFinalAssessmentResult(17);
+    forceFinalAssessmentResult(17);
+    announceProgressChange(); onMutation();
+    window.location.hash = "#/final-assessment";
+    setMessage("Final forced through two failures; remediation required");
+  };
+
+  const satisfyFinalRemediation = () => {
+    const remediation = getFinalAssessmentProgress().remediation;
+    if (!remediation) return setMessage("No final remediation is currently required");
+    Object.values(remediation.requiredLessonsByUnit).forEach((lessonIds) => {
+      if (lessonIds[0]) recordFinalRemediationVisit(lessonIds[0]);
+    });
+    onMutation();
+    setMessage("One recommended lesson visit recorded for every weak unit");
+  };
+
+  const resetFinal = () => {
+    resetFinalAssessment(); onMutation();
+    setMessage("Final assessment reset");
+  };
+
   const attempt = currentUnitNumber ? getUnitAssessmentProgress(currentUnitNumber).currentAttempt : undefined;
+  const finalProgress = getFinalAssessmentProgress();
+  const finalAttempt = finalProgress.currentAttempt;
 
   return (
     <details className={`dev-tools ${godMode ? "is-active" : ""}`}>
@@ -135,12 +188,20 @@ export default function DevTools({
           <button type="button" onClick={() => forceResult(6)} disabled={!currentUnitNumber}>Force pass (6/8)</button>
           <button type="button" onClick={() => forceResult(5)} disabled={!currentUnitNumber}>Force fail (5/8)</button>
           <button type="button" onClick={resetAssessment} disabled={!currentUnitNumber}>Reset unit assessment</button>
+          <button type="button" onClick={completeFinalPrerequisites}>Complete all final prerequisites</button>
+          <button type="button" onClick={openFinalAssessment}>Open final assessment</button>
+          <button type="button" onClick={() => forceFinalResult(18)}>Force final pass (18/24)</button>
+          <button type="button" onClick={() => forceFinalResult(17)}>Force one final fail (17/24)</button>
+          <button type="button" onClick={forceFinalRemediation}>Force two final fails + remediation</button>
+          <button type="button" onClick={satisfyFinalRemediation} disabled={finalProgress.latestStatus !== "remediation-required"}>Satisfy final remediation visits</button>
+          <button type="button" onClick={resetFinal}>Reset final assessment</button>
           <button type="button" onClick={revisitCurrentOnboarding} disabled={!currentUnitNumber}>Revisit current unit onboarding</button>
           <button type="button" onClick={resetOrientation}>Reset orientation/onboarding</button>
           <button className="is-danger" type="button" onClick={resetProgress}>Reset learner progress</button>
         </div>
         {message && <p role="status">{message}</p>}
         {attempt && <details><summary>Inspect current attempt</summary><pre>{JSON.stringify(materializeAttempt(attempt).map((question) => ({ id: question.id, type: question.type, objective: question.objectiveTag, lesson: question.currentLessonId })), null, 2)}</pre></details>}
+        {finalAttempt && <details open={finalAssessmentActive}><summary>Inspect final attempt</summary><pre>{JSON.stringify({ cycle: finalProgress.cycle, attemptInCycle: finalAttempt.attemptInCycle, status: finalProgress.latestStatus, questions: materializeAttempt(finalAttempt).map((question) => ({ id: question.id, unit: question.unit, objective: question.objectiveTag, lesson: question.currentLessonId })), remediation: finalProgress.remediation }, null, 2)}</pre></details>}
         <small className="dev-storage-note">God Mode: {GOD_MODE_KEY}<br />Progress remains: {PROGRESS_KEY}</small>
       </div>
     </details>

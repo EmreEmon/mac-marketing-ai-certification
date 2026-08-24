@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import App from "./App";
-import { PROGRESS_KEY, writeCompletion } from "./lesson-player/course-progress";
+import { forceAssessmentResult, PROGRESS_KEY, writeCompletion } from "./lesson-player/course-progress";
 
 type PlayerOptions = {
   events: { onReady: () => void; onStateChange: (event: { data: number }) => void };
@@ -97,6 +97,21 @@ describe("application progression wiring", () => {
     await waitFor(() => expect(window.location.hash).toBe("#/course"));
     expect(localStorage.getItem(GOD_MODE_KEY)).toBe("0");
     expect(localStorage.getItem(PROGRESS_KEY)).toBeNull();
+  });
+
+  it("keeps the final route locked until all six unit assessments are passed", async () => {
+    window.location.hash = "#/final-assessment";
+    render(<App />);
+    await waitFor(() => expect(window.location.hash).toBe("#/course"));
+    expect(screen.queryByRole("heading", { name: "Altı üniteden tek bir final" })).not.toBeInTheDocument();
+  });
+
+  it("opens the final route after all six unit assessments are passed", () => {
+    for (let unit = 1; unit <= 6; unit += 1) forceAssessmentResult(unit, 6);
+    window.location.hash = "#/final-assessment";
+    render(<App />);
+    expect(screen.getByRole("heading", { name: "Altı üniteden tek bir final" })).toBeInTheDocument();
+    expect(screen.getByText("18 / 24")).toBeInTheDocument();
   });
 
   it("opens Help from the learner header without changing progress", async () => {

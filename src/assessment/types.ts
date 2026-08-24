@@ -41,3 +41,24 @@ export type StoredAssessmentAttempt = AttemptBlueprint & {
   score?: number;
   passed?: boolean;
 };
+
+export type FinalWeakArea = {
+  unit: number;
+  unitLabel: string;
+  missedQuestionCount: number;
+  objectives: string[];
+  recommendedLessons: { lessonId: string; lessonTitle: string }[];
+};
+
+export type StoredFinalAssessmentAttempt = AttemptBlueprint & {
+  id: string;
+  cycle: number;
+  attemptInCycle: number;
+  answers: Record<string, StableOptionId[]>;
+  currentQuestionIndex: number;
+  startedAt: string;
+  submittedAt?: string;
+  score?: number;
+  passed?: boolean;
+  weakAreas?: FinalWeakArea[];
+};

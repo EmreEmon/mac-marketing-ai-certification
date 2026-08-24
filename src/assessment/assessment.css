@@ -54,6 +54,8 @@
 .assessment-question-actions { display: flex; justify-content: flex-end; margin-top: 22px; }
 .assessment-question-actions .entry-primary { min-width: 180px; margin: 0; transition: background-color .15s ease, border-color .15s ease, transform .15s ease; }
 .assessment-question-actions .entry-primary:active { transform: translateY(1px); }
+.final-question-actions { align-items: center; justify-content: space-between; gap: 12px; }
+.final-question-actions .text-button { margin-right: auto; }
 .assessment-shell button:focus-visible { outline: 3px solid #171717; outline-offset: 3px; }
 
 .result-hero { display: grid; grid-template-columns: 160px minmax(0, 1fr); align-items: center; gap: 26px; margin-top: 14px; border-radius: 11px; background: #171717; color: #fff; padding: 26px; }
@@ -72,6 +74,20 @@
 .remediation-card > p { margin: 0 0 14px; color: var(--muted); font-size: 14px; }
 .remediation-card a { display: flex; justify-content: space-between; gap: 18px; border-top: 1px solid var(--line); color: #171717; padding: 12px 0; text-decoration: none; }
 .remediation-card a:hover, .remediation-card a:focus-visible { color: #8a5a00; }
+.final-weaknesses { display: grid; gap: 12px; margin-top: 22px; }
+.final-weaknesses > div > h2 { margin: 7px 0 4px; font-size: 24px; }
+.final-weaknesses > div > p { margin: 0 0 6px; color: var(--muted); font-size: 14px; line-height: 1.5; }
+.weak-unit-card { border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; }
+.weak-unit-card header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.weak-unit-card header span { color: #916000; font-size: 10px; font-weight: 700; letter-spacing: .09em; }
+.weak-unit-card h3 { margin: 4px 0 0; font-size: 19px; }
+.weak-unit-card header b { border-radius: 999px; background: #f3eee4; padding: 6px 9px; color: #756b5f; font-size: 10px; white-space: nowrap; }
+.weak-unit-card header b.is-visited { background: #e8f5ee; color: #116845; }
+.weak-unit-card > p { margin: 14px 0 8px; color: #59544d; font-size: 13px; line-height: 1.5; }
+.recommended-links { display: grid; }
+.recommended-links a { display: flex; justify-content: space-between; gap: 16px; border-top: 1px solid var(--line); color: #171717; padding: 10px 0; font-size: 13px; text-decoration: none; }
+.recommended-links a:hover, .recommended-links a:focus-visible { color: #8a5a00; }
+.recommended-links a.is-visited { color: #116845; }
 .sr-only { position: absolute; overflow: hidden; width: 1px; height: 1px; clip: rect(0, 0, 0, 0); white-space: nowrap; clip-path: inset(50%); }
 
 @keyframes assessment-question-in { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
@@ -87,6 +103,9 @@
   .option-state { grid-column: 2 / -1; justify-self: start; }
   .question-feedback p { font-size: 15px; }
   .assessment-question-actions .entry-primary { width: 100%; }
+  .final-question-actions { flex-direction: column-reverse; }
+  .final-question-actions .text-button { width: 100%; margin-right: 0; }
+  .weak-unit-card header { display: grid; }
   .result-hero { grid-template-columns: 1fr; gap: 8px; }
   .result-metrics { grid-template-columns: 1fr; }
   .result-metrics > div { border-right: 0; border-bottom: 1px solid var(--line); }
