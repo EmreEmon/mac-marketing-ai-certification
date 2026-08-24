@@ -219,7 +219,7 @@ export function CreditsPage({ onBack }: { onBack: () => void }) {
     <section className="info-shell" aria-labelledby="credits-title">
       <button className="info-back" onClick={onBack}>← Programa dön</button>
       <header className="info-heading credits-heading">
-        <span className="entry-eyebrow">MMA ACADEMY · AI NATIVE MARKETER CERTIFICATION</span>
+        <span className="entry-eyebrow">MMA ACADEMY · MARKETING AI CERTIFICATION (MAC)</span>
         <h1 id="credits-title">Teşekkür ve Proje Ekibi</h1>
         <p>Bu program, NEXT! İstanbul kapsamında paylaşılan konuşmalar, vakalar ve sektör deneyimlerinden yararlanılarak hazırlandı.</p>
       </header>
@@ -228,7 +228,7 @@ export function CreditsPage({ onBack }: { onBack: () => void }) {
         <ul className="organization-grid" aria-label={`${organizations.length} kurum ve marka`}>{organizations.map((organization) => <li key={organization}>{organization}</li>)}</ul>
       </section>
       <section className="project-credits" aria-labelledby="project-credits-title">
-        <div className="editorial-heading"><span>02</span><div><h2 id="project-credits-title">Proje Ekibi</h2><p>AI Native Marketer Certification, MMA Academy / Marketing + Media Alliance kurumsal kimliği altında geliştirildi.</p></div></div>
+        <div className="editorial-heading"><span>02</span><div><h2 id="project-credits-title">Proje Ekibi</h2><p>Marketing AI Certification (MAC), MMA Academy / Marketing + Media Alliance kurumsal kimliği altında geliştirildi.</p></div></div>
         <div className="credit-list">{credits.map((credit, index) => <article className={index === 0 ? "is-lead" : ""} key={credit.name}><span>{String(index + 1).padStart(2, "0")}</span><div><h3>{credit.name}</h3><p>{credit.role}</p></div></article>)}</div>
       </section>
     </section>

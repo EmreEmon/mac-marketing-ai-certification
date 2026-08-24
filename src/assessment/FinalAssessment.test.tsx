@@ -15,14 +15,24 @@ describe("final assessment UX", () => {
     render(<FinalAssessment onExit={vi.fn()} onPassed={vi.fn()} onProgress={vi.fn()} />);
     fireEvent.click(screen.getByRole("button", { name: /Final değerlendirmesine başla/ }));
     expect(screen.getByText("Soru 1 / 24")).toBeInTheDocument();
-    const firstOption = [...screen.queryAllByRole("radio"), ...screen.queryAllByRole("checkbox")][0];
-    if (!firstOption) throw new Error("No final-assessment option rendered");
-    fireEvent.click(firstOption);
+    const radios = screen.queryAllByRole("radio");
+    const checkboxes = screen.queryAllByRole("checkbox");
+    if (radios.length) fireEvent.click(radios[0]);
+    else if (checkboxes.length >= 2) { fireEvent.click(checkboxes[0]); fireEvent.click(checkboxes[1]); }
+    else throw new Error("No complete final-assessment answer can be selected");
     fireEvent.click(screen.getByRole("button", { name: "Sonraki soru →" }));
     expect(screen.getByText("Soru 2 / 24")).toBeInTheDocument();
     expect(screen.queryByText("Doğru yanıt")).not.toBeInTheDocument();
     expect(screen.queryByRole("status", { name: /Doğru|Tekrar/ })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Cevabı kontrol et" })).not.toBeInTheDocument();
+  });
+
+  it("presents a distinct summative briefing before the first attempt", () => {
+    unlockFinal();
+    render(<FinalAssessment onExit={vi.fn()} onPassed={vi.fn()} onProgress={vi.fn()} />);
+    expect(screen.getByRole("heading", { name: "Altı ünitenin tamamını bir araya getir" })).toBeInTheDocument();
+    expect(screen.getAllByText("4 soru")).toHaveLength(6);
+    expect(screen.getByText(/Yanıt anahtarı paylaşılmaz/)).toBeInTheDocument();
   });
 
   it("shows weak areas without an answer key and blocks a new cycle after two failures", () => {

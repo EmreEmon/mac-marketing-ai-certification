@@ -56,11 +56,9 @@ export default function UnitAssessment({ unit, unitName, onExit, onPassed, onPro
     if (screen === "questions") questionHeadingRef.current?.focus();
   }, [attempt?.currentQuestionIndex, screen]);
 
-  if (screen === "intro" || !attempt) return <section className={`assessment-shell assessment-intro${motionClass}`}>
-    <span className="entry-eyebrow">ÜNİTE {unit} DEĞERLENDİRMESİ</span><h1>{unitName}</h1>
-    <p>Her soruyu yanıtladıktan sonra cevabını kontrol edecek, açıklamayı okuyacak ve ardından devam edeceksin.</p>
-    <div className="assessment-facts"><div><strong>8 soru</strong><span>Her denemede dengeli bir soru seçimi</span></div><div><strong>6 / 8</strong><span>Geçmek için gereken puan</span></div><div><strong>Sınırsız</strong><span>İstediğin kadar yeniden deneyebilirsin</span></div></div>
-    <p className="assessment-note">Her soruda geri bildirim hemen görünür. Cevabını kontrol ettikten sonra değiştiremezsin.</p>
+  if (screen === "intro" || !attempt) return <section className={`assessment-shell assessment-intro unit-assessment-intro${motionClass}`}>
+    <div className="unit-assessment-brief"><div><span className="entry-eyebrow">ÜNİTE {unit} DEĞERLENDİRMESİ</span><h1>{unitName}</h1><p>Sekiz soruda bu ünitenin temel kararlarını uygulayacaksın. Her yanıtı kontrol ettiğinde sonucu ve açıklamayı hemen göreceksin.</p><ol><li><span>01</span>Yanıtını seç.</li><li><span>02</span>Yanıtı kontrol et ve geri bildirimi oku.</li><li><span>03</span>Sonraki soruya geç veya değerlendirmeyi yeniden dene.</li></ol></div><div className="assessment-facts"><div><strong>8 soru</strong><span>Dengeli soru seçimi</span></div><div><strong>6 / 8</strong><span>Geçme puanı</span></div><div><strong>Sınırsız</strong><span>Yeniden deneme hakkı</span></div></div></div>
+    <p className="assessment-note">Kontrol edilen yanıt değiştirilemez. Değerlendirmeyi gerektiğinde yeniden başlatabilirsin.</p>
     <div className="assessment-actions"><button type="button" className="text-button" onClick={onExit}>Üniteye dön</button><button type="button" className="entry-primary" onClick={start}>Değerlendirmeye başla →</button></div>
   </section>;
 

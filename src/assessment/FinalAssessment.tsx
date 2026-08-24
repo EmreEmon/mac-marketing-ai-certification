@@ -49,13 +49,13 @@ export default function FinalAssessment({ onExit, onPassed, onProgress }: Props)
     setError("");
   };
 
-  if (screen === "intro" || !attempt) return <section className="assessment-shell assessment-intro final-assessment">
-    <span className="entry-eyebrow">FİNAL DEĞERLENDİRMESİ</span><h1>Altı üniteden tek bir final</h1>
-    <p>Her üniteden dört soru yanıtlayacaksın. Bu değerlendirme toplamsaldır: doğruluk ve açıklamalar, yanıtlarını gönderene kadar gösterilmez.</p>
-    <div className="assessment-facts"><div><strong>24 soru</strong><span>Her üniteden 4, hedef ve ders dağılımı dengeli</span></div><div><strong>18 / 24</strong><span>Geçmek için gereken puan</span></div><div><strong>2 deneme</strong><span>Her deneme döngüsünde hemen kullanabileceğin hak</span></div></div>
-    <p className="assessment-note">İkinci başarısız denemeden sonra, yeni bir iki denemelik döngü açmak için her zayıf üniteden önerilen en az bir dersi ziyaret etmen gerekir.</p>
+  if (screen === "intro" || !attempt) return <section className="assessment-shell assessment-intro final-assessment final-assessment-intro">
+    <header className="final-briefing"><span className="entry-eyebrow">MAC · FİNAL DEĞERLENDİRMESİ</span><h1>Altı ünitenin tamamını bir araya getir</h1><p>Bu toplamsal değerlendirmede doğruluk ve açıklamalar, yanıtlarını gönderene kadar gösterilmez.</p></header>
+    <div className="final-unit-matrix" aria-label="Final soru dağılımı">{[1, 2, 3, 4, 5, 6].map((unitNumber) => <div key={unitNumber}><span>ÜNİTE {unitNumber}</span><strong>4 soru</strong></div>)}</div>
+    <div className="final-attempt-timeline"><div><span>01</span><strong>İlk deneme</strong><small>Sonuçtan sonra zayıf alanlarını gör.</small></div><div><span>02</span><strong>İkinci deneme</strong><small>Hemen kullanabileceğin ikinci hakkın.</small></div><div><span>03</span><strong>Gerekirse yeniden hazırlan</strong><small>Her zayıf üniteden önerilen bir dersi ziyaret et.</small></div></div>
+    <p className="assessment-note sealed-feedback">Yanıt anahtarı paylaşılmaz. İkinci başarısız denemeden sonra önerilen ziyaretleri tamamlayarak yeni bir iki denemelik döngü açabilirsin.</p>
     {error && <p className="assessment-error" role="alert">{error}</p>}
-    <div className="assessment-actions"><button type="button" className="text-button" onClick={onExit}>Programa dön</button><button type="button" className="entry-primary" onClick={start}>Final değerlendirmesine başla →</button></div>
+    <div className="assessment-actions final-start-band"><div><strong>24 soru · 18 / 24 geçme puanı</strong><span>Her üniteden 4 soru</span></div><button type="button" className="text-button" onClick={onExit}>Programa dön</button><button type="button" className="entry-primary" onClick={start}>Final değerlendirmesine başla →</button></div>
   </section>;
 
   if (screen === "results" && attempt?.score !== undefined) {

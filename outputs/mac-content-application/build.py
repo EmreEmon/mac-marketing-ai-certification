@@ -17,7 +17,10 @@ from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parent
 with (BASE_DIR / "course-content.json").open(encoding="utf-8") as f:
     COURSE_CONTENT = json.load(f)
+with (BASE_DIR / "lesson-introductions.json").open(encoding="utf-8") as f:
+    LESSON_INTRODUCTIONS = json.load(f)
 CONTENT_BY_UNIT = {unit["unit"]: unit for unit in COURSE_CONTENT["units"]}
+INTRO_BY_LESSON = LESSON_INTRODUCTIONS["lessons"]
 
 def s(t):
     """MM:SS or MM:SS.mmm -> float seconds"""
@@ -366,6 +369,9 @@ for num, name, label, focus in UNITS:
     for order, (aid, title, skey, segs, people, flags, audit) in enumerate(L[num], 1):
         lesson_id = f"{num}.{order}"
         lesson_content = lesson_content_by_id[lesson_id]
+        lesson_intro = INTRO_BY_LESSON.get(lesson_id)
+        if not lesson_intro or set(lesson_intro) != {"contextTr", "focusTr", "watchForTr"}:
+            raise ValueError(f"Missing or invalid lesson introduction for {lesson_id}")
         if lesson_content["title"] != title:
             raise ValueError(
                 f"Course-content title drift for {lesson_id}: "
@@ -398,6 +404,7 @@ for num, name, label, focus in UNITS:
             "status": "phase_b_verified",
             "learning": {
                 "descriptionTr": lesson_content["descriptionTr"],
+                "introTr": lesson_intro,
             },
         })
         total += 1
@@ -446,6 +453,17 @@ for u in units_out:
             doc["totals"]["needTurkishCaptions"] += 1
         if l["needsIntroCard"]:
             doc["totals"]["needIntroCard"] += 1
+
+if set(INTRO_BY_LESSON) != {l["id"] for u in units_out for l in u["lessons"]}:
+    raise ValueError("Lesson introduction IDs do not match the generated 35-lesson curriculum")
+for unit in units_out:
+    previous = None
+    for lesson in unit["lessons"]:
+        if previous and previous["internal"]["sourceKey"] == lesson["internal"]["sourceKey"]:
+            context = lesson["learning"]["introTr"]["contextTr"]
+            if not context.startswith(("Aynı", "Bir önceki", "Şimdi")):
+                raise ValueError(f"Same-source continuity is not explicit for {lesson['id']}")
+        previous = lesson
 
 with (BASE_DIR / "lesson-manifest.json").open("w", encoding="utf-8") as f:
     json.dump(doc, f, indent=2, ensure_ascii=False)

@@ -98,6 +98,8 @@ describe("learner information pages", () => {
   it("renders exact project credits and careful acknowledgement language", () => {
     render(<CreditsPage onBack={vi.fn()} />);
     expect(screen.getByRole("heading", { name: "Teşekkür ve Proje Ekibi" })).toBeInTheDocument();
+    expect(screen.getByText("MMA ACADEMY · MARKETING AI CERTIFICATION (MAC)")).toBeInTheDocument();
+    expect(screen.getByText(/Marketing AI Certification \(MAC\), MMA Academy/)).toBeInTheDocument();
     expect(screen.getByText("Emre Emon").closest("article")).toHaveTextContent("Project Lead");
     expect(screen.getByText("Serkan Karaman").closest("article")).toHaveTextContent("Project Supervisor");
     expect(screen.getByText("Alara Adışen").closest("article")).toHaveTextContent("Project Support");

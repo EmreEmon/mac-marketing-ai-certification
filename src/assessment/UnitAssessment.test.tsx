@@ -54,6 +54,13 @@ async function completeAttempt(user: ReturnType<typeof userEvent.setup>, correct
 describe("UnitAssessment immediate feedback", () => {
   beforeEach(() => { localStorage.clear(); vi.clearAllMocks(); });
 
+  it("presents the unit-specific readiness flow before starting", () => {
+    render(<UnitAssessment {...props} />);
+    expect(screen.getByRole("heading", { name: "Readiness" })).toBeInTheDocument();
+    expect(screen.getByText(/Sekiz soruda bu ünitenin temel kararlarını uygulayacaksın/)).toBeInTheDocument();
+    expect(screen.getByText(/Kontrol edilen yanıt değiştirilemez/)).toBeInTheDocument();
+  });
+
   it("does not check a question until an answer is selected", async () => {
     prepareQuestion((question) => question.type !== "Multi-select — choose 2");
     render(<UnitAssessment {...props} />);

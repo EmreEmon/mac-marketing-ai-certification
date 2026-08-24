@@ -112,15 +112,36 @@ describe("application progression wiring", () => {
     window.location.hash = "#/final-assessment";
     render(<App />);
     await waitFor(() => expect(window.location.hash).toBe("#/course"));
-    expect(screen.queryByRole("heading", { name: "Altı üniteden tek bir final" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Altı ünitenin tamamını bir araya getir" })).not.toBeInTheDocument();
   });
 
   it("opens the final route after all six unit assessments are passed", () => {
     for (let unit = 1; unit <= 6; unit += 1) forceAssessmentResult(unit, 6);
     window.location.hash = "#/final-assessment";
     render(<App />);
-    expect(screen.getByRole("heading", { name: "Altı üniteden tek bir final" })).toBeInTheDocument();
-    expect(screen.getByText("18 / 24")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Altı ünitenin tamamını bir araya getir" })).toBeInTheDocument();
+    expect(screen.getByText(/24 soru · 18 \/ 24 geçme puanı/)).toBeInTheDocument();
+  });
+
+  it("presents the locked final as status text instead of an actionable control", () => {
+    window.location.hash = "#/course";
+    render(<App />);
+    expect(screen.getByRole("status")).toHaveTextContent("Final değerlendirmesi kilitli");
+    expect(screen.getByText(/6 ünite değerlendirmesinden 0 tanesini geçtin/)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Final değerlendirmesini aç" })).not.toBeInTheDocument();
+  });
+
+  it("shows the generated pre-video reading and keeps it available after completion", () => {
+    window.location.hash = "#/lesson/1.1";
+    const first = render(<App />);
+    const reading = screen.getByText("Derse hazırlık").closest("details");
+    expect(reading).toHaveAttribute("open");
+    expect(screen.getByText(/kurumsal AI dönüşümünü iş yapış biçimleri/)).toBeInTheDocument();
+    first.unmount();
+
+    writeCompletion("1.1");
+    render(<App />);
+    expect(screen.getByText("Derse hazırlık").closest("details")).not.toHaveAttribute("open");
   });
 
   it("gates the completion route when certificate eligibility is false", async () => {

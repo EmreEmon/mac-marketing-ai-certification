@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite --host 127.0.0.1",
     "generate:assessment-data": "node tools/generate_assessment_data.mjs",
+    "generate:curriculum-data": "node tools/generate_curriculum_data.mjs",
     "validate:assessment-data": "node tools/validate_assessment_data.mjs",
     "test": "vitest run",
     "build": "node tools/validate_assessment_data.mjs && tsc -b && vite build",

@@ -1,6 +1,6 @@
 # Phase D Localhost QA App
 
-Standalone Vite/React harness for manual browser QA of all 35 AI Native Marketer lessons.
+Standalone Vite/React harness for manual browser QA of all 35 MAC — Marketing AI Certification lessons.
 
 ## Run
 
