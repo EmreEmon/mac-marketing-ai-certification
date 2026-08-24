@@ -1,4 +1,5 @@
 import questionBankData from "./question-bank.json";
+import finalQuestionBankData from "./final-question-bank.json";
 import type { AssessmentQuestion, AttemptBlueprint, FinalWeakArea, StableOptionId } from "./types";
 
 export const ASSESSMENT_SIZE = 8;
@@ -9,10 +10,15 @@ export const FINAL_PASSING_SCORE = 18;
 export const FINAL_MAX_QUESTIONS_PER_LESSON = 2;
 
 const questions = questionBankData.questions as AssessmentQuestion[];
-const questionById = new Map(questions.map((question) => [question.id, question]));
+const finalQuestions = finalQuestionBankData.questions as AssessmentQuestion[];
+const unitQuestionById = new Map(questions.map((question) => [question.id, question]));
+const finalQuestionById = new Map(finalQuestions.map((question) => [question.id, question]));
+const questionById = new Map([...unitQuestionById, ...finalQuestionById]);
 
 export function getQuestionBank() { return questions; }
+export function getFinalQuestionBank() { return finalQuestions; }
 export function getQuestion(questionId: string) { return questionById.get(questionId) ?? null; }
+export function getUnitQuestion(questionId: string) { return unitQuestionById.get(questionId) ?? null; }
 export function getUnitQuestions(unit: number) { return questions.filter((question) => question.unit === unit); }
 
 function isSingle(question: AssessmentQuestion) {
@@ -110,16 +116,10 @@ export function validateFinalAttemptQuestions(attemptQuestions: AssessmentQuesti
 }
 
 export function generateFinalAttemptBlueprint(random: () => number = Math.random): AttemptBlueprint {
-  const selected: AssessmentQuestion[] = [];
-  for (let unit = 1; unit <= 6; unit += 1) {
-    const unitQuestions = getUnitQuestions(unit);
-    if (unitQuestions.length !== 12) throw new Error(`Unit ${unit} must contain exactly 12 approved questions; found ${unitQuestions.length}.`);
-    const eligible = combinations(unitQuestions, FINAL_QUESTIONS_PER_UNIT).filter((candidate) => validateFinalUnitSelection(unit, candidate).length === 0);
-    if (!eligible.length) throw new Error(`Unit ${unit} cannot produce a valid final-assessment selection.`);
-    const maximumLessonCoverage = Math.max(...eligible.map((candidate) => new Set(candidate.map((question) => question.currentLessonId)).size));
-    const balanced = eligible.filter((candidate) => new Set(candidate.map((question) => question.currentLessonId)).size === maximumLessonCoverage);
-    selected.push(...balanced[Math.floor(random() * balanced.length)]);
-  }
+  if (finalQuestions.length !== FINAL_ASSESSMENT_SIZE) throw new Error(`Final assessment bank must contain exactly ${FINAL_ASSESSMENT_SIZE} questions; found ${finalQuestions.length}.`);
+  const errors = validateFinalAttemptQuestions(finalQuestions);
+  if (errors.length) throw new Error(`Final assessment bank is invalid: ${errors.join("; ")}`);
+  const selected = finalQuestions;
   const ordered = shuffle(selected, random);
   const optionOrder = Object.fromEntries(ordered.map((question) => [question.id, question.type === "True/false" ? question.options.map((option) => option.id) : shuffle(question.options.map((option) => option.id), random)])) as Record<string, StableOptionId[]>;
   return { questionIds: ordered.map((question) => question.id), optionOrder };

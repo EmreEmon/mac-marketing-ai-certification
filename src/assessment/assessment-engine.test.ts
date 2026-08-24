@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createSeededRandom, FINAL_ASSESSMENT_SIZE, generateAttemptBlueprint, generateFinalAttemptBlueprint, getQuestionBank, isAnswerCorrect, materializeAttempt, scoreAttempt, validateFinalAttemptQuestions, validateGeneratedAttempts } from "./assessment-engine";
+import { createSeededRandom, FINAL_ASSESSMENT_SIZE, generateAttemptBlueprint, generateFinalAttemptBlueprint, getFinalQuestionBank, getQuestionBank, isAnswerCorrect, materializeAttempt, scoreAttempt, validateFinalAttemptQuestions, validateGeneratedAttempts } from "./assessment-engine";
 
 describe("assessment engine", () => {
   it("loads exactly 72 approved questions, 12 per unit", () => {
@@ -45,14 +45,23 @@ describe("assessment engine", () => {
   });
 
   it("generates objective-balanced 24-question finals with four questions per unit and no more than two per lesson", () => {
+    const finalBank = getFinalQuestionBank();
+    expect(finalBank).toHaveLength(FINAL_ASSESSMENT_SIZE);
+    expect(finalBank.every((question) => question.id.startsWith("F-U"))).toBe(true);
+    expect(finalBank.some((question) => getQuestionBank().some((unitQuestion) => unitQuestion.id === question.id))).toBe(false);
     for (let seed = 1; seed <= 100; seed += 1) {
       const questions = materializeAttempt(generateFinalAttemptBlueprint(createSeededRandom(seed)));
       expect(questions).toHaveLength(FINAL_ASSESSMENT_SIZE);
+      expect(new Set(questions.map((question) => question.id))).toEqual(new Set(finalBank.map((question) => question.id)));
       expect(validateFinalAttemptQuestions(questions)).toEqual([]);
       for (let unit = 1; unit <= 6; unit += 1) {
         const unitQuestions = questions.filter((question) => question.unit === unit);
         expect(unitQuestions).toHaveLength(4);
         expect(new Set(unitQuestions.map((question) => question.objectiveTag))).toHaveLength(4);
+        expect(unitQuestions.filter((question) => question.type === "Scenario-based single-select")).toHaveLength(3);
+        expect(unitQuestions.filter((question) => question.type === "Multi-select — choose 2")).toHaveLength(1);
+        expect(unitQuestions.filter((question) => question.difficulty === "Orta")).toHaveLength(3);
+        expect(unitQuestions.filter((question) => question.difficulty === "Zor")).toHaveLength(1);
       }
       for (const lessonId of new Set(questions.map((question) => question.currentLessonId))) {
         expect(questions.filter((question) => question.currentLessonId === lessonId).length).toBeLessThanOrEqual(2);

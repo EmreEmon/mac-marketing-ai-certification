@@ -1,5 +1,5 @@
 import lessonManifest from "./lesson-manifest.json";
-import { analyzeWeakAreas, FINAL_ASSESSMENT_SIZE, FINAL_PASSING_SCORE, generateAttemptBlueprint, generateFinalAttemptBlueprint, getQuestion, isAnswerComplete, isAnswerCorrect, materializeAttempt, scoreAttempt, validateFinalAttemptQuestions } from "../assessment/assessment-engine";
+import { analyzeWeakAreas, FINAL_ASSESSMENT_SIZE, FINAL_PASSING_SCORE, generateAttemptBlueprint, generateFinalAttemptBlueprint, getQuestion, getUnitQuestion, isAnswerComplete, isAnswerCorrect, materializeAttempt, scoreAttempt, validateFinalAttemptQuestions } from "../assessment/assessment-engine";
 import type { FinalWeakArea, StableOptionId, StoredAssessmentAttempt, StoredFinalAssessmentAttempt } from "../assessment/types";
 
 export const PROGRESS_KEY = "ainm:v1:progress";
@@ -85,7 +85,7 @@ function sanitizeAssessments(input: unknown): LearnerState["assessments"] {
 function sanitizeAttempt(input: unknown, unit: number): StoredAssessmentAttempt | null {
   if (!input || typeof input !== "object" || Array.isArray(input)) return null;
   const value = input as Partial<StoredAssessmentAttempt>;
-  if (!Array.isArray(value.questionIds) || value.questionIds.length !== 8 || !value.questionIds.every((id) => typeof id === "string" && getQuestion(id)?.unit === unit)) return null;
+  if (!Array.isArray(value.questionIds) || value.questionIds.length !== 8 || !value.questionIds.every((id) => typeof id === "string" && getUnitQuestion(id)?.unit === unit)) return null;
   if (!value.optionOrder || typeof value.optionOrder !== "object" || !value.answers || typeof value.answers !== "object") return null;
   const validOptionIds = new Set<StableOptionId>(["A", "B", "C", "D"]);
   const answers = Object.fromEntries(Object.entries(value.answers).filter(([questionId, answer]) => value.questionIds!.includes(questionId) && Array.isArray(answer)).map(([questionId, answer]) => [questionId, answer.filter((id): id is StableOptionId => validOptionIds.has(id as StableOptionId))]));
