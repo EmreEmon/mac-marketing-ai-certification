@@ -78,6 +78,8 @@ describe("application progression wiring", () => {
     vi.useFakeTimers();
     window.location.hash = "#/lesson/1.1";
     render(<App />);
+    expect(MockYouTubePlayer.instances).toHaveLength(0);
+    fireEvent.click(screen.getByRole("button", { name: "Videoya geç →" }));
     const player = MockYouTubePlayer.instances[MockYouTubePlayer.instances.length - 1];
     if (!player) throw new Error("YouTube player was not created");
 
@@ -131,17 +133,38 @@ describe("application progression wiring", () => {
     expect(screen.queryByRole("button", { name: "Final değerlendirmesini aç" })).not.toBeInTheDocument();
   });
 
-  it("shows the generated pre-video reading and keeps it available after completion", () => {
+  it("requires the generated briefing once, persists entry, and keeps a reopen control", () => {
     window.location.hash = "#/lesson/1.1";
     const first = render(<App />);
-    const reading = screen.getByText("Derse hazırlık").closest("details");
-    expect(reading).toHaveAttribute("open");
-    expect(screen.getByText(/kurumsal AI dönüşümünü iş yapış biçimleri/)).toBeInTheDocument();
+    expect(screen.getByText("DERSE HAZIRLIK · 1 DAKİKADAN KISA")).toBeInTheDocument();
+    expect(screen.getByText(/kurumsal AI dönüşümünü tartışıyor/)).toBeInTheDocument();
+    expect(MockYouTubePlayer.instances).toHaveLength(0);
+    fireEvent.click(screen.getByRole("button", { name: "Videoya geç →" }));
+    expect(screen.getByRole("button", { name: "← Derse hazırlık" })).toBeInTheDocument();
+    expect(MockYouTubePlayer.instances).toHaveLength(1);
     first.unmount();
 
-    writeCompletion("1.1");
     render(<App />);
-    expect(screen.getByText("Derse hazırlık").closest("details")).not.toHaveAttribute("open");
+    expect(screen.queryByText("DERSE HAZIRLIK · 1 DAKİKADAN KISA")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "← Derse hazırlık" }));
+    expect(screen.getByRole("heading", { name: "Where Enterprise AI Transformation Begins" })).toBeInTheDocument();
+  });
+
+  it.each([
+    [1, "READINESS", "Hazır Ol"],
+    [2, "CREATIVITY", "Fark Yarat"],
+    [3, "EXPERIENCE", "Müşteriyi Tanı"],
+    [4, "GROWTH", "Büyümeyi Hızlandır"],
+    [5, "ALLIANCE", "Gücünü Birleştir"],
+    [6, "TRUST", "Güveni Kazan"],
+  ])("contains the Unit %i cover identity %s and action name", (unit, identity, action) => {
+    localStorage.setItem(GOD_MODE_KEY, "1");
+    localStorage.setItem(UNIT_INTRODUCTIONS_KEY, JSON.stringify([1, 2, 3, 4, 5, 6].filter((value) => value !== unit)));
+    window.location.hash = `#/unit/${unit}`;
+    render(<App />);
+    expect(screen.getByText(identity, { selector: ".chapter-index strong" })).toBeInTheDocument();
+    expect(screen.getByText(action, { selector: ".chapter-index small" })).toBeInTheDocument();
+    expect(document.querySelector(".unit-chapter-cover .chapter-copy .onboarding-lead")).not.toBeEmptyDOMElement();
   });
 
   it("gates the completion route when certificate eligibility is false", async () => {

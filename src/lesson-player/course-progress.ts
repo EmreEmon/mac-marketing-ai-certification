@@ -6,6 +6,7 @@ export const PROGRESS_KEY = "ainm:v1:progress";
 export const LEARNER_STATE_VERSION = 3;
 
 export type ProgressState = Record<string, { completedAt: string }>;
+export type LessonBriefingState = Record<string, { enteredAt: string }>;
 export type AssessmentStatus = "not-started" | "in-progress" | "passed" | "failed";
 export type UnitAssessmentProgress = {
   attemptCount: number;
@@ -37,6 +38,7 @@ export type FinalAssessmentProgress = {
 export type LearnerState = {
   schemaVersion: 3;
   lessons: ProgressState;
+  lessonBriefings: LessonBriefingState;
   assessments: Record<string, UnitAssessmentProgress>;
   finalAssessment: FinalAssessmentProgress;
   certificateEligible: boolean;
@@ -49,7 +51,7 @@ function defaultFinalAssessment(): FinalAssessmentProgress {
   return { cycle: 1, attemptsInCycle: 0, totalAttemptCount: 0, latestScore: null, highestScore: null, passed: false, latestStatus: "not-started", weakAreas: [] };
 }
 
-function emptyState(): LearnerState { return { schemaVersion: LEARNER_STATE_VERSION, lessons: {}, assessments: {}, finalAssessment: defaultFinalAssessment(), certificateEligible: false }; }
+function emptyState(): LearnerState { return { schemaVersion: LEARNER_STATE_VERSION, lessons: {}, lessonBriefings: {}, assessments: {}, finalAssessment: defaultFinalAssessment(), certificateEligible: false }; }
 
 function sanitizeLessons(input: unknown): ProgressState {
   if (!input || typeof input !== "object" || Array.isArray(input)) return {};
@@ -60,6 +62,17 @@ function sanitizeLessons(input: unknown): ProgressState {
     }
   }
   return progress;
+}
+
+function sanitizeLessonBriefings(input: unknown): LessonBriefingState {
+  if (!input || typeof input !== "object" || Array.isArray(input)) return {};
+  const briefings: LessonBriefingState = {};
+  for (const [lessonId, value] of Object.entries(input)) {
+    if (VALID_LESSON_IDS.has(lessonId) && value && typeof value === "object" && "enteredAt" in value && typeof (value as { enteredAt?: unknown }).enteredAt === "string") {
+      briefings[lessonId] = { enteredAt: (value as { enteredAt: string }).enteredAt };
+    }
+  }
+  return briefings;
 }
 
 function sanitizeAssessments(input: unknown): LearnerState["assessments"] {
@@ -201,17 +214,31 @@ export function readLearnerState(): LearnerState {
     if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return emptyState();
     const candidate = parsed as Partial<LearnerState> & { schemaVersion?: number };
     if (candidate.schemaVersion === LEARNER_STATE_VERSION || candidate.schemaVersion === 2) {
-      const state: LearnerState = { schemaVersion: LEARNER_STATE_VERSION, lessons: sanitizeLessons(candidate.lessons), assessments: sanitizeAssessments(candidate.assessments), finalAssessment: sanitizeFinalAssessment(candidate.finalAssessment), certificateEligible: false };
+      const state: LearnerState = { schemaVersion: LEARNER_STATE_VERSION, lessons: sanitizeLessons(candidate.lessons), lessonBriefings: sanitizeLessonBriefings(candidate.lessonBriefings), assessments: sanitizeAssessments(candidate.assessments), finalAssessment: sanitizeFinalAssessment(candidate.finalAssessment), certificateEligible: false };
       state.certificateEligible = deriveCertificateEligible(state);
       return state;
     }
     // v1 stored lesson IDs directly at the root. Read it without losing completions,
     // then persist the envelope only when the learner next changes state.
-    return { schemaVersion: LEARNER_STATE_VERSION, lessons: sanitizeLessons(parsed), assessments: {}, finalAssessment: defaultFinalAssessment(), certificateEligible: false };
+    return { schemaVersion: LEARNER_STATE_VERSION, lessons: sanitizeLessons(parsed), lessonBriefings: {}, assessments: {}, finalAssessment: defaultFinalAssessment(), certificateEligible: false };
   } catch { return emptyState(); }
 }
 
 export function readProgress(): ProgressState { return readLearnerState().lessons; }
+
+export function hasEnteredLessonBriefing(lessonId: string, state = readLearnerState()) {
+  return Boolean(state.lessonBriefings[lessonId] || state.lessons[lessonId]);
+}
+
+export function recordLessonBriefingEntry(lessonId: string): LessonBriefingState {
+  const state = readLearnerState();
+  if (typeof window === "undefined" || !VALID_LESSON_IDS.has(lessonId)) return state.lessonBriefings;
+  if (!state.lessonBriefings[lessonId]) {
+    state.lessonBriefings[lessonId] = { enteredAt: new Date().toISOString() };
+    persist(state);
+  }
+  return state.lessonBriefings;
+}
 
 export function writeCompletion(lessonId: string): ProgressState {
   const state = readLearnerState();

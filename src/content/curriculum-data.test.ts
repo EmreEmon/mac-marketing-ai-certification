@@ -6,7 +6,7 @@ type GeneratedLesson = {
   segments: unknown[];
   bridge: string | null;
   internal: { sourceKey: string };
-  learning: { introTr: { contextTr: string; focusTr: string; watchForTr: string } };
+  learning: { introTr: { contextTr: string[]; focusTr: string; watchForTr: string } };
 };
 
 describe("generated curriculum introductions", () => {
@@ -16,7 +16,9 @@ describe("generated curriculum introductions", () => {
   it("provides a complete Turkish pre-video reading for all 35 lessons", () => {
     expect(lessons).toHaveLength(35);
     for (const lesson of lessons) {
-      expect(lesson.learning.introTr.contextTr.trim()).not.toBe("");
+      expect(lesson.learning.introTr.contextTr.length).toBeGreaterThanOrEqual(2);
+      expect(lesson.learning.introTr.contextTr.length).toBeLessThanOrEqual(3);
+      lesson.learning.introTr.contextTr.forEach((paragraph) => expect(paragraph.trim()).not.toBe(""));
       expect(lesson.learning.introTr.focusTr.trim()).not.toBe("");
       expect(lesson.learning.introTr.watchForTr.trim()).not.toBe("");
     }
@@ -27,7 +29,7 @@ describe("generated curriculum introductions", () => {
       unit.lessons.forEach((lesson, index) => {
         const previous = unit.lessons[index - 1];
         if (previous?.internal.sourceKey === lesson.internal.sourceKey) {
-          expect(lesson.learning.introTr.contextTr).toMatch(/^(Aynı|Bir önceki|Şimdi)/);
+          expect(lesson.learning.introTr.contextTr[0]).toMatch(/^(Aynı|Bir önceki|Önceki|Şimdi|Konuşmanın bu bölümünde|Bu kez)/);
         }
       });
     }

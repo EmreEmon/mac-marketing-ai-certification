@@ -6,7 +6,7 @@ import UnitAssessment from "./assessment/UnitAssessment";
 import FinalAssessment from "./assessment/FinalAssessment";
 import CompletionPage from "./completion/CompletionPage";
 import { CreditsPage, HelpPage } from "./info/info-pages";
-import { areUnitLessonsComplete, getFinalAssessmentProgress, getProgressCounts, getResumeAction, getUnitAssessmentProgress, isFinalAssessmentUnlocked, isUnitAcademicallyComplete, readLearnerState, readProgress, recordFinalRemediationVisit, type ProgressState } from "./lesson-player/course-progress";
+import { areUnitLessonsComplete, getFinalAssessmentProgress, getProgressCounts, getResumeAction, getUnitAssessmentProgress, hasEnteredLessonBriefing, isFinalAssessmentUnlocked, isUnitAcademicallyComplete, readLearnerState, readProgress, recordFinalRemediationVisit, recordLessonBriefingEntry, type ProgressState } from "./lesson-player/course-progress";
 import "./lesson-player/lesson-player.css";
 import "./app.css";
 
@@ -22,7 +22,7 @@ type Lesson = {
   needsIntroCard?: boolean;
   learning: { descriptionTr: string; introTr: LessonIntroduction };
 };
-type LessonIntroduction = { contextTr: string; focusTr: string; watchForTr: string };
+type LessonIntroduction = { contextTr: string[]; focusTr: string; watchForTr: string };
 type Unit = {
   unit: number;
   name: string;
@@ -376,8 +376,10 @@ function UnitPage({ unit, godMode }: { unit: Unit; godMode: boolean }) {
   </>;
 }
 
-function LessonReading({ introduction, completed }: { introduction: LessonIntroduction; completed: boolean }) {
-  return <details className="lesson-reading" open={!completed}><summary><span>Derse hazırlık</span><small>1 dakikadan kısa</small></summary><div className="lesson-reading-content"><p>{introduction.contextTr}</p><div><span>ODAK</span><strong>{introduction.focusTr}</strong></div><div><span>İZLERKEN</span><strong>{introduction.watchForTr}</strong></div></div></details>;
+function LessonBriefing({ lesson, unit, onContinue }: { lesson: Lesson; unit: Unit; onContinue: () => void }) {
+  const introduction = lesson.learning.introTr;
+  const participantLabel = lesson.participants.length === 1 ? "KONUŞMACI" : "KATILIMCILAR";
+  return <section className="lesson-briefing" aria-labelledby="lesson-briefing-title"><header><span className="entry-eyebrow">{contentForUnit(unit.unit).actionLabelTr} · DERS {lesson.id}</span><p className="lesson-briefing-step">DERSE HAZIRLIK · 1 DAKİKADAN KISA</p><h1 id="lesson-briefing-title">{lesson.title}</h1><div className="lesson-briefing-speakers"><span>{participantLabel}</span><p>{lesson.participants.map((person) => person.company ? `${person.name} · ${person.company}` : person.name).join(" · ")}</p></div></header><div className="lesson-briefing-editorial"><div className="lesson-briefing-context">{introduction.contextTr.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}</div><section><span>ODAK</span><h2>{introduction.focusTr}</h2></section><section><span>İZLERKEN</span><h2>{introduction.watchForTr}</h2></section></div><footer><p>Hazır olduğunda video dersine geç.</p><button type="button" className="entry-primary" onClick={onContinue}>Videoya geç →</button></footer></section>;
 }
 
 function LessonPage({ lesson, godMode, onComplete }: { lesson: Lesson; godMode: boolean; onComplete: (lessonId: string) => void }) {
@@ -387,10 +389,18 @@ function LessonPage({ lesson, godMode, onComplete }: { lesson: Lesson; godMode: 
   const nextLesson = unit.lessons[lessonIndex + 1] ?? null;
   const isLastInUnit = lessonIndex === unit.lessons.length - 1;
   const progress = readProgress();
+  const [showBriefing, setShowBriefing] = useState(() => !hasEnteredLessonBriefing(lesson.id));
+  useEffect(() => setShowBriefing(!hasEnteredLessonBriefing(lesson.id)), [lesson.id]);
+  const continueToVideo = () => {
+    recordLessonBriefingEntry(lesson.id);
+    setShowBriefing(false);
+    scrollToTop();
+  };
+  if (showBriefing) return <><button className="breadcrumb" onClick={() => go(`/unit/${unit.unit}`)}>MAC / Ünite {unit.unit} / Ders {lesson.id}</button><LessonBriefing lesson={lesson} unit={unit} onContinue={continueToVideo} /></>;
   return <>
     <button className="breadcrumb" onClick={() => go(`/unit/${unit.unit}`)}>MAC / Ünite {unit.unit} / Ders {lesson.id}</button>
     <section className="lesson-workspace-heading"><span className="entry-eyebrow">{contentForUnit(unit.unit).actionLabelTr} · DERS {lesson.id}</span><h1>{lesson.title}</h1><p>{contentForLesson(lesson.id).descriptionTr}</p></section>
-    <div className="learning-grid"><div className="lesson-card"><LessonReading introduction={lesson.learning.introTr} completed={Boolean(progress[lesson.id])} /><LessonPlayer lessonId={lesson.id} onComplete={onComplete} onNext={nextLesson ? () => go(`/lesson/${nextLesson.id}`) : isLastInUnit ? () => go(`/assessment/${unit.unit}`) : undefined} nextLabel={isLastInUnit ? "Ünite değerlendirmesine geç" : undefined} /></div><aside className="lesson-sidebar"><section className="playlist-card"><div className="playlist-heading"><span>Dersler</span><strong>{unit.name}</strong></div><div className="lesson-list compact">{unit.lessons.map((item, index) => { const unlocked = godMode || isLessonUnlocked(item.id, progress); return <button disabled={!unlocked} className={`lesson-item ${item.id === lesson.id ? "is-active" : ""} ${unlocked ? "" : "is-locked"}`} key={item.id} onClick={() => unlocked && go(`/lesson/${item.id}`)}><span className={`lesson-number ${progress[item.id] ? "is-done" : ""}`}>{progress[item.id] ? "✓" : String(index + 1).padStart(2, "0")}</span><span className="lesson-item-copy"><small>Ders {item.id}</small><strong>{unlocked ? item.title : "Önceki dersi tamamla"}</strong></span></button>; })}</div></section><section className="next-step"><span>ÜNİTE {unit.unit} / 6</span><strong>{lessonIndex + 1} / {unit.lessonCount} ders</strong><ProgressBar value={lessonIndex + 1} max={unit.lessonCount} /></section></aside></div>
+    <div className="learning-grid"><div><button type="button" className="lesson-briefing-reopen" onClick={() => setShowBriefing(true)}>← Derse hazırlık</button><div className="lesson-card"><LessonPlayer lessonId={lesson.id} onComplete={onComplete} onNext={nextLesson ? () => go(`/lesson/${nextLesson.id}`) : isLastInUnit ? () => go(`/assessment/${unit.unit}`) : undefined} nextLabel={isLastInUnit ? "Ünite değerlendirmesine geç" : undefined} /></div></div><aside className="lesson-sidebar"><section className="playlist-card"><div className="playlist-heading"><span>Dersler</span><strong>{unit.name}</strong></div><div className="lesson-list compact">{unit.lessons.map((item, index) => { const unlocked = godMode || isLessonUnlocked(item.id, progress); return <button disabled={!unlocked} className={`lesson-item ${item.id === lesson.id ? "is-active" : ""} ${unlocked ? "" : "is-locked"}`} key={item.id} onClick={() => unlocked && go(`/lesson/${item.id}`)}><span className={`lesson-number ${progress[item.id] ? "is-done" : ""}`}>{progress[item.id] ? "✓" : String(index + 1).padStart(2, "0")}</span><span className="lesson-item-copy"><small>Ders {item.id}</small><strong>{unlocked ? item.title : "Önceki dersi tamamla"}</strong></span></button>; })}</div></section><section className="next-step"><span>ÜNİTE {unit.unit} / 6</span><strong>{lessonIndex + 1} / {unit.lessonCount} ders</strong><ProgressBar value={lessonIndex + 1} max={unit.lessonCount} /></section></aside></div>
   </>;
 }
 

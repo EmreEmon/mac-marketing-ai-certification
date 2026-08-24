@@ -372,6 +372,8 @@ for num, name, label, focus in UNITS:
         lesson_intro = INTRO_BY_LESSON.get(lesson_id)
         if not lesson_intro or set(lesson_intro) != {"contextTr", "focusTr", "watchForTr"}:
             raise ValueError(f"Missing or invalid lesson introduction for {lesson_id}")
+        if not isinstance(lesson_intro["contextTr"], list) or not 2 <= len(lesson_intro["contextTr"]) <= 3 or not all(isinstance(paragraph, str) and paragraph.strip() for paragraph in lesson_intro["contextTr"]):
+            raise ValueError(f"Lesson introduction for {lesson_id} must contain 2-3 context paragraphs")
         if lesson_content["title"] != title:
             raise ValueError(
                 f"Course-content title drift for {lesson_id}: "
@@ -460,8 +462,8 @@ for unit in units_out:
     previous = None
     for lesson in unit["lessons"]:
         if previous and previous["internal"]["sourceKey"] == lesson["internal"]["sourceKey"]:
-            context = lesson["learning"]["introTr"]["contextTr"]
-            if not context.startswith(("Aynı", "Bir önceki", "Şimdi")):
+            context = lesson["learning"]["introTr"]["contextTr"][0]
+            if not context.startswith(("Aynı", "Bir önceki", "Önceki", "Şimdi", "Konuşmanın bu bölümünde", "Bu kez")):
                 raise ValueError(f"Same-source continuity is not explicit for {lesson['id']}")
         previous = lesson
 

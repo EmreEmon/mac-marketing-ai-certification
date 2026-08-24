@@ -92,9 +92,12 @@
           "learning": {
             "descriptionTr": "Kurumsal AI dönüşümünde iş yapış biçimleri, veri ve müşteri beklentilerinin rolü.",
             "introTr": {
-              "contextTr": "Bu panel bölümü, kurumsal AI dönüşümünü iş yapış biçimleri, veri ve müşteri beklentileriyle birlikte düşünmeye açıyor.",
-              "focusTr": "Araç, iş ihtiyacı ve dönüşüm arasındaki bağlantıyı izle.",
-              "watchForTr": "Bir değişimin teknoloji seçimi, çalışma biçimi ve veriyle nasıl ilişkilendirildiğine dikkat et."
+              "contextTr": [
+                "Borusan Boru’dan Serdar Birlikçi ile Eko Lojistik’ten Melike Özeker, iSoftStone’dan Serdar Özakar’ın yönettiği panelde kurumsal AI dönüşümünü tartışıyor. Konuşma, yeni bir araç seçmenin ötesine geçerek kurumların çalışma biçimlerini nasıl değiştireceği sorusuyla açılıyor.",
+                "MAC’in Hazır Ol ünitesine bu çerçeveyle giriyorsun: AI girişimini teknoloji gündemi olarak değil, iş ihtiyacı, veri ve müşteri beklentilerinin buluştuğu bir dönüşüm kararı olarak oku. Bölümün sonunda bu unsurların neden birlikte ele alınması gerektiğini anlaman bekleniyor."
+              ],
+              "focusTr": "İş ihtiyacı, veri ve müşteri beklentilerinin aynı dönüşüm kararında nasıl buluştuğunu değerlendir.",
+              "watchForTr": "Teknoloji, süreç ve insan etkisinin panelde hangi noktalarda birleştiğine dikkat et."
             }
           }
         },
@@ -151,8 +154,11 @@
           "learning": {
             "descriptionTr": "AI yatırımının değerini ölçmek ve değişimi yönetmek.",
             "introTr": {
-              "contextTr": "Aynı panel kaynağının bu bölümünde AI yatırımının değeri ve değişimin insanlar üzerindeki etkisi ele alınıyor.",
-              "focusTr": "Değer ölçümü ile değişim yönetiminin birlikte nasıl kurulduğunu gör.",
+              "contextTr": [
+                "Bir önceki derste kurumsal AI dönüşümünü araç seçiminin ötesinde ele aldın. Panelin bu bölümü şimdi yatırımın değerinin nasıl görüleceğine ve değişimin kurum içinde insanlarla birlikte nasıl taşınacağına ilerliyor.",
+                "Hazır Ol ünitesindeki amaç, başarılı görünen bir uygulamayı yalnızca ürettiği çıktıyla değerlendirmemek. Bölümün sonunda kullanışlılık, iş sonucu, sahiplenme ve kültürün aynı değer tartışmasının parçaları olduğunu ayırt edebilmelisin."
+              ],
+              "focusTr": "Değer ölçümü ile değişim yönetiminin birlikte nasıl kurulduğunu değerlendir.",
               "watchForTr": "Kullanışlılık, iş sonucu, insan ve kültür başlıklarının nerede kesiştiğini not al."
             }
           }
@@ -200,9 +206,12 @@
           "learning": {
             "descriptionTr": "Liderlik sahipliği, beceri gelişimi ve organizasyonel hazırlık.",
             "introTr": {
-              "contextTr": "Video bir konuşmanın ortasından açılıyor. Başlangıç noktası olarak liderlik sahipliği, beceri gelişimi ve organizasyonel hazırlık çerçevesini kullan.",
-              "focusTr": "AI hazırlığını lider desteği ve beceri gelişimiyle birlikte düşün.",
-              "watchForTr": "Liderlik desteğinin ve beceri ihtiyacının hangi kararları etkilediğine dikkat et."
+              "contextTr": [
+                "Kantar’dan Hande Beceren’in konuşmasından alınan bu kesit, sunumun ortasından başlıyor. İlk cümle eksik görünse de tartışmanın yönü net: Kurumların AI gündemini taşıyabilmesi için liderlik sahipliği, beceri gelişimi ve organizasyonel hazırlık birlikte ele alınıyor.",
+                "Hazır Ol ünitesinde bu bölüm, hazırlığı yalnızca teknik altyapı düzeyinde ölçmemen için yer alıyor. Bölümün sonunda bir kurumun AI hedefleri ile bu hedefleri sahiplenen liderler ve geliştirilmesi gereken yetkinlikler arasındaki bağı kurabilmelisin."
+              ],
+              "focusTr": "Liderlik sahipliği ile beceri açığının hazırlık değerlendirmesini nasıl değiştirdiğini düşün.",
+              "watchForTr": "Liderlik desteğinin ve beceri ihtiyacının hangi kurumsal kararlarla ilişkilendirildiğine dikkat et."
             }
           }
         },
@@ -246,9 +255,12 @@
           "learning": {
             "descriptionTr": "Veri kanıtını bağlam ve insan muhakemesiyle birlikte değerlendirmek.",
             "introTr": {
-              "contextTr": "Bu konuşma, veri kanıtı ile insan muhakemesinin karar içindeki tamamlayıcı rolünü inceliyor.",
-              "focusTr": "Veriyi bağlamdan koparmadan yorumlamayı dene.",
-              "watchForTr": "Bir veri sinyalinin saha bilgisi ve bağlamla nasıl sınandığını izle."
+              "contextTr": [
+                "MMA Türkiye Chairwoman Didem Namver, veri kanıtı ile insan muhakemesinin karar içindeki ilişkisini ele alıyor. Konuşma, ölçülen bir sinyalin tek başına yeterli olup olmadığı ve saha bilgisiyle nasıl anlam kazandığı sorusunu açıyor.",
+                "Hazır Ol ünitesinde bu ayrım önem taşıyor çünkü AI hazırlığı yalnızca daha fazla veriye sahip olmak değildir. Bölümün sonunda kanıtı bağlamdan koparmadan okumayı, verinin gösterdiğiyle deneyimin düşündürdüğünü aynı kararda sınamayı anlaman bekleniyor."
+              ],
+              "focusTr": "Veri kanıtı ile insan muhakemesinin karar içinde nasıl birbirini tamamladığını değerlendir.",
+              "watchForTr": "Bir veri sinyalinin saha bilgisi ve bağlamla nasıl sınandığına dikkat et."
             }
           }
         },
@@ -294,9 +306,12 @@
           "learning": {
             "descriptionTr": "Pilotların ölçeğe taşınmasını etkileyebilen strateji, veri, organizasyon ve yönetişim koşulları.",
             "introTr": {
-              "contextTr": "Bu derste iyi başlayan AI pilotlarının ölçeğe taşınırken karşılaşabileceği koşullar inceleniyor.",
-              "focusTr": "Strateji, veri, organizasyon ve yönetişim boyutlarını birlikte değerlendir.",
-              "watchForTr": "Bir pilotun farklı ekiplerde neden aynı sonucu vermeyebileceğini düşün."
+              "contextTr": [
+                "iSoftStone’dan Alper Bilge, kurumların AI’a gerçekten ihtiyaç duyup duymadığını ve iyi başlayan bir pilotun ölçeğe geçerken neden zorlanabildiğini sorguluyor. Konuşma, tek bir denemenin başarısından onu farklı ekip ve koşullarda sürdürebilmeye ilerliyor.",
+                "Hazır Ol ünitesinde bu bölüm, pilot heyecanı ile kurumsal hazırlığı birbirinden ayırmana yardımcı olacak. Bölümün sonunda strateji, veri, organizasyon ve yönetişim koşullarının ölçekleme kararında neden birlikte değerlendirilmesi gerektiğini görebilmelisin."
+              ],
+              "focusTr": "Bir pilotun ölçeğe taşınmasını etkileyen sistem koşullarını birlikte değerlendir.",
+              "watchForTr": "Pilot sonucunun farklı ekiplerde neden aynı biçimde tekrarlanmayabileceğine dikkat et."
             }
           }
         },
@@ -340,9 +355,12 @@
           "learning": {
             "descriptionTr": "AI'ı ölçeklemeden önce veri temeli, mimari ve kullanım bağlamını değerlendirmek.",
             "introTr": {
-              "contextTr": "Bu bölüm, AI'ı büyütmeden önce veri temeli, mimari ve kullanım bağlamını kurmaya odaklanıyor.",
-              "focusTr": "Verinin nerede, nasıl ve hangi amaçla kullanılacağını izle.",
-              "watchForTr": "Veri temeli ile ölçeklenebilir kullanım senaryosu arasındaki bağı not al."
+              "contextTr": [
+                "Akbank’tan Şebnem Dağ Güven’in konuşmasının bu kesitinde odağımız, modellerden önce kurulması gereken veri temeli ve mimari. Tartışma, verinin nerede ve nasıl tutulduğundan hangi kullanım bağlamına hizmet edeceğine uzanıyor.",
+                "Hazır Ol ünitesinde bu bölüm, ölçeklenebilir bir AI kullanımının görünmeyen hazırlık katmanını anlaman için yer alıyor. Bölümün sonunda veri yapısını, kullanım amacını ve müşteri değerini birbirinden kopuk teknik kararlar olarak görmemen bekleniyor."
+              ],
+              "focusTr": "Veri temeli, mimari ve kullanım bağlamının ölçekleme kararını nasıl hazırladığını değerlendir.",
+              "watchForTr": "Verinin yapısı ile kullanım amacı arasındaki bağın nerede kurulduğuna dikkat et."
             }
           }
         },
@@ -388,9 +406,12 @@
           "learning": {
             "descriptionTr": "Müşteri verisini deneyim, strateji ve değer yaratma bağlamında ele almak.",
             "introTr": {
-              "contextTr": "Aynı konuşmanın doğrudan devamında müşteri verisi deneyim, strateji ve değer yaratma bağlamına taşınıyor.",
-              "focusTr": "Veri sinyalinin müşteri deneyimindeki karara nasıl dönüştüğünü gör.",
-              "watchForTr": "Teknik veri anlatısının müşteri ihtiyacı ve iş değeriyle nerede buluştuğunu izle."
+              "contextTr": [
+                "Bir önceki derste modellerden önce kurulması gereken veri temelini inceledin. Aynı konuşmanın doğrudan devamında tartışma şimdi bu temelin müşteri deneyimi, strateji ve değer yaratma kararlarına nasıl bağlandığına ilerliyor.",
+                "Hazır Ol ünitesinin bu son adımında teknik hazırlığın iş ve müşteri bağlamına dönüşmesini izleyeceksin. Bölümün sonunda bir veri sinyalinin ancak belirli bir müşteri ihtiyacına ve deneyim kararına bağlandığında neden değer kazandığını açıklayabilmelisin."
+              ],
+              "focusTr": "Müşteri verisinin deneyim, strateji ve değer yaratma kararına nasıl bağlandığını değerlendir.",
+              "watchForTr": "Teknik veri anlatısının müşteri ihtiyacıyla nerede buluştuğuna dikkat et."
             }
           }
         }
@@ -455,9 +476,12 @@
           "learning": {
             "descriptionTr": "Yaratıcı mesajda duygu, kişisel alaka ve marka algısı.",
             "introTr": {
-              "contextTr": "Bu İngilizce konuşma, yaratıcı mesajda duygu, kişisel alaka ve marka algısının ilişkisini açıyor.",
-              "focusTr": "Bir fikrin izleyicinin yaşantısıyla nasıl bağ kurduğunu düşün.",
-              "watchForTr": "Ürün bilgisinin hangi noktada kişisel anlam ve duygu kazandığına dikkat et."
+              "contextTr": [
+                "ShowHeroes’tan Nadia Koski’nin İngilizce konuşması, yaratıcılığı yalnızca üretim becerisi olarak değil, duygu ve kişisel alaka kurma biçimi olarak ele alıyor. Türkçe altyazıyla izleyeceğin bölüm, ürün bilgisinin izleyicinin yaşantısına nasıl temas edebileceği sorusuyla açılıyor.",
+                "MAC’in Fark Yarat ünitesine bu bakışla giriyorsun: Yaratıcı bir fikrin değeri yalnızca dikkat çekmesinde değil, kişi ve marka arasında anlamlı bir bağ kurabilmesinde. Bölümün sonunda duygu, kişisel alaka ve marka algısı arasındaki ilişkiyi ayırt edebilmelisin."
+              ],
+              "focusTr": "Duygu, kişisel alaka ve marka algısının yaratıcı kararda nasıl buluştuğunu değerlendir.",
+              "watchForTr": "Ürün anlatısının hangi noktada kişisel anlam ve duygusal bağ kazandığına dikkat et."
             }
           }
         },
@@ -505,9 +529,12 @@
           "learning": {
             "descriptionTr": "Özgünlük, AI slop riski ve yaratıcı üretimin dönüşümü.",
             "introTr": {
-              "contextTr": "Bu ders özgünlük, düşük nitelikli AI çıktısı riski ve üretken araçların yaratıcı süreci nasıl dönüştürdüğü üzerine.",
-              "focusTr": "Hızlı üretim ile yaratıcı yön seçimi arasındaki farkı izle.",
-              "watchForTr": "AI çıktısının ne zaman ham malzeme, ne zaman bağlama göre işlenmiş fikir hâline geldiğini not al."
+              "contextTr": [
+                "Skyne’dan Dennis de Rond, AI ile üretilen işlerin neden yalnızca hız ve hacim üzerinden değerlendirilemeyeceğini sorguluyor. Konuşma, düşük nitelikli seri çıktı riskinden özgünlük, duygu ve yaratıcı sürecin dönüşümüne ilerliyor.",
+                "Bir önceki dersin kişisel alaka çerçevesinden sonra Fark Yarat ünitesi şimdi aracı kullanmakla yaratıcı yön vermek arasındaki ayrıma geçiyor. Bölümün sonunda hızlı üretimin tek başına yaratıcı değer oluşturmadığını, bağlam ve seçimin rolünü anlayabilmelisin."
+              ],
+              "focusTr": "Hızlı üretim ile yaratıcı yön seçimi arasındaki farkı değerlendir.",
+              "watchForTr": "AI çıktısının ne zaman ham malzeme, ne zaman bağlama göre işlenmiş bir fikir hâline geldiğine dikkat et."
             }
           }
         },
@@ -555,9 +582,12 @@
           "learning": {
             "descriptionTr": "İnsan yargısı, duygu ve kusurun yaratıcı içerikteki yeri.",
             "introTr": {
-              "contextTr": "Aynı kaynağın sonraki bölümünde insan yargısı, duygu ve kusurun yaratıcı katkısı ele alınıyor.",
+              "contextTr": [
+                "Bir önceki derste AI üretiminin hız ve hacim avantajını yaratıcı değerle karıştırmamak gerektiğini gördün. Aynı konuşmanın bu bölümü şimdi insan yargısı, duygu ve kusurun yaratıcı katkısına ilerliyor.",
+                "Üretim kapasitesi arttığında insanın rolü ortadan kalkmıyor, yön değiştiriyor. Bölümün sonunda seçim yapma, bağlam kurma ve anlam verme sorumluluğunun neden yaratıcı sürecin merkezinde kaldığını ayırt edebilmelisin."
+              ],
               "focusTr": "Üretim hacminden çok seçim, yön ve anlam kurma işine odaklan.",
-              "watchForTr": "İnsan katkısının veri süzme, yön seçme ve anlamlandırma anlarında nasıl göründüğünü izle."
+              "watchForTr": "İnsan katkısının veri süzme, yön seçme ve anlamlandırma anlarında nasıl göründüğüne dikkat et."
             }
           }
         },
@@ -603,9 +633,12 @@
           "learning": {
             "descriptionTr": "İçeriği platformun davranışına ve yaratıcı diline göre tasarlamak.",
             "introTr": {
-              "contextTr": "Bu derste platforma özgü yaratıcılığın yalnızca format ölçüsü değiştirmekten nasıl ayrıldığı inceleniyor.",
-              "focusTr": "Platform davranışı ve yaratıcı dilin tasarım kararını nasıl değiştirdiğini gör.",
-              "watchForTr": "Aynı fikrin farklı platformlarda açılış, ritim ve etkileşim bakımından nasıl uyarlanabileceğine dikkat et."
+              "contextTr": [
+                "TikTok’tan Tolga Vatansever, bir içeriği platforma taşımakla o platform için tasarlamak arasındaki farkı ele alıyor. Konuşma, aynı fikrin ölçüsünü değiştirmekten öte açılış, ritim ve etkileşim biçiminin nasıl yeniden kurulacağını sorguluyor.",
+                "Fark Yarat ünitesinde bu bölüm, yaratıcı dili kullanıcı davranışı ve format alışkanlıklarıyla birlikte okuman için yer alıyor. Bölümün sonunda platforma özgü yaratıcılığın teknik bir uyarlamadan neden daha kapsamlı olduğunu anlaman bekleniyor."
+              ],
+              "focusTr": "Platform davranışı ve yaratıcı dilin tasarım kararını nasıl değiştirdiğini değerlendir.",
+              "watchForTr": "Aynı fikrin açılış, ritim ve etkileşim bakımından nasıl yeniden kurulduğuna dikkat et."
             }
           }
         },
@@ -651,9 +684,12 @@
           "learning": {
             "descriptionTr": "TikTok One, Content Suite ve üretken yaratıcı araçların iş akışındaki yeri.",
             "introTr": {
-              "contextTr": "Aynı kaynağın devamında üretken yaratıcı araçların içerik iş akışındaki yeri ele alınıyor.",
-              "focusTr": "Araçların varyasyon üretme kapasitesi ile insan seçiminin rolünü birlikte düşün.",
-              "watchForTr": "Aracın üretimi desteklediği, seçimin ise ekipte kaldığı noktaları not al."
+              "contextTr": [
+                "Bir önceki derste platform için tasarlanan yaratıcı dilin temelini inceledin. Aynı konuşma şimdi TikTok One, Content Suite ve üretken yaratıcı araçların içerik iş akışındaki yerine ilerliyor.",
+                "Fark Yarat ünitesindeki soru artık aracın neler üretebildiği değil, ekibin bu üretimi nasıl yönettiği. Bölümün sonunda varyasyon üretme kapasitesi ile hangi fikrin kullanılacağına karar veren editoryal seçimi birbirinden ayırabilmelisin."
+              ],
+              "focusTr": "Üretken araçların kapasitesi ile insan seçiminin rolünü birlikte değerlendir.",
+              "watchForTr": "Aracın üretimi desteklediği, seçimin ise ekipte kaldığı noktalara dikkat et."
             }
           }
         },
@@ -704,9 +740,12 @@
           "learning": {
             "descriptionTr": "Sakıp Sabancı AI Voice ve Podcast vakasında sentetik ses/görüntü, bağlam ve sorumluluk soruları.",
             "introTr": {
-              "contextTr": "Bu vaka, sentetik ses ve podcast üretiminde bağlam, sorumluluk, hak ve açıklama sorularını gündeme getiriyor.",
-              "focusTr": "Sentetik bir çalışmanın teknik üretimden izleyici karşılaşmasına kadar hangi kararları gerektirdiğini izle.",
-              "watchForTr": "Hak, izin ve açıklama konularının hangi noktada ayrıca doğrulanması gerektiğini not al."
+              "contextTr": [
+                "Consciouslab’dan Kayhan Dural, PunchBBDO’dan moderatör Yelda Aktuna eşliğinde sentetik ses ve podcast kullanılan yaratıcı bir vakayı anlatıyor. Konuşma, teknolojinin ne ürettiğinden bunun izleyiciyle hangi bağlamda buluştuğuna uzanıyor.",
+                "Fark Yarat ünitesini bu vakayla kapatırken yaratıcı kararın sorumluluk boyutunu da düşünmelisin. Bölümün sonunda teknik üretim, bağlam, hak, izin ve açıklama sorularının aynı proje içinde ayrı ayrı ele alınması gerektiğini fark etmen bekleniyor."
+              ],
+              "focusTr": "Sentetik bir çalışmanın üretimden izleyiciyle karşılaşmaya kadar gerektirdiği kararları değerlendir.",
+              "watchForTr": "Hak, izin ve açıklama konularının hangi noktada ayrıca doğrulanması gerektiğine dikkat et."
             }
           }
         }
@@ -769,9 +808,12 @@
           "learning": {
             "descriptionTr": "Davranış verisini yaşayan persona yaklaşımlarında kullanmak.",
             "introTr": {
-              "contextTr": "Bu ders, davranış verisini yaşayan persona yaklaşımında kullanmayı ele alıyor.",
-              "focusTr": "Bir personayı sabit etiket değil, test edilecek varsayım olarak düşün.",
-              "watchForTr": "Davranış verisinin hangi gözlemlerle desteklendiğini ve hangi varsayımları taşıdığını izle."
+              "contextTr": [
+                "Deeper kurucu ortağı Viktor Kuzu, gerçek saha araştırması ile davranış ve veri biliminin nasıl bir araya getirildiğini anlatıyor. Konuşma, davranışsal segmentlerin ilgi alanları, motivasyonlar ve ilişki ağlarıyla nasıl zenginleştirildiğinden başlıyor.",
+                "MAC’in Müşteriyi Tanı ünitesine bu soruyla giriyorsun: Bir persona ne zaman sabit bir etiket olmaktan çıkıp değişen davranışlarla beslenen bir çalışma aracına dönüşür? Bölümün sonunda verinin personayı nasıl katmanlandırdığını ve hangi varsayımları görünür kıldığını anlayabilmelisin."
+              ],
+              "focusTr": "Personayı tamamlanmış bir profil değil, yeni davranışlarla güncellenen bir varsayım olarak düşün.",
+              "watchForTr": "Saha verisi, ilgi alanları, motivasyonlar ve ağ ilişkilerinin ayrı katkılarına dikkat et."
             }
           }
         },
@@ -815,9 +857,12 @@
           "learning": {
             "descriptionTr": "Sentetik nitel araştırmanın kullanım alanları, çıktıları ve doğrulama soruları.",
             "introTr": {
-              "contextTr": "Aynı kaynaktan devam eden bu bölüm, sentetik nitel araştırmanın kullanım alanlarına ve doğrulama sorularına odaklanıyor.",
-              "focusTr": "Sentetik bulguların nasıl okunup karşılaştırılacağını düşün.",
-              "watchForTr": "Bir bulgunun hangi kanıtla desteklendiği ve gerçek kullanıcı davranışıyla nasıl karşılaştırılabileceğine dikkat et."
+              "contextTr": [
+                "Bir önceki derste davranışsal segmentlerin yaşayan personalara dönüşmesini gördün. Aynı sunum şimdi bu personalarla sentetik nitel bir çalışmanın nasıl çerçevelendiğine, hedef kitlenin ve araştırma sorusunun nasıl seçildiğine ilerliyor.",
+                "Sistem segment ve soru önerileri üretirken araştırmacı bu seçimlere müdahale edebiliyor; ardından persona yanıtları bir araştırma çıktısında toplanıyor. Bölümün sonunda sistemin ürettiği öneriler ile araştırmacının vermesi gereken kararları birbirinden ayırabilmelisin."
+              ],
+              "focusTr": "Hedef kitle, araştırma amacı ve sorular arasındaki uyumu değerlendir.",
+              "watchForTr": "Sistemin önerdiği segmentlerle araştırmacının değiştirebildiği kararları birbirinden ayır."
             }
           }
         },
@@ -869,9 +914,12 @@
           "learning": {
             "descriptionTr": "AI alışveriş asistanlarında niyet, bağlam ve öneri kullanım örnekleri.",
             "introTr": {
-              "contextTr": "Bu ders, AI alışveriş asistanlarında niyet, bağlam ve öneri kullanımını örneklerle ele alıyor.",
-              "focusTr": "Asistanın yalnızca ne önerdiğini değil, hangi niyeti ve bağlamı okuduğunu izle.",
-              "watchForTr": "Önerinin kullanıcı ihtiyacıyla nasıl ilişkilendirildiğini ve kontrolün nerede kaldığını düşün."
+              "contextTr": [
+                "Amazon.com.tr’den Ece Uslu ve Sarp Bilal, AI’ı kendi başına bir amaç değil, müşteri hayatını kolaylaştıran bir araç olarak ele alıyor. Konuşma, ürün aramasından müşterinin niyetini ve içinde bulunduğu bağlamı anlamaya uzanan yolculukla açılıyor.",
+                "Müşteriyi Tanı ünitesinde bu bölüm, bir alışveriş asistanını yalnızca sunduğu ürünlerle değerlendirmemen için yer alıyor. Bölümün sonunda asistanın soruyu nasıl yorumladığını, öneriyi ihtiyaca nasıl bağladığını ve sonraki adımı nasıl desteklediğini inceleyebilmelisin."
+              ],
+              "focusTr": "Asistanın anahtar kelimeden bağlama, öneriden eyleme nasıl geçtiğini değerlendir.",
+              "watchForTr": "Kullanıcının açıkladığı ihtiyaç ile sunulan seçenek ve sonraki adım arasındaki bağı ara."
             }
           }
         },
@@ -927,9 +975,12 @@
           "learning": {
             "descriptionTr": "Öneri sistemlerinde keşif deneyimi, sürtünme ve kullanıcı kontrolü.",
             "introTr": {
-              "contextTr": "Bu derste öneri sistemleriyle keşif deneyimi, sürtünme ve kullanıcı kontrolü birlikte inceleniyor.",
-              "focusTr": "Daha akıcı keşif ile kullanıcıya seçim alanı bırakma dengesini gör.",
-              "watchForTr": "Sürtünmeyi azaltan bir kararın kullanıcı deneyimini nasıl değiştirdiğine dikkat et."
+              "contextTr": [
+                "Gravital’den Engin Saydam’ın yönettiği panelde MigrosOne’dan Mine Tanyel ile Storyly’den İrem Işık, çevrimiçi alışveriş deneyimini tartışıyor. Konuşma, verinin kişiselleştirme, alışveriş kolaylığı ve alışkanlık üzerindeki rolüyle açılıyor.",
+                "Bu bölümde odağımız, ürün keşfini kolaylaştıran öneriler ve alışveriş asistanları. Müşteriyi Tanı ünitesinde bölümün sonunda daha akıcı bir yolculuğun kullanıcı amacına nasıl hizmet ettiğini ve seçimi nerede desteklediğini değerlendirebilmelisin."
+              ],
+              "focusTr": "Önerinin keşfi kısaltırken kullanıcının amacına nasıl hizmet ettiğini düşün.",
+              "watchForTr": "Katalog, kişisel içerik ve alışveriş asistanının deneyimde üstlendiği farklı rollere dikkat et."
             }
           }
         },
@@ -985,9 +1036,12 @@
           "learning": {
             "descriptionTr": "Gerçek zamanlı kişiselleştirmede zamanlama, frekans, deneyim ve güven.",
             "introTr": {
-              "contextTr": "Aynı panel kaynağının devamında gerçek zamanlı kişiselleştirmede zamanlama, sıklık, deneyim ve güven ele alınıyor.",
-              "focusTr": "Kişiselleştirme kararlarının ne zaman, ne sıklıkta ve hangi bağlamda verildiğini izle.",
-              "watchForTr": "Deneyim kolaylığı ile güven arasındaki tasarım gerilimini not al; uygulanabilir gereklilikleri ayrıca doğrula."
+              "contextTr": [
+                "Bir önceki derste kişisel içerik ve alışveriş asistanlarının keşfi nasıl kolaylaştırdığını gördün. Panel şimdi kişiselleştirmenin fazla tekrarlandığında deneyimi nasıl baskılayabildiğine ve gerçek zamanlı kararların hangi bağlamda anlam kazandığına ilerliyor.",
+                "Konuşma, her kanalda aynı teklifi göstermek yerine zamanlama, sıklık, format ve kullanıcının o andaki ihtiyacını birlikte ele alıyor. Bölümün sonunda gerçek zamanlı olmanın tek başına yeterli olmadığını, temasın deneyime uygun biçimde tasarlanması gerektiğini anlayabilmelisin."
+              ],
+              "focusTr": "Temas sıklığı, zamanlama ve formatın birlikte nasıl değerlendirildiğini izle.",
+              "watchForTr": "Kullanıcı sinyalini okuyan bir temasla deneyimi kesen tekrar arasındaki farkı not al."
             }
           }
         }
@@ -1052,9 +1106,12 @@
           "learning": {
             "descriptionTr": "Farklı olgunluk düzeyindeki pazarlarda büyüme yaklaşımlarını değerlendirmek.",
             "introTr": {
-              "contextTr": "Bu derste farklı pazarların aynı hızda olgunlaşmadığı bir büyüme çerçevesi inceleniyor.",
-              "focusTr": "Pazar bağlamının büyüme kararını nasıl değiştirdiğini düşün.",
-              "watchForTr": "Bir sonucun hangi pazar koşuluna ve hangi karşılaştırmaya dayandığını izle."
+              "contextTr": [
+                "MMA APAC CEO’su Rohit Dadwal, Asya-Pasifik’i tek tip bir pazar olarak görmenin neden yanıltıcı olduğunu anlatarak sunumuna giriyor. Büyük, gelişmiş ve gelişmekte olan pazarların teknoloji ve pazarlama olgunluklarının aynı olmadığını vurguluyor.",
+                "MAC’in Büyümeyi Hızlandır ünitesine bu karşılaştırmayla giriyorsun. Bölümün sonunda bir büyüme yaklaşımını doğrudan kopyalamak yerine pazar bağlamını okumayı ve teknolojik değişimin hangi yerel koşullarda karşılık bulduğunu sorgulayabilmelisin."
+              ],
+              "focusTr": "Aynı büyüme fikrinin pazar olgunluğuna göre neden farklı uygulanabileceğini düşün.",
+              "watchForTr": "Gelişmiş ve gelişmekte olan pazarların hangi koşullar üzerinden ayrıldığına dikkat et."
             }
           }
         },
@@ -1100,9 +1157,12 @@
           "learning": {
             "descriptionTr": "Veri, süper uygulamalar ve yaratıcı öncülüğünde büyüme.",
             "introTr": {
-              "contextTr": "Aynı kaynaktan devam eden bölüm veri, süper uygulamalar ve yaratıcı öncülüğünde büyümeyi bir arada ele alıyor.",
-              "focusTr": "Veri ve dağıtım yüzeyinin yaratıcı büyümeyle nasıl kesiştiğini gör.",
-              "watchForTr": "Kullanıcı ihtiyacı, veri ve yaratıcı katkının hangi noktada birleştiğine dikkat et."
+              "contextTr": [
+                "Bir önceki derste pazarların farklı hızlarda olgunlaştığını gördün. Aynı sunum şimdi mobil kullanım, süper uygulamalar, yeni medya yüzeyleri ve ticaret deneyimlerinin bu farkları nasıl görünür kıldığına ilerliyor.",
+                "Konuşma ayrıca yaratıcıların, yakın çevrelerin ve özel toplulukların güven üretmedeki rolünü ele alıyor. Bölümün sonunda veri, dağıtım yüzeyi ve yaratıcı katkıyı ayrı kanallar olarak değil, yerel büyüme bağlamının birbirini tamamlayan parçaları olarak okuyabilmelisin."
+              ],
+              "focusTr": "Mobil davranış, süper uygulamalar ve yaratıcı katkının nerede kesiştiğini değerlendir.",
+              "watchForTr": "Platform ölçeği ile yakın çevreden gelen güvenin farklı büyüme işlevlerine dikkat et."
             }
           }
         },
@@ -1148,9 +1208,12 @@
           "learning": {
             "descriptionTr": "Gen Z dikkatini ve elde tutmayı platform bağlamında ele almak.",
             "introTr": {
-              "contextTr": "Bu ders, Gen Z dikkatini ve elde tutmayı platform bağlamında düşünmeye açıyor.",
-              "focusTr": "Platforma özgü anlamın dikkat ve devamlılık üzerindeki rolünü izle.",
-              "watchForTr": "İçeriğin hangi davranışa ve platform alışkanlığına göre tasarlandığını not al."
+              "contextTr": [
+                "Viralix Genel Müdürü Kerem Arslan, Gen Z iletişimine bu kuşağın platform kodları ve içerik tüketim davranışları üzerinden giriyor. Konuşma, markaların yalnızca başka markalarla değil, kullanıcının karşısına çıkan tüm içeriklerle rekabet ettiğini öne çıkarıyor.",
+                "Büyümeyi Hızlandır ünitesinde bu bölüm, erişim ile elde tutmayı birbirinden ayırman için yer alıyor. Bölümün sonunda mizah, etkileşim, farklılık ve hızın platforma özgü anlatımı nasıl etkilediğini, içeriğin izleyiciyi hangi anda kaybedebildiğini değerlendirebilmelisin."
+              ],
+              "focusTr": "Platforma özgü anlatımın ilk temas ve izlemeyi sürdürme üzerindeki rolünü değerlendir.",
+              "watchForTr": "İçeriğin açılışı, ritmi, yorumlarla ilişkisi ve elde tutma arasındaki bağa dikkat et."
             }
           }
         },
@@ -1201,9 +1264,12 @@
           "learning": {
             "descriptionTr": "Yalın ekipte AI-native çalışma biçimleri, süreçler ve karar alma.",
             "introTr": {
-              "contextTr": "Bu panel bölümü yalın bir ekipte AI-native çalışma biçimleri, süreçler ve karar alma ilişkisini inceliyor.",
-              "focusTr": "Araçları, süreçleri ve karar kültürünü tek bir çalışma sistemi olarak düşün.",
-              "watchForTr": "Ekip yapısının hangi iş akışlarını ve sorumlulukları görünür kıldığını izle."
+              "contextTr": [
+                "Magfi’den Emirhan Topçu’nun yönettiği panelde Mustafa Fikret Uğur, Yapı Kredi’den Oğuzhan Tosun ve Hype’tan Batuhan Arabacı yalın ekipleri, otomasyonu ve büyümeyi tartışıyor. İlk bölümde Mustafa Fikret Uğur, küçük bir teknoloji ekibinin AI destekli iş akışlarını anlatıyor.",
+                "Büyümeyi Hızlandır ünitesinde bu oturum, araç sayısından çok işin nasıl yeniden düzenlendiğine bakman için seçildi. Bölümün sonunda finans, yazılım ve tasarım örneklerinde insanlarla AI sistemleri arasındaki iş bölümünün süreç ve sorumlulukları nasıl değiştirdiğini görebilmelisin."
+              ],
+              "focusTr": "Yalın ekip yapısı ile AI destekli iş akışlarının nasıl birlikte kurulduğunu düşün.",
+              "watchForTr": "Tek seferlik araç kullanımını sürekli çalışan süreçlerden ayıran örneklere dikkat et."
             }
           }
         },
@@ -1255,9 +1321,12 @@
           "learning": {
             "descriptionTr": "AI kullanımını ekipler ve süreçler boyunca operasyonelleştirmek.",
             "introTr": {
-              "contextTr": "Aynı panel kaynağının devamında AI kullanımının ekipler ve süreçler boyunca operasyonelleştirilmesi ele alınıyor.",
-              "focusTr": "Bir uygulamanın tek pilot olmaktan çıkıp ortak iş akışına nasıl taşındığını düşün.",
-              "watchForTr": "Süreç sahipliği, koordinasyon ve uygulama adımlarının nerede belirdiğine dikkat et."
+              "contextTr": [
+                "Bir önceki derste küçük bir ekibin AI destekli iş akışlarıyla nasıl çalıştığını gördün. Panel şimdi Oğuzhan Tosun’un perspektifiyle bu yaklaşımın daha düzenlemeli bir kurumda veri kullanımı, otomasyon, ölçüm ve mecra seçimiyle nasıl değiştiğine ilerliyor.",
+                "Yerel modeller, kurum içi sistemler ve tekrarlanan işlerin akışlara aktarılması somut örnekler olarak ele alınıyor. Bölümün sonunda bir AI uygulamasının tek bir pilot olmaktan çıkıp ortak iş akışına yerleşmesinde veri kısıtları, koordinasyon ve süreç sahipliğinin rolünü anlayabilmelisin."
+              ],
+              "focusTr": "Bir AI uygulamasının pilot olmaktan çıkıp günlük iş akışına nasıl yerleştiğini değerlendir.",
+              "watchForTr": "Veri kısıtları, süreç otomasyonu, ölçüm ve ekip sorumluluklarının birbirini nasıl etkilediğine dikkat et."
             }
           }
         },
@@ -1308,9 +1377,12 @@
           "learning": {
             "descriptionTr": "Otomasyondan topluluk öncülüğünde büyümeye uzanan yaklaşımlar.",
             "introTr": {
-              "contextTr": "Aynı panel bloğunun son bölümünde otomasyondan topluluk öncülüğünde büyümeye uzanan yaklaşımlar inceleniyor.",
-              "focusTr": "Otomatik ölçek ile topluluk katkısının kaynak ve işleyiş farkını gör.",
-              "watchForTr": "Büyüme yaklaşımının hangi insan katkısına ve hangi operasyonel düzene dayandığını izle."
+              "contextTr": [
+                "Bir önceki derste AI kullanımının ekipler ve süreçler boyunca nasıl işletilebileceğini inceledin. Panelin son bölümü, Batuhan Arabacı’nın perspektifiyle odağı reklam otomasyonundan platform topluluklarına ve bu topluluklarla kurulan ilişkiye çeviriyor.",
+                "Niş bir topluluktan başlayan örnek, ajans, teknoloji ortağı ve marka iş birliğine uzanıyor. Bölümün sonunda büyümenin yalnızca erişim satın almakla değil, platformun diliyle konuşmak ve topluluğun davranışını anlamakla nasıl ilişkilendirildiğini değerlendirebilmelisin."
+              ],
+              "focusTr": "Otomatik erişim ile topluluğun içinden gelen etkileşim arasındaki farkı düşün.",
+              "watchForTr": "Partner seçimi, platforma uygun mesaj ve topluluk katkısının hangi noktada birleştiğine dikkat et."
             }
           }
         },
@@ -1356,9 +1428,12 @@
           "learning": {
             "descriptionTr": "AI ve deney yoluyla büyümeyi ölçeklemek; metrik ve öğrenme döngülerini değerlendirmek.",
             "introTr": {
-              "contextTr": "Üniteyi kapatan bu ders, AI ve deney yoluyla büyümeyi, metrikleri ve öğrenme döngülerini ele alıyor.",
-              "focusTr": "Deney tasarımında önceden tanımlanmış metrik ve karşılaştırma yaklaşımını düşün.",
-              "watchForTr": "Bir büyüme iddiasının hangi ölçüm ve öğrenme döngüsüyle desteklendiğine dikkat et."
+              "contextTr": [
+                "Yandex Search Türkiye’den Ali İhsan Eren, Türkiye ekibi tarafından geliştirilen bir AI uygulamasının fikirden lansmana uzanan büyüme yolculuğunu anlatıyor. Konuşma, ürün bağlamı, sınırlı beta grubu, gerçek kullanıcı geri bildirimi ve lansman hedefleriyle açılıyor.",
+                "Büyümeyi Hızlandır ünitesini kapatan bu derste büyümeyi tek bir sonuç sayısı olarak değil, bir öğrenme döngüsü olarak okuyacaksın. Bölümün sonunda kullanıcı geri bildirimi, önceden belirlenen hedefler, iş ortaklıkları ve elde tutma adımlarının aynı büyüme sisteminde nasıl bağlandığını görebilmelisin."
+              ],
+              "focusTr": "Kullanıcı geri bildiriminin ürün geliştirme ve lansman kararlarına nasıl taşındığını değerlendir.",
+              "watchForTr": "Hedef, geri bildirim, kullanıcı kazanımı ve elde tutma adımlarının nasıl bağlandığına dikkat et."
             }
           }
         }
@@ -1429,9 +1504,12 @@
           "learning": {
             "descriptionTr": "İç ittifaklarla perakende süper uygulamasında hizmetleri ve veriyi birleştirmek.",
             "introTr": {
-              "contextTr": "Bu panel, iç ittifaklarla perakende süper uygulamasında hizmetleri ve veriyi bir araya getirme fikrini inceliyor.",
-              "focusTr": "Ortak yüzeyin müşteri ihtiyacı ve operasyonla nasıl ilişkilendirildiğini gör.",
-              "watchForTr": "Hizmetlerin birlikte görünmesinin ötesinde hangi koordinasyonun kurulduğunu izle."
+              "contextTr": [
+                "MigrosOne’dan Mine Tanyel ile AU Inova Lab’den moderatör Doç. Dr. Dicle Yurdakul, perakende hizmetlerinin tek bir uygulamada nasıl bir araya geldiğini tartışıyor. Konuşma, hizmetleri yalnızca yan yana göstermekten ortak bir müşteri ihtiyacı çevresinde buluşturmaya ilerliyor.",
+                "MAC’in Gücünü Birleştir ünitesine bu iç ittifak örneğiyle giriyorsun. Bölümün sonunda müşteri deneyimi, hizmetler, operasyon ve veri arasında koordinasyon kurulmadan ortak bir yüzeyin neden tek başına yeterli olmayacağını değerlendirebilmelisin."
+              ],
+              "focusTr": "İç ittifakların müşteri deneyimi, hizmetler ve veri arasındaki ilişkiyi nasıl kurduğunu değerlendir.",
+              "watchForTr": "Farklı hizmetlerin hangi müşteri ihtiyacı çevresinde ilişkilendirildiğine dikkat et."
             }
           }
         },
@@ -1482,9 +1560,12 @@
           "learning": {
             "descriptionTr": "Ekosistem ortaklıkları, ödüller, müşteri ihtiyacı ve sadakat.",
             "introTr": {
-              "contextTr": "Aynı kaynağın devamında ekosistem ortaklıkları, ödüller, müşteri ihtiyacı ve sadakat bağlamında ele alınıyor.",
-              "focusTr": "Ortakların tekrar değeri ve müşteri ilişkisini nasıl desteklediğini düşün.",
-              "watchForTr": "Sadakat iddiasının hangi müşteri ihtiyacı ve veri akışıyla desteklendiğine dikkat et."
+              "contextTr": [
+                "Bir önceki derste kurum içindeki hizmetlerin aynı müşteri deneyiminde buluşmasını inceledin. Panelin bu bölümü şimdi ekosistem ortaklıklarına, ödüllere ve müşterinin tekrar karşılaştığı faydalara ilerliyor.",
+                "Gücünü Birleştir ünitesinde amaç tek bir sadakat formülü aramak değil, ortaklığın hangi ihtiyaca ve değer alışverişine dayandığını anlamak. Bölümün sonunda müşteri ihtiyacı, veri ve tekrar eden fayda arasındaki bağı sorgulayabilmelisin."
+              ],
+              "focusTr": "Ekosistem ortaklığının sadakat ve tekrar değer üretimiyle kurduğu ilişkiyi değerlendir.",
+              "watchForTr": "Ödül, ihtiyaç ve veri unsurlarının konuşmada birbirine nasıl bağlandığına dikkat et."
             }
           }
         },
@@ -1530,9 +1611,12 @@
           "learning": {
             "descriptionTr": "Mobil ekosistem parçalanması karşısında doğrudan ortaklıkların rolü.",
             "introTr": {
-              "contextTr": "Bu İngilizce ders, mobil ekosistem parçalanması karşısında doğrudan ortaklıkların rolünü ele alıyor.",
-              "focusTr": "Dağıtım parçalanmasının ortaklık kararını nasıl etkilediğini izle.",
-              "watchForTr": "Ortaklığın hangi erişim veya müşteri deneyimi ihtiyacına yanıt verdiğini not al."
+              "contextTr": [
+                "Digital Turbine’dan William Dorling’in İngilizce sunumu, mobil ekosistemdeki parçalanmayı ve bu yapıda doğrudan ortaklıkların rolünü ele alıyor. Türkçe altyazıyla izleyeceğin bölüm, kullanıcıya erişim ve ilişki kurma yollarının neden çok sayıda aktör arasında bölündüğü sorusuyla açılıyor.",
+                "Gücünü Birleştir ünitesi burada iç ittifaklardan mobil ekosistemdeki dış ortaklıklara genişliyor. Bölümün sonunda dağıtım yapısındaki parçalanmanın ortaklık kararını neden etkilediğini ve doğrudan entegrasyonun hangi ihtiyaca yanıt verdiğini anlayabilmelisin."
+              ],
+              "focusTr": "Mobil ekosistemdeki parçalanmanın doğrudan ortaklık ihtiyacını nasıl görünür kıldığını değerlendir.",
+              "watchForTr": "Parçalanmanın hangi erişim veya ilişki sorununu ortaya çıkardığına dikkat et."
             }
           }
         },
@@ -1579,9 +1663,12 @@
           "learning": {
             "descriptionTr": "Ortaklık verisiyle kitle bulma, içgörü üretme ve değeri değerlendirme.",
             "introTr": {
-              "contextTr": "Aynı kaynağın devamında ortaklık verisiyle kitle bulma, içgörü ve değer değerlendirmesi ele alınıyor.",
-              "focusTr": "Veri paylaşımının kitle ve değer anlatısına nasıl bağlandığını düşün.",
-              "watchForTr": "Verinin hangi amaçla kullanıldığını ve değer iddiasının nasıl ölçüldüğünü izle."
+              "contextTr": [
+                "Bir önceki derste mobil ekosistemdeki parçalanmanın doğrudan ortaklık ihtiyacını nasıl doğurduğunu gördün. Aynı sunum şimdi bu ortaklıkların kitleleri anlamada, uygun erişim kurmada ve değeri değerlendirmede nasıl kullanılabileceğine ilerliyor.",
+                "Gücünü Birleştir ünitesinde bu bölüm, ortaklık verisini tek başına bir sonuç gibi görmemen için yer alıyor. Bölümün sonunda verinin ancak belirli bir kitle ve değer sorusuna bağlandığında nasıl anlamlı bir içgörüye dönüşebildiğini değerlendirebilmelisin."
+              ],
+              "focusTr": "Ortaklık verisinin kitle içgörüsü ve değer değerlendirmesiyle ilişkisini incele.",
+              "watchForTr": "Verinin hangi kitle veya değer sorusunu görünür kıldığına dikkat et."
             }
           }
         },
@@ -1627,9 +1714,12 @@
           "learning": {
             "descriptionTr": "Beklenmedik ve kolektif ittifaklarda küçük katkıların ölçek etkisi.",
             "introTr": {
-              "contextTr": "Bu ders, beklenmedik ve kolektif ittifaklarda küçük katkıların nasıl ölçek etkisi yaratabileceğini inceliyor.",
-              "focusTr": "Bir ortaklığın değerini yalnızca marka sayısıyla değil, katkıların birleşimiyle düşün.",
-              "watchForTr": "Şeffaflık, güven ve ortak katkının hangi noktada birlikte çalıştığına dikkat et."
+              "contextTr": [
+                "Amazon.com.tr’den Ece Uslu, beklenmedik ve kolektif ittifakların nasıl ortak etki oluşturabildiğini ele alıyor. Konuşma, farklı katılımcıların katkılarının aynı amaç çevresinde nasıl bir araya geldiği sorusunu açıyor.",
+                "Gücünü Birleştir ünitesini kapatırken ölçeği yalnızca en büyük ortağın gücü olarak düşünmemelisin. Bölümün sonunda bir ittifakın değerini ortakların sayısından çok katkıların birbirini nasıl tamamladığı ve ortak sonucu nasıl büyüttüğü üzerinden okuyabilmelisin."
+              ],
+              "focusTr": "Kolektif ittifaklarda farklı katkıların ortak etki ve ölçekle nasıl ilişkilendirildiğini değerlendir.",
+              "watchForTr": "Katılımcıların katkılarının hangi ortak amaç veya sonuç çevresinde toplandığına dikkat et."
             }
           }
         }
@@ -1712,9 +1802,12 @@
           "learning": {
             "descriptionTr": "Sorumlu AI'ın ilkelerden toplumsal etkiye uzanan uygulama alanları.",
             "introTr": {
-              "contextTr": "Bu ders iki segment hâlinde ilerliyor; sorumlu AI ilkelerini etik, açıklanabilirlik, mahremiyet, hesap verebilirlik ve toplumsal etkiyle ilişkilendiriyor.",
-              "focusTr": "İlkeleri günlük karar noktalarına ve somut süreç kontrollerine çevirmeyi düşün.",
-              "watchForTr": "Bir ilkenin kim için, hangi kararda ve hangi gözetimle uygulanabileceğini izle."
+              "contextTr": [
+                "Akbank’tan Selim Yüksel ile Yapı Kredi’den Arda Öztaşkın, Dr. Sertaç Doğanay’ın yönettiği panelde müşteri odaklı ve sorumlu AI yaklaşımını tartışıyor. Ders iki kesitten oluşuyor; ikinci bölüme geçmeden önce konuşmadaki yön değişimini açıklayan kısa bir bağ kartı göreceksin.",
+                "MAC’in Güveni Kazan ünitesine sorumlu AI’ı bir ilke listesi olarak değil, karar soruları olarak ele alarak giriyorsun. Bölümün sonunda açıklanabilirlik, gizlilik, hesap verebilirlik ve toplumsal etkinin günlük kararlar ve insan gözetimiyle nasıl ilişkilendiğini anlayabilmelisin."
+              ],
+              "focusTr": "Sorumlu AI ilkelerinin kararlar, gözetim ve toplumsal etkiyle nasıl ilişkilendirildiğini değerlendir.",
+              "watchForTr": "Bir ilkenin hangi karar, sorumluluk veya insan gözetimi ihtiyacına bağlandığına dikkat et."
             }
           }
         },
@@ -1766,9 +1859,12 @@
           "learning": {
             "descriptionTr": "Düzenleme, şeffaflık ve insan gözetimiyle ilgili farklı yaklaşım ve uygulamalar.",
             "introTr": {
-              "contextTr": "Kapanış panelinin bu bölümü, düzenleme, şeffaflık ve insan gözetimiyle ilgili farklı yaklaşımları tartışıyor.",
-              "focusTr": "Bir yaklaşımın hangi açıklama, yetki ve kontrol sorularını doğurduğunu düşün.",
-              "watchForTr": "Paneldeki düzenleme ifadelerinin tarih ve bağlama bağlı olduğunu; güncel gerekliliklerin ayrıca doğrulanması gerektiğini not al."
+              "contextTr": [
+                "Baysal Sezgin Law Firm’den Özlem Sezgin ile AU Inova Lab’den moderatör Doç. Dr. Dicle Yurdakul, kapanış panelinin bu bölümünde düzenleme, şeffaflık ve insan gözetimini tartışıyor. Konuşma, AI kararlarında kimin neyi açıklayacağı ve kontrolün nerede kalacağı sorularını açıyor.",
+                "Güveni Kazan ünitesinde bu tartışmayı güncel hukuki tavsiye olarak değil, farklı yaklaşım ve uygulamaları ayırt etmek için izleyeceksin. Bölümün sonunda düzenleyici çerçeve, kurum içi tercih ve insan sorumluluğu arasındaki farkları sorgulayabilmelisin."
+              ],
+              "focusTr": "Düzenleme, şeffaflık ve insan gözetimi hakkında ortaya konan yaklaşımları ayırt et.",
+              "watchForTr": "Bir ifadenin düzenleyici çerçeveye mi, kurum içi uygulama tercihine mi dayandığına dikkat et."
             }
           }
         },
@@ -1820,9 +1916,12 @@
           "learning": {
             "descriptionTr": "Gizlilik, veri olgunluğu ve ölçümün karar süreçleriyle ilişkisi.",
             "introTr": {
-              "contextTr": "Aynı panel kaynağının devamında gizlilik, veri olgunluğu ve ölçümün karar süreçleriyle ilişkisi ele alınıyor.",
-              "focusTr": "Veri kalitesi, amaç, mahremiyet ve ölçümün aynı kararda nasıl buluştuğunu izle.",
-              "watchForTr": "Bir ölçümün hangi veri temeline dayandığını ve gizlilik bağlamını nasıl etkilediğini düşün."
+              "contextTr": [
+                "Bir önceki derste şeffaflık, düzenleme ve insan gözetimi arasındaki ilişkiyi inceledin. Aynı panel şimdi OMG Türkiye’den Emel Akman’ın perspektifiyle gizlilik, veri olgunluğu, veri bütünlüğü ve ölçümün karar süreçlerindeki yerine ilerliyor.",
+                "Güveni Kazan ünitesinde burada tek bir olgunluk puanı aramamalısın. Bölümün sonunda verinin niteliği, kullanım amacı, kurum içindeki bütünlüğü ve ölçüm yaklaşımının güvenilir bir karar için neden birlikte değerlendirilmesi gerektiğini anlayabilmelisin."
+              ],
+              "focusTr": "Gizlilik, veri olgunluğu ve ölçümün karar süreçlerindeki ilişkisini değerlendir.",
+              "watchForTr": "Veri niteliği ile ölçümün hangi karar bağlamında birlikte ele alındığına dikkat et."
             }
           }
         },
@@ -1875,9 +1974,12 @@
           "learning": {
             "descriptionTr": "Marka güvenliği ile marka uygunluğu arasındaki fark.",
             "introTr": {
-              "contextTr": "Video konuşmanın ortasından açılıyor. Bu derste marka güvenliği ile marka uygunluğunun farklı bakışları karşılaştırılıyor.",
-              "focusTr": "İçeriğin riskini ve markayla uyumunu aynı şey saymamayı düşün.",
-              "watchForTr": "Güvenlik ile uygunluk sorusunun hangi farklı bağlama baktığına dikkat et."
+              "contextTr": [
+                "Integral Ad Science Türkiye’den Ekin İlyasoğlu ile MMA MEA & DACH CEO’su Melis Ertem, içerik güvenliği panelinde marka güvenliği ile marka uygunluğunu karşılaştırıyor. Kayıt konuşmanın ortasından başladığı için önce tartışmanın bağlamını yakalaman gerekecek.",
+                "Güveni Kazan ünitesinde bu ayrım, yalnızca zararlı içerikten kaçınmanın ötesine geçmeni sağlar. Bölümün sonunda bir içeriğin genel risk düzeyi ile belirli bir marka için taşıdığı anlamın neden aynı soru olmadığını ayırt edebilmelisin."
+              ],
+              "focusTr": "Marka güvenliği ile marka uygunluğunun baktığı risk ve bağlam farkını ayırt et.",
+              "watchForTr": "İçeriğin genel güvenlik durumuyla belirli bir marka için taşıdığı anlam arasındaki farka dikkat et."
             }
           }
         },
@@ -1928,9 +2030,12 @@
           "learning": {
             "descriptionTr": "İçerik güvenliğini ölçmek ve yönetişim içinde ele almak.",
             "introTr": {
-              "contextTr": "Aynı içerik güvenliği kaynağının devamında ölçüm ve yönetişim başlıkları ele alınıyor.",
-              "focusTr": "İçerik güvenliğinin günlük süreçte nasıl ölçülebileceğini ve yönetilebileceğini izle.",
-              "watchForTr": "Bir kontrolün yalnızca var olup olmadığını değil, nasıl izlendiğini ve kimin sorumluluğunda olduğunu not al."
+              "contextTr": [
+                "Bir önceki derste marka güvenliği ile marka uygunluğunun farklı sorulara yanıt verdiğini gördün. Aynı panel şimdi Tooplay ve Goodroll’den Emir Sanlı’nın perspektifiyle içerik güvenliğinin ölçüm ve yönetişim boyutuna ilerliyor.",
+                "Güveni Kazan ünitesini kapatırken bir güvenlik kontrolünün yalnızca var olmasının yeterli olmadığını düşüneceksin. Bölümün sonunda ölçüm bilgisinin nasıl izleme, sorumluluk ve karar süreçlerine bağlandığını sorgulayabilmelisin."
+              ],
+              "focusTr": "İçerik güvenliğinde ölçüm göstergeleri ile yönetişim süreçlerinin nasıl birlikte ele alındığını değerlendir.",
+              "watchForTr": "Hangi ölçüm bilgisinin hangi yönetişim veya karar ihtiyacına bağlandığına dikkat et."
             }
           }
         }

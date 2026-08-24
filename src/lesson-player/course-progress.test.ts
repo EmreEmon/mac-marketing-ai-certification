@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import lessonManifest from "./lesson-manifest.json";
 import { materializeAttempt } from "../assessment/assessment-engine";
-import { beginAssessmentAttempt, beginFinalAssessmentAttempt, forceAssessmentResult, forceFinalAssessmentResult, getFinalAssessmentProgress, getResumeAction, getUnitAssessmentProgress, isFinalAssessmentUnlocked, isFinalRemediationComplete, isUnitAcademicallyComplete, PROGRESS_KEY, readLearnerState, recordFinalRemediationVisit, submitAssessmentAttempt, submitAssessmentQuestion, updateAssessmentAttempt, writeCompletion } from "./course-progress";
+import { beginAssessmentAttempt, beginFinalAssessmentAttempt, forceAssessmentResult, forceFinalAssessmentResult, getFinalAssessmentProgress, getResumeAction, getUnitAssessmentProgress, hasEnteredLessonBriefing, isFinalAssessmentUnlocked, isFinalRemediationComplete, isUnitAcademicallyComplete, PROGRESS_KEY, readLearnerState, recordFinalRemediationVisit, recordLessonBriefingEntry, submitAssessmentAttempt, submitAssessmentQuestion, updateAssessmentAttempt, writeCompletion } from "./course-progress";
 
 describe("learner state and assessment gating", () => {
   beforeEach(() => localStorage.clear());
@@ -20,6 +20,20 @@ describe("learner state and assessment gating", () => {
     expect(state.lessons["1.1"]?.completedAt).toBe("2026-01-01T00:00:00.000Z");
     expect(state.assessments["1"]?.passed).toBe(true);
     expect(state.finalAssessment.latestStatus).toBe("not-started");
+    expect(state.lessonBriefings).toEqual({});
+  });
+
+  it("persists lesson briefing entry without changing lesson completion", () => {
+    expect(hasEnteredLessonBriefing("1.1")).toBe(false);
+    recordLessonBriefingEntry("1.1");
+    expect(hasEnteredLessonBriefing("1.1")).toBe(true);
+    expect(readLearnerState().lessons).not.toHaveProperty("1.1");
+    expect(JSON.parse(localStorage.getItem(PROGRESS_KEY) ?? "{}").lessonBriefings["1.1"].enteredAt).toEqual(expect.any(String));
+  });
+
+  it("treats completed legacy lessons as already entered", () => {
+    writeCompletion("1.1");
+    expect(hasEnteredLessonBriefing("1.1")).toBe(true);
   });
 
   it("keeps the next unit locked until lessons and a passing score both exist", () => {
