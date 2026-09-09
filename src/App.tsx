@@ -1,4 +1,4 @@
-import { FormEvent, lazy, ReactNode, Suspense, useCallback, useEffect, useMemo, useState } from "react";
+import { FormEvent, lazy, ReactNode, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import lessonManifest from "./lesson-manifest.json";
 import courseContentData from "./content/course-content.json";
 import LessonPlayer from "./lesson-player/LessonPlayer";
@@ -304,11 +304,29 @@ function CurriculumRail({ route, godMode }: { route: string; godMode: boolean })
   const counts = getProgressCounts(progress);
   const activeUnit = route.startsWith("/unit/") || route.startsWith("/lesson/") || route.startsWith("/assessment/") ? Number(route.split("/")[2]?.split(".")[0]) : Math.min(6, counts.academicUnitsCompleted + 1);
   const activeCount = counts.units.find((item) => item.unit === activeUnit);
+  const [expandedUnit, setExpandedUnit] = useState(activeUnit);
+  useEffect(() => setExpandedUnit(activeUnit), [activeUnit]);
   return <aside className="curriculum-rail"><div className="rail-inner">
     <p className="rail-kicker">PROGRAM</p>
     <section className="certificate-progress"><div className="progress-label-row"><h2>Ünite {activeUnit} / 6</h2><span>{activeCount?.assessment.passed ? "Geçildi" : "Devam"}</span></div><div className="progress-meta"><strong>{activeCount?.completed || 0}/{activeCount?.total || 0} ders</strong><span>{counts.programCompleted}/{counts.programTotal} program</span></div><ProgressBar value={activeCount?.completed || 0} max={activeCount?.total || 1} /></section>
     <p className="rail-section-label">ÜNİTELER</p>
-    <nav className="unit-list" aria-label="Program üniteleri">{units.map((unit) => { const unitCount = counts.units.find((item) => item.unit === unit.unit); const unlocked = godMode || isUnitUnlocked(unit.unit); return <button disabled={!unlocked} className={`unit-item ${activeUnit === unit.unit ? "is-active" : ""} ${unlocked ? "" : "is-locked"}`} key={unit.unit} onClick={() => unlocked && go(`/unit/${unit.unit}`)} title={unlocked ? undefined : "Önceki ünitenin derslerini ve değerlendirmesini tamamla"}><span className="unit-index">{String(unit.unit).padStart(2, "0")}</span><span><b>{unit.name}</b><small>{unlocked ? (unitCount?.assessment.passed ? "Değerlendirme geçildi" : unit.labelTr) : "Önceki üniteyi tamamla"}</small></span><span className="unit-percent">{unitCount?.academicComplete ? "✓" : `${unitCount?.completed || 0}/${unit.lessonCount}`}</span></button>; })}</nav>
+    <nav className="unit-list" aria-label="Program üniteleri">{units.map((unit) => {
+      const unitCount = counts.units.find((item) => item.unit === unit.unit);
+      const unlocked = godMode || isUnitUnlocked(unit.unit);
+      const expanded = expandedUnit === unit.unit;
+      return <section className={`rail-unit ${activeUnit === unit.unit ? "is-active" : ""}`} key={unit.unit}>
+        <div className={`unit-item ${activeUnit === unit.unit ? "is-active" : ""} ${unlocked ? "" : "is-locked"}`}>
+          <button className="unit-link" disabled={!unlocked} onClick={() => { if (unlocked) { setExpandedUnit(unit.unit); go(`/unit/${unit.unit}`); } }} title={unlocked ? undefined : "Önceki ünitenin derslerini ve değerlendirmesini tamamla"}>
+            <span className="unit-index">{String(unit.unit).padStart(2, "0")}</span><span><b>{unit.name}</b><small>{unlocked ? (unitCount?.assessment.passed ? "Değerlendirme geçildi" : unit.labelTr) : "Önceki üniteyi tamamla"}</small></span><span className="unit-percent">{unitCount?.academicComplete ? "✓" : `${unitCount?.completed || 0}/${unit.lessonCount}`}</span>
+          </button>
+          {unlocked && <button className="unit-disclosure" type="button" aria-expanded={expanded} aria-controls={`rail-lessons-${unit.unit}`} aria-label={`${unit.name} derslerini ${expanded ? "daralt" : "genişlet"}`} onClick={() => setExpandedUnit(expanded ? 0 : unit.unit)}>{expanded ? "−" : "+"}</button>}
+        </div>
+        {unlocked && <div id={`rail-lessons-${unit.unit}`} className={`rail-lessons ${expanded ? "is-expanded" : ""}`} hidden={!expanded}>
+          {unit.lessons.map((lesson, index) => { const lessonUnlocked = godMode || isLessonUnlocked(lesson.id, progress); const active = route === `/lesson/${lesson.id}`; return <button disabled={!lessonUnlocked} className={`rail-lesson ${active ? "is-active" : ""} ${progress[lesson.id] ? "is-done" : ""}`} key={lesson.id} onClick={() => lessonUnlocked && go(`/lesson/${lesson.id}`)}><span>{progress[lesson.id] ? "✓" : String(index + 1).padStart(2, "0")}</span><span><small>Ders {lesson.id}</small><strong>{lessonUnlocked ? lesson.title : "Önceki dersi tamamla"}</strong></span></button>; })}
+          <button className={`rail-assessment ${unitCount?.completed === unit.lessonCount || godMode ? "" : "is-locked"}`} disabled={!godMode && unitCount?.completed !== unit.lessonCount} onClick={() => go(`/assessment/${unit.unit}`)}><span>Ünite değerlendirmesi</span><strong>{unitCount?.assessment.passed ? "Geçildi" : "8 soru · 6/8 geçme"}</strong></button>
+        </div>}
+      </section>;
+    })}</nav>
     <p className="rail-note">MMA NEXT! ISTANBUL · 2025–2026</p>
   </div></aside>;
 }
@@ -343,11 +361,9 @@ function UnitPage({ unit, godMode }: { unit: Unit; godMode: boolean }) {
   const completed = unit.lessons.filter((lesson) => progress[lesson.id]).length;
   const totalMinutes = Math.round(unit.lessons.reduce((sum, lesson) => sum + lesson.totalDuration, 0) / 60);
   const [showOnboarding, setShowOnboarding] = useState(() => !readUnitIntroductions().includes(unit.unit));
-  const [onboardingStep, setOnboardingStep] = useState(0);
 
   useEffect(() => {
     setShowOnboarding(!readUnitIntroductions().includes(unit.unit));
-    setOnboardingStep(0);
   }, [unit.unit]);
 
   const finishOnboarding = () => {
@@ -358,20 +374,19 @@ function UnitPage({ unit, godMode }: { unit: Unit; godMode: boolean }) {
 
   if (showOnboarding) {
     const firstLesson = unit.lessons[0];
-    const stepContent = [
-      <div className="onboarding-panel unit-chapter-cover" key="intro"><aside className="chapter-index"><span>ÜNİTE {String(unit.unit).padStart(2, "0")}</span><strong>{content.code}</strong><small>{content.actionLabelTr}</small></aside><div className="chapter-copy"><span className="entry-eyebrow">ÜNİTEYE GİRİŞ</span><h1>{unit.name}</h1><p className="linear-route">{content.taglineTr}</p><p className="onboarding-lead">{content.introTr}</p><div className="orientation-card onboarding-metrics"><span>BU ÜNİTEDE</span><div><strong>{unit.lessonCount} ders</strong><strong>~{totalMinutes} dakika</strong><strong>8 soru</strong><strong>6 / 8 geçme puanı</strong></div></div></div></div>,
-      <div className="onboarding-panel" key="outcomes"><span className="entry-eyebrow">KAZANIMLAR</span><h1>Bu ünitede ne kazanacaksın?</h1><div className="outcome-grid">{content.outcomesTr.map((outcome, index) => <article key={outcome}><span>{String(index + 1).padStart(2, "0")}</span><p>{outcome}</p></article>)}</div></div>,
-      <div className="onboarding-panel" key="watch"><span className="entry-eyebrow">İZLERKEN DİKKAT ET</span><h1>Uzman görüşlerini aktif izle.</h1><p className="onboarding-lead">{content.watchForTr}</p><div className="start-lesson-card"><span>ÜNİTE NOTU</span><strong>{content.taglineTr}</strong><small>Değerlendirme, yalnızca bu ünitedeki derslerde ele alınan kavramları kapsar.</small></div></div>,
-      <div className="onboarding-panel" key="start"><span className="entry-eyebrow">DERSE BAŞLA</span><h1>Hazırsın.</h1><p className="onboarding-lead">İlk dersle birlikte {unit.name} ünitesinin karar çerçevesini oluşturmaya başla.</p><div className="start-lesson-card"><span>İLK DERS</span><strong>{firstLesson.title}</strong><small>{firstLesson.participants.map((person) => person.name).join(" · ")} · {formatDuration(firstLesson.totalDuration)}</small></div></div>,
-    ];
-    const stepLabels = ["Üniteye giriş", "Kazanımlar", "İzlerken dikkat et", "Derse başla"];
-    return <><button className="breadcrumb" onClick={() => go("/course")}>MAC / Ünite {unit.unit}</button><section className="onboarding-shell"><aside className="onboarding-rail"><span className="unit-eyebrow">ÜNİTE {String(unit.unit).padStart(2, "0")}</span><div className="onboarding-steps">{stepLabels.map((label, index) => <div className={`onboarding-step ${index === onboardingStep ? "is-current" : ""} ${index < onboardingStep ? "is-done" : ""}`} key={label}><span>{index < onboardingStep ? "✓" : index + 1}</span><strong>{label}</strong></div>)}</div></aside><div className="onboarding-content">{stepContent[onboardingStep]}<div className="onboarding-navigation"><span>{onboardingStep + 1} / 4</span><div>{onboardingStep > 0 && <button className="text-button" onClick={() => setOnboardingStep((value) => value - 1)}>← Geri</button>}<button className="entry-primary" onClick={() => onboardingStep === 3 ? finishOnboarding() : setOnboardingStep((value) => value + 1)}>{onboardingStep === 3 ? "1. derse başla →" : "Devam →"}</button></div></div></div></section></>;
+    const sections = [{ id: "unit-intro", label: "Üniteye giriş" }, { id: "unit-outcomes", label: "Kazanımlar" }, { id: "unit-watch", label: "İzlerken dikkat et" }, { id: "unit-start", label: "Derse başla" }];
+    return <><button className="breadcrumb" onClick={() => go("/course")}>MAC / Ünite {unit.unit}</button><section className="onboarding-shell onboarding-scroll-shell"><aside className="onboarding-rail"><span className="unit-eyebrow">ÜNİTE {String(unit.unit).padStart(2, "0")}</span><nav className="onboarding-steps" aria-label="Ünite tanıtımı bölümleri">{sections.map((section, index) => <a className="onboarding-step" href={`#${section.id}`} key={section.id}><span>{index + 1}</span><strong>{section.label}</strong></a>)}</nav></aside><div className="onboarding-content onboarding-scroll-content">
+      <section id="unit-intro" className="onboarding-panel unit-chapter-cover"><aside className="chapter-index"><span>ÜNİTE {String(unit.unit).padStart(2, "0")}</span><strong>{content.code}</strong><small>{content.actionLabelTr}</small></aside><div className="chapter-copy"><span className="entry-eyebrow">ÜNİTEYE GİRİŞ</span><h1>{unit.name}</h1><p className="linear-route">{content.taglineTr}</p><p className="onboarding-lead">{content.introTr}</p><div className="orientation-card onboarding-metrics"><span>BU ÜNİTEDE</span><div><strong>{unit.lessonCount} ders</strong><strong>~{totalMinutes} dakika</strong><strong>8 soru</strong><strong>6 / 8 geçme puanı</strong></div></div></div></section>
+      <section id="unit-outcomes" className="onboarding-panel"><span className="entry-eyebrow">KAZANIMLAR</span><h1>Bu ünitede ne kazanacaksın?</h1><div className="outcome-grid">{content.outcomesTr.map((outcome, index) => <article key={outcome}><span>{String(index + 1).padStart(2, "0")}</span><p>{outcome}</p></article>)}</div></section>
+      <section id="unit-watch" className="onboarding-panel"><span className="entry-eyebrow">İZLERKEN DİKKAT ET</span><h1>Uzman görüşlerini aktif izle.</h1><p className="onboarding-lead">{content.watchForTr}</p><div className="start-lesson-card"><span>ÜNİTE NOTU</span><strong>{content.taglineTr}</strong><small>Değerlendirme, yalnızca bu ünitedeki derslerde ele alınan kavramları kapsar.</small></div></section>
+      <section id="unit-start" className="onboarding-panel onboarding-start"><span className="entry-eyebrow">DERSE BAŞLA</span><h1>Hazırsın.</h1><p className="onboarding-lead">İlk dersle birlikte {unit.name} ünitesinin karar çerçevesini oluşturmaya başla.</p><div className="start-lesson-card"><span>İLK DERS</span><strong>{firstLesson.title}</strong><small>{firstLesson.participants.map((person) => person.name).join(" · ")} · {formatDuration(firstLesson.totalDuration)}</small></div><div className="onboarding-navigation"><span>Tanıtımı tamamladın</span><button className="entry-primary" onClick={finishOnboarding}>1. derse başla →</button></div></section>
+    </div></section></>;
   }
 
   return <>
     <button className="breadcrumb" onClick={() => go("/course")}>MAC / Ünite {unit.unit}</button>
     <section className="unit-intro"><div><span className="unit-eyebrow">ÜNİTE {String(unit.unit).padStart(2, "0")} · {content.actionLabelTr}</span><h1>{unit.name}</h1><p>{content.introTr}</p></div><div className="unit-position-card"><div><span>Ünite {unit.unit} / 6</span><strong>{completed}/{unit.lessonCount} ders</strong></div><ProgressBar value={completed} max={unit.lessonCount} /><small>Değerlendirme: {assessment.passed ? `Geçildi · ${assessment.highestScore}/8` : completed === unit.lessonCount ? "Hazır" : "Derslerden sonra açılır"}</small></div></section>
-    <section className="playlist-card"><div className="playlist-heading"><span>DERSLER</span><strong>{unit.lessonCount} kısa ders</strong></div><div className="lesson-list">{unit.lessons.map((lesson, index) => { const unlocked = godMode || isLessonUnlocked(lesson.id, progress); return <button disabled={!unlocked} className={`lesson-item ${unlocked ? "" : "is-locked"}`} key={lesson.id} onClick={() => unlocked && go(`/lesson/${lesson.id}`)}><span className={`lesson-number ${progress[lesson.id] ? "is-done" : ""}`}>{progress[lesson.id] ? "✓" : String(index + 1).padStart(2, "0")}</span><span className="lesson-item-copy"><small>Ders {lesson.id}</small><strong>{lesson.title}</strong><span>{unlocked ? contentForLesson(lesson.id).descriptionTr : "Önceki dersi tamamla"}</span></span><span className="duration">{formatDuration(lesson.totalDuration)}</span><b>{unlocked ? "→" : "·"}</b></button>; })}</div></section>
+    <section className="unit-lessons-handoff"><span className="entry-eyebrow">DERSLER</span><h2>{unit.lessonCount} kısa ders sol menüde hazır.</h2><p>Dersler arasında geçiş yapmak ve ilerlemeni görmek için açık ünite listesini kullan.</p></section>
     <section className={`assessment-unit-card ${completed === unit.lessonCount || godMode ? "is-ready" : "is-locked"}`}><div><span>ÜNİTE DEĞERLENDİRMESİ</span><h2>8 soru · geçme puanı 6 / 8</h2><p>{assessment.passed ? `Başarılı. En yüksek puanın ${assessment.highestScore}/8.` : completed === unit.lessonCount ? "Dersleri tamamladın. Değerlendirmeye başlayabilirsin." : `Açılması için ${unit.lessonCount - completed} ders daha tamamla.`}</p></div><button className="entry-primary" disabled={!godMode && completed < unit.lessonCount} onClick={() => go(`/assessment/${unit.unit}`)}>{assessment.passed ? "Sonucu görüntüle" : assessment.latestStatus === "in-progress" ? "Değerlendirmeye devam et" : "Değerlendirmeye başla"}</button></section>
   </>;
 }
@@ -382,25 +397,32 @@ function LessonBriefing({ lesson, unit, onContinue }: { lesson: Lesson; unit: Un
   return <section className="lesson-briefing" aria-labelledby="lesson-briefing-title"><header><span className="entry-eyebrow">{contentForUnit(unit.unit).actionLabelTr} · DERS {lesson.id}</span><p className="lesson-briefing-step">DERSE HAZIRLIK · 1 DAKİKADAN KISA</p><h1 id="lesson-briefing-title">{lesson.title}</h1><div className="lesson-briefing-speakers"><span>{participantLabel}</span><p>{lesson.participants.map((person) => person.company ? `${person.name} · ${person.company}` : person.name).join(" · ")}</p></div></header><div className="lesson-briefing-editorial"><div className="lesson-briefing-context">{introduction.contextTr.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}</div><section><span>ODAK</span><h2>{introduction.focusTr}</h2></section><section><span>İZLERKEN</span><h2>{introduction.watchForTr}</h2></section></div><footer><p>Hazır olduğunda video dersine geç.</p><button type="button" className="entry-primary" onClick={onContinue}>Videoya geç →</button></footer></section>;
 }
 
-function LessonPage({ lesson, godMode, onComplete }: { lesson: Lesson; godMode: boolean; onComplete: (lessonId: string) => void }) {
+function LessonPage({ lesson, onComplete }: { lesson: Lesson; godMode: boolean; onComplete: (lessonId: string) => void }) {
   const unitNumber = Number(lesson.id.split(".")[0]);
   const unit = units.find((item) => item.unit === unitNumber)!;
   const lessonIndex = unit.lessons.findIndex((item) => item.id === lesson.id);
   const nextLesson = unit.lessons[lessonIndex + 1] ?? null;
   const isLastInUnit = lessonIndex === unit.lessons.length - 1;
-  const progress = readProgress();
   const [showBriefing, setShowBriefing] = useState(() => !hasEnteredLessonBriefing(lesson.id));
-  useEffect(() => setShowBriefing(!hasEnteredLessonBriefing(lesson.id)), [lesson.id]);
+  const [briefingLeaving, setBriefingLeaving] = useState(false);
+  const transitionTimer = useRef<number | null>(null);
+  useEffect(() => {
+    setShowBriefing(!hasEnteredLessonBriefing(lesson.id));
+    setBriefingLeaving(false);
+    return () => { if (transitionTimer.current !== null) window.clearTimeout(transitionTimer.current); };
+  }, [lesson.id]);
   const continueToVideo = () => {
     recordLessonBriefingEntry(lesson.id);
-    setShowBriefing(false);
-    scrollToTop();
+    setBriefingLeaving(true);
+    transitionTimer.current = window.setTimeout(() => {
+      setShowBriefing(false);
+      setBriefingLeaving(false);
+      transitionTimer.current = null;
+    }, 240);
   };
-  if (showBriefing) return <><button className="breadcrumb" onClick={() => go(`/unit/${unit.unit}`)}>MAC / Ünite {unit.unit} / Ders {lesson.id}</button><LessonBriefing lesson={lesson} unit={unit} onContinue={continueToVideo} /></>;
   return <>
     <button className="breadcrumb" onClick={() => go(`/unit/${unit.unit}`)}>MAC / Ünite {unit.unit} / Ders {lesson.id}</button>
-    <section className="lesson-workspace-heading"><span className="entry-eyebrow">{contentForUnit(unit.unit).actionLabelTr} · DERS {lesson.id}</span><h1>{lesson.title}</h1><p>{contentForLesson(lesson.id).descriptionTr}</p></section>
-    <div className="learning-grid"><div><button type="button" className="lesson-briefing-reopen" onClick={() => setShowBriefing(true)}>← Derse hazırlık</button><div className="lesson-card"><LessonPlayer lessonId={lesson.id} onComplete={onComplete} onNext={nextLesson ? () => go(`/lesson/${nextLesson.id}`) : isLastInUnit ? () => go(`/assessment/${unit.unit}`) : undefined} nextLabel={isLastInUnit ? "Ünite değerlendirmesine geç" : undefined} /></div></div><aside className="lesson-sidebar"><section className="playlist-card"><div className="playlist-heading"><span>Dersler</span><strong>{unit.name}</strong></div><div className="lesson-list compact">{unit.lessons.map((item, index) => { const unlocked = godMode || isLessonUnlocked(item.id, progress); return <button disabled={!unlocked} className={`lesson-item ${item.id === lesson.id ? "is-active" : ""} ${unlocked ? "" : "is-locked"}`} key={item.id} onClick={() => unlocked && go(`/lesson/${item.id}`)}><span className={`lesson-number ${progress[item.id] ? "is-done" : ""}`}>{progress[item.id] ? "✓" : String(index + 1).padStart(2, "0")}</span><span className="lesson-item-copy"><small>Ders {item.id}</small><strong>{unlocked ? item.title : "Önceki dersi tamamla"}</strong></span></button>; })}</div></section><section className="next-step"><span>ÜNİTE {unit.unit} / 6</span><strong>{lessonIndex + 1} / {unit.lessonCount} ders</strong><ProgressBar value={lessonIndex + 1} max={unit.lessonCount} /></section></aside></div>
+    <div className={`lesson-flow ${showBriefing ? "is-preparing" : "is-watching"}`}>{showBriefing ? <div className={`lesson-flow-panel lesson-flow-preparation ${briefingLeaving ? "is-leaving" : ""}`}><LessonBriefing lesson={lesson} unit={unit} onContinue={continueToVideo} /></div> : <div className="lesson-flow-panel lesson-flow-video"><section className="lesson-workspace-heading"><span className="entry-eyebrow">{contentForUnit(unit.unit).actionLabelTr} · DERS {lesson.id}</span><h1>{lesson.title}</h1><p>{contentForLesson(lesson.id).descriptionTr}</p></section><button type="button" className="lesson-briefing-reopen" onClick={() => setShowBriefing(true)}>← Derse hazırlık</button><div className="lesson-card"><LessonPlayer lessonId={lesson.id} onComplete={onComplete} onNext={nextLesson ? () => go(`/lesson/${nextLesson.id}`) : isLastInUnit ? () => go(`/assessment/${unit.unit}`) : undefined} nextLabel={isLastInUnit ? "Ünite değerlendirmesine geç" : undefined} /></div></div>}</div>
   </>;
 }
 
