@@ -80,6 +80,7 @@ describe("application progression wiring", () => {
     render(<App />);
     expect(MockYouTubePlayer.instances).toHaveLength(0);
     fireEvent.click(screen.getByRole("button", { name: "Videoya geç →" }));
+    act(() => vi.advanceTimersByTime(240));
     const player = MockYouTubePlayer.instances[MockYouTubePlayer.instances.length - 1];
     if (!player) throw new Error("YouTube player was not created");
 
@@ -93,6 +94,7 @@ describe("application progression wiring", () => {
     expect(localStorage.getItem(PROGRESS_KEY)).toContain("1.1");
     fireEvent.click(screen.getByRole("button", { name: "Sonraki derse geç" }));
     expect(window.location.hash).toBe("#/lesson/1.2");
+    vi.useRealTimers();
   });
 
   it("restores normal locks and redirects an invalid future route when God Mode is disabled", async () => {
@@ -134,12 +136,15 @@ describe("application progression wiring", () => {
   });
 
   it("requires the generated briefing once, persists entry, and keeps a reopen control", () => {
+    vi.useFakeTimers();
     window.location.hash = "#/lesson/1.1";
     const first = render(<App />);
     expect(screen.getByText("DERSE HAZIRLIK · 1 DAKİKADAN KISA")).toBeInTheDocument();
     expect(screen.getByText(/kurumsal AI dönüşümünü tartışıyor/)).toBeInTheDocument();
     expect(MockYouTubePlayer.instances).toHaveLength(0);
     fireEvent.click(screen.getByRole("button", { name: "Videoya geç →" }));
+    expect(document.querySelector(".lesson-flow-preparation.is-leaving")).not.toBeNull();
+    act(() => vi.advanceTimersByTime(240));
     expect(screen.getByRole("button", { name: "← Derse hazırlık" })).toBeInTheDocument();
     expect(MockYouTubePlayer.instances).toHaveLength(1);
     first.unmount();
@@ -148,6 +153,27 @@ describe("application progression wiring", () => {
     expect(screen.queryByText("DERSE HAZIRLIK · 1 DAKİKADAN KISA")).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "← Derse hazırlık" }));
     expect(screen.getByRole("heading", { name: "Where Enterprise AI Transformation Begins" })).toBeInTheDocument();
+    vi.useRealTimers();
+  });
+
+  it("keeps the active unit lessons in the left curriculum rail and removes the lesson sidebar", () => {
+    window.location.hash = "#/lesson/1.1";
+    render(<App />);
+    expect(screen.getByRole("button", { name: /Ders 1\.1Where Enterprise AI Transformation Begins/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Readiness derslerini daralt" })).toHaveAttribute("aria-expanded", "true");
+    expect(document.querySelector(".lesson-sidebar")).toBeNull();
+  });
+
+  it("renders all four unit onboarding sections on one scrollable page", () => {
+    localStorage.setItem(UNIT_INTRODUCTIONS_KEY, JSON.stringify([2, 3, 4, 5, 6]));
+    window.location.hash = "#/unit/1";
+    render(<App />);
+    expect(document.querySelectorAll(".onboarding-scroll-content > .onboarding-panel")).toHaveLength(4);
+    expect(screen.getByRole("heading", { name: "Bu ünitede ne kazanacaksın?" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Uzman görüşlerini aktif izle." })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Hazırsın." })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Devam →" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "1. derse başla →" })).toBeInTheDocument();
   });
 
   it.each([
