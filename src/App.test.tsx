@@ -147,6 +147,7 @@ describe("application progression wiring", () => {
     act(() => vi.advanceTimersByTime(240));
     expect(screen.getByRole("button", { name: "← Derse hazırlık" })).toBeInTheDocument();
     expect(MockYouTubePlayer.instances).toHaveLength(1);
+    expect(document.activeElement).toHaveAttribute("aria-label", "Where Enterprise AI Transformation Begins video dersi");
     first.unmount();
 
     render(<App />);
@@ -174,6 +175,18 @@ describe("application progression wiring", () => {
     expect(screen.getByRole("heading", { name: "Hazırsın." })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Devam →" })).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "1. derse başla →" })).toBeInTheDocument();
+    for (const label of ["Üniteye giriş", "Kazanımlar", "İzlerken dikkat et", "Derse başla"]) fireEvent.click(screen.getByRole("button", { name: new RegExp(label) }));
+    expect(window.location.hash).toBe("#/unit/1");
+    expect(Element.prototype.scrollIntoView).toHaveBeenCalledTimes(4);
+  });
+
+  it("skips the lesson transition delay when reduced motion is preferred", () => {
+    vi.mocked(window.matchMedia).mockImplementation((query: string) => ({ matches: query.includes("prefers-reduced-motion"), media: query, onchange: null, addEventListener: vi.fn(), removeEventListener: vi.fn(), addListener: vi.fn(), removeListener: vi.fn(), dispatchEvent: vi.fn() }));
+    window.location.hash = "#/lesson/1.1";
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Videoya geç →" }));
+    expect(MockYouTubePlayer.instances).toHaveLength(1);
+    expect(screen.getByRole("button", { name: "← Derse hazırlık" })).toBeInTheDocument();
   });
 
   it.each([
