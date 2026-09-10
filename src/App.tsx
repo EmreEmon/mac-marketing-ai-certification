@@ -10,6 +10,7 @@ import { areUnitLessonsComplete, getFinalAssessmentProgress, getProgressCounts, 
 import "./lesson-player/lesson-player.css";
 import "./app.css";
 
+// Coworker QA branch: production build with God Mode enabled.
 const REVIEW_BUILD = true;
 const GOD_MODE_AVAILABLE = import.meta.env.DEV || REVIEW_BUILD;
 const DevTools = GOD_MODE_AVAILABLE ? lazy(() => import("./dev/DevTools")) : null;
