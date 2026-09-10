@@ -10,7 +10,10 @@ import { areUnitLessonsComplete, getFinalAssessmentProgress, getProgressCounts, 
 import "./lesson-player/lesson-player.css";
 import "./app.css";
 
-const DevTools = import.meta.env.DEV ? lazy(() => import("./dev/DevTools")) : null;
+// Coworker QA branch: production build with God Mode enabled.
+const REVIEW_BUILD = true;
+const GOD_MODE_AVAILABLE = import.meta.env.DEV || REVIEW_BUILD;
+const DevTools = GOD_MODE_AVAILABLE ? lazy(() => import("./dev/DevTools")) : null;
 
 type Participant = { name: string; company: string | null; role: string };
 type Lesson = {
@@ -43,7 +46,7 @@ type Registration = {
 const REGISTRATION_KEY = "ainm:v1:registration";
 const ORIENTATION_KEY = "ainm:v1:orientation";
 const UNIT_INTRODUCTIONS_KEY = "ainm:v1:unit-introductions";
-const DEV_GOD_MODE_KEY = import.meta.env.DEV ? "ainm:dev:god-mode" : "";
+const DEV_GOD_MODE_KEY = "ainm:dev:god-mode";
 const units = lessonManifest.units as Unit[];
 const allLessons = units.flatMap((unit) => unit.lessons);
 type CourseContentUnit = { unit: number; code: string; actionLabelTr: string; taglineTr: string; introTr: string; outcomesTr: string[]; watchForTr: string; lessons: { id: string; title: string; descriptionTr: string }[] };
@@ -117,7 +120,8 @@ function completeUnitIntroduction(unit: number) {
 }
 
 function readDevGodMode() {
-  if (!import.meta.env.DEV) return false;
+  if (REVIEW_BUILD) return true;
+  if (!GOD_MODE_AVAILABLE) return false;
   try {
     return localStorage.getItem(DEV_GOD_MODE_KEY) === "1";
   } catch {
@@ -459,9 +463,9 @@ export default function App() {
   const [devRevision, setDevRevision] = useState(0);
   const [, setProgressRevision] = useState(0);
   const handleLessonComplete = useCallback(() => setProgressRevision((value) => value + 1), []);
-  const godModeActive = import.meta.env.DEV && godMode;
+  const godModeActive = GOD_MODE_AVAILABLE && godMode;
   useEffect(() => {
-    if (!import.meta.env.DEV || godModeActive || !registration) return;
+    if (!GOD_MODE_AVAILABLE || godModeActive || !registration) return;
     const progress = readProgress();
     const unitNumber = route.startsWith("/unit/") || route.startsWith("/assessment/") ? Number(route.split("/")[2]) : null;
     const lessonId = route.startsWith("/lesson/") ? decodeURIComponent(route.split("/")[2] || "") : null;

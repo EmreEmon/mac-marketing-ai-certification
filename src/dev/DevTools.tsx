@@ -4,6 +4,7 @@ import { beginAssessmentAttempt, forceAssessmentResult, forceFinalAssessmentResu
 import { materializeAttempt } from "../assessment/assessment-engine";
 import "./dev-tools.css";
 
+const REVIEW_BUILD = true;
 const GOD_MODE_KEY = "ainm:dev:god-mode";
 const ORIENTATION_KEY = "ainm:v1:orientation";
 const UNIT_INTRODUCTIONS_KEY = "ainm:v1:unit-introductions";
@@ -32,11 +33,16 @@ export default function DevTools({
   const [message, setMessage] = useState("");
 
   useEffect(() => {
+    if (REVIEW_BUILD) {
+      localStorage.setItem(GOD_MODE_KEY, "1");
+      onGodModeChange(true);
+      return;
+    }
     if (!import.meta.env.DEV) return;
     onGodModeChange(localStorage.getItem(GOD_MODE_KEY) === "1");
   }, [onGodModeChange]);
 
-  if (!import.meta.env.DEV) return null;
+  if (!import.meta.env.DEV && !REVIEW_BUILD) return null;
 
   const toggleGodMode = () => {
     const next = !godMode;
