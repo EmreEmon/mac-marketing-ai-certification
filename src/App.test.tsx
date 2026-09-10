@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import App from "./App";
 import lessonManifest from "./lesson-manifest.json";
@@ -70,8 +70,25 @@ describe("application progression wiring", () => {
     window.location.hash = "#/unit/1";
     render(<App />);
 
-    expect(screen.getByRole("button", { name: /Ders 1\.2/ })).toBeEnabled();
-    expect(screen.getByRole("button", { name: /Ders 1\.3/ })).toBeDisabled();
+    const breakdown = screen.getByRole("region", { name: "Ünite dersleri" });
+    expect(within(breakdown).getByRole("button", { name: /Ders 1\.1.*Tamamlandı/ })).toBeEnabled();
+    const nextLesson = within(breakdown).getByRole("button", { name: /Ders 1\.2/ });
+    expect(nextLesson).toBeEnabled();
+    expect(within(breakdown).queryByText("Hazır")).not.toBeInTheDocument();
+    expect(within(breakdown).getByRole("button", { name: /Ders 1\.3.*Önceki dersi tamamla/ })).toBeDisabled();
+    fireEvent.click(nextLesson);
+    expect(window.location.hash).toBe("#/lesson/1.2");
+  });
+
+  it("shows a useful lesson breakdown on the unit page", () => {
+    window.location.hash = "#/unit/1";
+    render(<App />);
+
+    const breakdown = screen.getByRole("region", { name: "Ünite dersleri" });
+    expect(within(breakdown).getAllByRole("button")).toHaveLength(7);
+    expect(within(breakdown).getByText(lessonManifest.units[0].lessons[0].learning.descriptionTr)).toBeInTheDocument();
+    expect(within(breakdown).getByText("7 dk")).toBeInTheDocument();
+    expect(screen.queryByText(/kısa ders sol menüde hazır/i)).not.toBeInTheDocument();
   });
 
   it("navigates to the canonical next lesson only after the learner presses the button", () => {
@@ -180,6 +197,19 @@ describe("application progression wiring", () => {
     expect(Element.prototype.scrollIntoView).toHaveBeenCalledTimes(4);
   });
 
+  it("opens the first lesson when unit onboarding is completed", async () => {
+    localStorage.setItem(UNIT_INTRODUCTIONS_KEY, JSON.stringify([2, 3, 4, 5, 6]));
+    window.location.hash = "#/unit/1";
+    render(<App />);
+
+    fireEvent.click(screen.getByRole("button", { name: "1. derse başla →" }));
+
+    await waitFor(() => expect(window.location.hash).toBe("#/lesson/1.1"));
+    expect(JSON.parse(localStorage.getItem(UNIT_INTRODUCTIONS_KEY) || "[]")).toContain(1);
+    expect(screen.getByText("DERSE HAZIRLIK · 1 DAKİKADAN KISA")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Ders 1\.1Where Enterprise AI Transformation Begins/ })).toHaveClass("is-active");
+  });
+
   it("skips the lesson transition delay when reduced motion is preferred", () => {
     vi.mocked(window.matchMedia).mockImplementation((query: string) => ({ matches: query.includes("prefers-reduced-motion"), media: query, onchange: null, addEventListener: vi.fn(), removeEventListener: vi.fn(), addListener: vi.fn(), removeListener: vi.fn(), dispatchEvent: vi.fn() }));
     window.location.hash = "#/lesson/1.1";
@@ -201,7 +231,7 @@ describe("application progression wiring", () => {
     localStorage.setItem(UNIT_INTRODUCTIONS_KEY, JSON.stringify([1, 2, 3, 4, 5, 6].filter((value) => value !== unit)));
     window.location.hash = `#/unit/${unit}`;
     render(<App />);
-    expect(screen.getByText(identity, { selector: ".chapter-index strong" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: identity, level: 1 }).closest(".chapter-index")).not.toBeNull();
     expect(screen.getByText(action, { selector: ".chapter-index small" })).toBeInTheDocument();
     expect(document.querySelector(".unit-chapter-cover .chapter-copy .onboarding-lead")).not.toBeEmptyDOMElement();
   });
