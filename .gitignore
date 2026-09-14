@@ -5,3 +5,7 @@ artifacts/
 .task-checkpoints/
 *.tsbuildinfo
 *.inspect.ndjson
+.env
+.env.*
+!.env.example
+supabase/.temp/
