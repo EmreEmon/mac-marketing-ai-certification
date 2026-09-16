@@ -9,6 +9,8 @@ import { CreditsPage, HelpPage } from "./info/info-pages";
 import { areUnitLessonsComplete, getFinalAssessmentProgress, getProgressCounts, getResumeAction, getUnitAssessmentProgress, hasEnteredLessonBriefing, isFinalAssessmentUnlocked, isUnitAcademicallyComplete, readLearnerState, readProgress, recordFinalRemediationVisit, recordLessonBriefingEntry, type ProgressState } from "./lesson-player/course-progress";
 import "./lesson-player/lesson-player.css";
 import "./app.css";
+import AuthEntry from "./auth/AuthEntry";
+import { useAuth } from "./auth/AuthProvider";
 
 const DevTools = import.meta.env.DEV ? lazy(() => import("./dev/DevTools")) : null;
 
@@ -86,7 +88,13 @@ function isLessonUnlocked(lessonId: string, progress: ProgressState) {
 function readRegistration(): Registration | null {
   try {
     const raw = localStorage.getItem(REGISTRATION_KEY);
-    return raw ? (JSON.parse(raw) as Registration) : null;
+    const value: unknown = raw ? JSON.parse(raw) : null;
+    if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+    const record = value as Record<string, unknown>;
+    if (!["firstName", "lastName", "email", "status"].every(key => typeof record[key] === "string" && record[key].trim().length > 0)
+      || typeof record.marketingConsent !== "boolean"
+      || (record.statusOther !== undefined && typeof record.statusOther !== "string")) return null;
+    return record as Registration;
   } catch {
     return null;
   }
@@ -187,7 +195,7 @@ function PublicFooter() {
   );
 }
 
-function Landing({ registration }: { registration: Registration | null }) {
+function Landing({ registration, authNotice }: { registration: Registration | null; authNotice?: ReactNode }) {
   const begin = () => {
     if (!registration) return go("/register");
     if (!hasCompletedOrientation()) return go("/introduction");
@@ -197,6 +205,7 @@ function Landing({ registration }: { registration: Registration | null }) {
   return (
     <main className="public-page">
       <PublicHeader registration={registration} />
+      {authNotice}
       <section className="public-hero">
         <div>
           <span className="entry-eyebrow">MMA ACADEMY · MARKETING AI CERTIFICATION (MAC)</span>
@@ -228,6 +237,7 @@ function Landing({ registration }: { registration: Registration | null }) {
   );
 }
 
+// Retained for Checkpoint B; deliberately not mounted or submitted in Checkpoint A.
 function RegistrationPage({ onRegistered }: { onRegistered: (value: Registration) => void }) {
   const [status, setStatus] = useState("");
   const [error, setError] = useState("");
@@ -452,9 +462,40 @@ function LessonPage({ lesson, onComplete }: { lesson: Lesson; godMode: boolean; 
   </>;
 }
 
+function isKnownLearnerRoute(route: string) {
+  if (["/introduction", "/course", "/final-assessment", "/completion"].includes(route)) return true;
+  return units.some(unit => route === `/unit/${unit.unit}` || route === `/assessment/${unit.unit}`)
+    || allLessons.some(lesson => route === `/lesson/${lesson.id}`);
+}
+
 export default function App() {
   const route = useRoute();
-  const [registration, setRegistration] = useState<Registration | null>(() => readRegistration());
+  const auth = useAuth();
+  const authenticated = auth.initializationStatus === "ready" && !auth.isLoading && !auth.error && Boolean(auth.session && auth.user);
+  // Legacy data is only temporary course UI scaffolding, never proof of identity.
+  const registration = authenticated ? readRegistration() : null;
+  const authNotice = auth.callbackStatus !== "none" || auth.error ? <aside className="auth-public-notice" aria-live="polite">
+    <p>{auth.error || (auth.callbackStatus === "pending" ? "Giriş bağlantınız doğrulanıyor…" : "Kimlik doğrulama başarılı. Profil tamamlama sonraki adımda açılacak.")}</p>
+    <a href="#/register">Giriş ekranına git</a>
+  </aside> : undefined;
+  if (route === "/") return <Landing registration={registration} authNotice={authNotice} />;
+  if (route === "/help") {
+    const name = authenticated && typeof auth.user?.user_metadata.full_name === "string" ? auth.user.user_metadata.full_name : "";
+    return <main className="public-page"><PublicHeader registration={registration} /><HelpPage key={auth.user?.id ?? "visitor"} initialIdentity={authenticated ? { name, email: auth.user?.email } : undefined} onBack={() => go(registration && hasCompletedOrientation() ? "/course" : "/")} /><PublicFooter /></main>;
+  }
+  if (route === "/credits") return <main className="public-page"><PublicHeader registration={registration} /><CreditsPage onBack={() => go(registration && hasCompletedOrientation() ? "/course" : "/")} /><PublicFooter /></main>;
+  if (route === "/register") return <AuthEntry />;
+  if (!route.startsWith("/") && (auth.callbackStatus === "pending" || auth.callbackStatus === "failed")) return <AuthEntry />;
+  // Keep only recognized learner hashes as in-document intent; no next parameter
+  // or stored destination is accepted, and no intent is passed to Auth redirects.
+  if (!isKnownLearnerRoute(route)) return <main className="public-page"><PublicHeader registration={registration} /><section className="public-section"><h1>Sayfa bulunamadı</h1><a href="#/register">Giriş ekranına git</a></section><PublicFooter /></main>;
+  if (!authenticated || !registration) return <AuthEntry />;
+  return <LearnerApp key={auth.user!.id} route={route} registration={registration} />;
+}
+
+// Session boundary sits outside this component so learner effects never run
+// while signed out, initializing, or processing a failed callback.
+function LearnerApp({ route, registration }: { route: string; registration: Registration }) {
   const [godMode, setGodMode] = useState(readDevGodMode);
   const [devRevision, setDevRevision] = useState(0);
   const [, setProgressRevision] = useState(0);
@@ -475,11 +516,6 @@ export default function App() {
     const lessonId = decodeURIComponent(route.split("/")[2] || "");
     recordFinalRemediationVisit(lessonId);
   }, [route]);
-  if (route === "/") return <Landing registration={registration} />;
-  if (route === "/register") return <RegistrationPage onRegistered={setRegistration} />;
-  if (route === "/help") return <main className="public-page"><PublicHeader registration={registration} /><HelpPage initialIdentity={registration ? { name: [registration.firstName, registration.lastName].map((value) => value?.trim()).filter(Boolean).join(" "), email: registration.email } : undefined} onBack={() => go(registration && hasCompletedOrientation() ? "/course" : "/")} /><PublicFooter /></main>;
-  if (route === "/credits") return <main className="public-page"><PublicHeader registration={registration} /><CreditsPage onBack={() => go(registration && hasCompletedOrientation() ? "/course" : "/")} /><PublicFooter /></main>;
-  if (!registration) return <RegistrationPage onRegistered={setRegistration} />;
   if (route === "/introduction") return <ProgramIntroduction registration={registration} />;
   if (!godModeActive && !hasCompletedOrientation()) return <ProgramIntroduction registration={registration} />;
   let content: ReactNode = <CourseHome registration={registration} godMode={godModeActive} />;

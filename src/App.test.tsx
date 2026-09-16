@@ -1,6 +1,14 @@
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import App from "./App";
+import type { AuthContextValue } from "./auth/AuthProvider";
+import { createEntryFlow } from "./auth/auth-entry-state";
+const { useAuthMock } = vi.hoisted(() => ({ useAuthMock: vi.fn() }));
+vi.mock("./auth/AuthProvider", () => ({ useAuth: useAuthMock }));
+function mockAuthenticatedLearner() {
+  const user = { id: "test-user", email: "test@example.com", user_metadata: { full_name: "Test Learner" } };
+  useAuthMock.mockReturnValue({ session: { user }, user, isLoading: false, error: null, initializationStatus: "ready", callbackStatus: "none", recoveryStatus: "idle", restartAuthentication: vi.fn(), entryFlow: createEntryFlow() } as unknown as AuthContextValue);
+}
 import lessonManifest from "./lesson-manifest.json";
 import { forceAssessmentResult, forceFinalAssessmentResult, PROGRESS_KEY, writeCompletion } from "./lesson-player/course-progress";
 
@@ -60,6 +68,7 @@ function completeEligibleLearner(finalScore = 20) {
 describe("application progression wiring", () => {
   beforeEach(() => {
     localStorage.clear();
+    mockAuthenticatedLearner();
     prepareLearner();
     installYouTubeMock();
     window.location.hash = "#/course";
@@ -293,7 +302,8 @@ describe("application progression wiring", () => {
     expect(localStorage.getItem(PROGRESS_KEY)).toBe(progressBefore);
   });
 
-  it("shows identity fields when Help is opened without registration", () => {
+  it("shows identity fields when Help is opened without authentication", () => {
+    useAuthMock.mockReturnValue({ ...useAuthMock(), session: null, user: null });
     localStorage.removeItem(REGISTRATION_KEY);
     window.location.hash = "#/help";
     render(<App />);

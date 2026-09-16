@@ -1,243 +1,437 @@
-import { act, render, screen, waitFor } from "@testing-library/react";
-import { StrictMode } from "react";
-import type { Session, User } from "@supabase/supabase-js";
-import { beforeEach, describe, expect, it, vi } from "vitest";
-import { AuthProvider, useAuth } from "./AuthProvider";
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { StrictMode } from 'react'
+import type { Session } from '@supabase/supabase-js'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { AuthProvider, useAuth, type AuthContextValue } from './AuthProvider'
 
-type AuthChangeCallback = (event: string, session: Session | null) => void;
+type AuthChangeCallback = (event: string, session: Session | null) => void
+const auth = { initialize: vi.fn(), getSession: vi.fn(), signOut: vi.fn(), onAuthStateChange: vi.fn(), exchangeCodeForSession: vi.fn() }
+vi.mock('../lib/supabase', () => ({ supabase: { auth } }))
 
-const auth = {
-  getSession: vi.fn(),
-  onAuthStateChange: vi.fn(),
-};
-
-vi.mock("../lib/supabase", () => ({
-  supabase: { auth },
-}));
-
-function sessionFor(id: string, email = `${id}@example.test`): Session {
-  const user = {
-    id,
-    aud: "authenticated",
-    role: "authenticated",
-    email,
-    app_metadata: {},
-    user_metadata: {},
-    identities: [],
-    created_at: "2026-01-01T00:00:00.000Z",
-  } as unknown as User;
-
-  return {
-    access_token: `access-token-${id}`,
-    refresh_token: `refresh-token-${id}`,
-    expires_in: 3600,
-    expires_at: 1_900_000_000,
-    token_type: "bearer",
-    user,
-  } as Session;
+function sessionFor(id: string): Session {
+  return { access_token: `test-${id}`, refresh_token: 'test-only', expires_in: 3600, token_type: 'bearer', user: { id, email: `${id}@example.test` } } as Session
 }
-
-let authCallback: AuthChangeCallback | undefined;
-let unsubscribe: ReturnType<typeof vi.fn>;
-const activeSubscriptions = new Set<AuthChangeCallback>();
-const subscriptions: Array<ReturnType<typeof vi.fn>> = [];
-const renderObserver = vi.fn();
-
-function setAuthStateListener() {
-  auth.onAuthStateChange.mockImplementation((callback: AuthChangeCallback) => {
-    activeSubscriptions.add(callback);
-    unsubscribe = vi.fn(() => { activeSubscriptions.delete(callback); });
-    subscriptions.push(unsubscribe);
-    authCallback = callback;
-    return { data: { subscription: { unsubscribe } } };
-  });
+function deferred<T>() {
+  let resolve!: (value: T) => void
+  const promise = new Promise<T>(done => { resolve = done })
+  return { promise, resolve }
 }
-
+let authCallback: AuthChangeCallback | undefined
+const activeSubscriptions = new Set<AuthChangeCallback>()
+const subscriptions: Array<ReturnType<typeof vi.fn>> = []
+const renderObserver = vi.fn()
 function Consumer() {
-  const { session, user, isLoading, error } = useAuth();
-  renderObserver({ session, user, isLoading, error });
-  return (
-    <div>
-      <div data-testid="children">
-        session: {session?.access_token ?? "none"}; user: {user?.id ?? "none"}
-      </div>
-      <div data-testid="loading-value">{String(isLoading)}</div>
-      <div data-testid="error-value">{error ?? "none"}</div>
-    </div>
-  );
+  const auth = useAuth()
+  renderObserver(auth)
+  return <div>
+    <p data-testid="children">Public content; user: {auth.user?.id ?? 'none'}</p>
+    <p data-testid="loading">{String(auth.isLoading)}</p>
+    <p data-testid="initialization">{auth.initializationStatus}</p>
+    <p data-testid="callback">{auth.callbackStatus}</p>
+    <p data-testid="recovery">{auth.recoveryStatus}</p>
+    {auth.error && <p role="alert">{auth.error}</p>}
+    <button onClick={auth.restartAuthentication}>Restart</button>
+  </div>
+}
+function renderProvider(strict = false) {
+  const node = <AuthProvider><Consumer /></AuthProvider>
+  return render(strict ? <StrictMode>{node}</StrictMode> : node)
+}
+async function ready() {
+  await waitFor(() => {
+    expect(screen.getByTestId('loading')).toHaveTextContent('false')
+    expect(screen.getByTestId('recovery')).not.toHaveTextContent('pending')
+  })
+}
+function sdkConsumesCode() {
+  const url = new URL(window.location.href)
+  url.searchParams.delete('code')
+  window.history.replaceState(window.history.state, '', url.toString())
+  return Promise.resolve({ error: null })
 }
 
-function renderProvider() {
-  return render(
-    <AuthProvider>
-      <Consumer />
-    </AuthProvider>,
-  );
-}
+beforeEach(() => {
+  window.history.replaceState(null, '', '/#/register')
+  authCallback = undefined
+  activeSubscriptions.clear()
+  subscriptions.length = 0
+  renderObserver.mockClear()
+  auth.initialize.mockReset().mockResolvedValue({ error: null })
+  auth.getSession.mockReset().mockResolvedValue({ data: { session: null }, error: null })
+  auth.signOut.mockReset().mockImplementation(async () => {
+    auth.getSession.mockResolvedValue({ data: { session: null }, error: null })
+    return { error: null }
+  })
+  auth.exchangeCodeForSession.mockReset()
+  auth.onAuthStateChange.mockReset().mockImplementation((callback: AuthChangeCallback) => {
+    activeSubscriptions.add(callback)
+    authCallback = callback
+    const unsubscribe = vi.fn(() => { activeSubscriptions.delete(callback) })
+    subscriptions.push(unsubscribe)
+    return { data: { subscription: { unsubscribe } } }
+  })
+})
 
-async function settle() {
-  await act(async () => {
-    await Promise.resolve();
-    await Promise.resolve();
-  });
-}
+describe('AuthProvider', () => {
+  it('always renders public children while initialization is pending', () => {
+    auth.initialize.mockReturnValue(new Promise(() => undefined))
+    renderProvider()
+    expect(screen.getByTestId('children')).toHaveTextContent('Public content')
+    expect(screen.getByTestId('loading')).toHaveTextContent('true')
+    expect(screen.getByTestId('initialization')).toHaveTextContent('loading')
+  })
 
-describe("AuthProvider", () => {
-  beforeEach(() => {
-    auth.getSession.mockReset();
-    auth.onAuthStateChange.mockReset();
-    authCallback = undefined;
-    activeSubscriptions.clear();
-    subscriptions.length = 0;
-    renderObserver.mockClear();
-    setAuthStateListener();
-  });
+  it('resolves signed-out state in StrictMode and cleans up the active subscription', async () => {
+    const view = renderProvider(true)
+    await ready()
+    expect(screen.getByTestId('children')).toHaveTextContent('user: none')
+    expect(activeSubscriptions.size).toBe(1)
+    expect(auth.initialize).toHaveBeenCalledTimes(1)
+    view.unmount()
+    expect(activeSubscriptions.size).toBe(0)
+    subscriptions.forEach(stop => expect(stop).toHaveBeenCalledTimes(1))
+  })
 
-  it("resolves in StrictMode and cleans up the active subscription", async () => {
-    auth.getSession.mockResolvedValue({ data: { session: null }, error: null });
-    const view = render(<StrictMode><AuthProvider><Consumer /></AuthProvider></StrictMode>);
-    await waitFor(() => expect(screen.getByTestId("children")).toBeInTheDocument());
-    expect(screen.getByTestId("children")).toHaveTextContent("session: none; user: none");
-    expect(activeSubscriptions.size).toBe(1);
-    view.unmount();
-    expect(activeSubscriptions.size).toBe(0);
-    for (const stop of subscriptions) expect(stop).toHaveBeenCalledTimes(1);
-  });
+  it('exposes restored sessions and subsequent auth events', async () => {
+    auth.getSession.mockResolvedValue({ data: { session: sessionFor('first') }, error: null })
+    renderProvider()
+    await ready()
+    expect(screen.getByTestId('children')).toHaveTextContent('user: first')
+    act(() => authCallback?.('SIGNED_IN', sessionFor('second')))
+    expect(screen.getByTestId('children')).toHaveTextContent('user: second')
+    act(() => authCallback?.('SIGNED_OUT', null))
+    expect(screen.getByTestId('children')).toHaveTextContent('user: none')
+  })
 
-  it("keeps children hidden and shows a loading status while the initial read is pending", () => {
-    auth.getSession.mockReturnValue(new Promise(() => undefined));
+  it.each(['initialize-return', 'initialize-throw', 'session-return', 'session-throw'])('keeps public content and sanitizes %s failures', async kind => {
+    if (kind === 'initialize-return') auth.initialize.mockResolvedValue({ error: new Error('private detail') })
+    if (kind === 'initialize-throw') auth.initialize.mockRejectedValue(new Error('private detail'))
+    if (kind === 'session-return') auth.getSession.mockResolvedValue({ data: { session: null }, error: new Error('private detail') })
+    if (kind === 'session-throw') auth.getSession.mockRejectedValue(new Error('private detail'))
+    renderProvider()
+    await ready()
+    expect(screen.getByTestId('children')).toBeInTheDocument()
+    expect(screen.getByRole('alert')).toHaveTextContent('Oturumunuz yüklenemedi')
+    expect(screen.getByRole('alert')).not.toHaveTextContent('private detail')
+    expect(screen.getByTestId('initialization')).toHaveTextContent('error')
+    expect(activeSubscriptions.size).toBe(0)
+  })
 
-    renderProvider();
+  it('subscribes before getSession and does not overwrite a newer event with a stale read', async () => {
+    const read = deferred<unknown>()
+    auth.getSession.mockReturnValue(read.promise)
+    renderProvider()
+    await waitFor(() => expect(auth.getSession).toHaveBeenCalled())
+    expect(auth.onAuthStateChange.mock.invocationCallOrder[0]).toBeLessThan(auth.getSession.mock.invocationCallOrder[0])
+    act(() => authCallback?.('SIGNED_IN', sessionFor('newer')))
+    expect(screen.getByTestId('children')).toHaveTextContent('user: none')
+    await act(async () => read.resolve({ data: { session: sessionFor('stale') }, error: null }))
+    expect(screen.getByTestId('children')).toHaveTextContent('user: newer')
+  })
 
-    expect(screen.getByRole("status")).toHaveTextContent("Loading your session…");
-    expect(screen.queryByTestId("children")).not.toBeInTheDocument();
-  });
+  it('unsubscribes and ignores late session reads and events after unmount', async () => {
+    const read = deferred<unknown>()
+    auth.getSession.mockReturnValue(read.promise)
+    const view = renderProvider()
+    await waitFor(() => expect(auth.getSession).toHaveBeenCalled())
+    const oldCallback = authCallback
+    view.unmount()
+    expect(activeSubscriptions.size).toBe(0)
+    auth.getSession.mockResolvedValue({ data: { session: sessionFor('current') }, error: null })
+    renderProvider()
+    await ready()
+    const renders = renderObserver.mock.calls.length
+    await act(async () => {
+      read.resolve({ data: { session: sessionFor('late') }, error: null })
+      oldCallback?.('SIGNED_IN', sessionFor('late-event'))
+    })
+    expect(renderObserver).toHaveBeenCalledTimes(renders)
+    expect(screen.getByTestId('children')).toHaveTextContent('user: current')
+  })
 
-  it("reveals children with a null session when no session exists", async () => {
-    auth.getSession.mockResolvedValue({ data: { session: null }, error: null });
+  it('ignores late initialization after unmount', async () => {
+    const init = deferred<{ error: null }>()
+    auth.initialize.mockReturnValue(init.promise)
+    const view = renderProvider()
+    await waitFor(() => expect(auth.initialize).toHaveBeenCalled())
+    view.unmount()
+    await act(async () => init.resolve({ error: null }))
+    expect(auth.getSession).not.toHaveBeenCalled()
+    expect(activeSubscriptions.size).toBe(0)
+  })
+})
 
-    renderProvider();
-    await settle();
+describe('callback outcomes', () => {
+  it('captures the callback before initialization and accepts SDK cleanup without changing the hash', async () => {
+    window.history.replaceState(null, '', '/?code=test-code&campaign=keep#/lesson/1.1')
+    auth.initialize.mockImplementation(sdkConsumesCode)
+    auth.getSession.mockResolvedValue({ data: { session: sessionFor('callback-user') }, error: null })
+    renderProvider(true)
+    expect(screen.getByTestId('callback')).toHaveTextContent('pending')
+    expect(screen.getByTestId('children')).toHaveTextContent('user: none')
+    await ready()
+    expect(screen.getByTestId('callback')).toHaveTextContent('succeeded')
+    expect(screen.getByTestId('children')).toHaveTextContent('user: callback-user')
+    expect(window.location.hash).toBe('#/lesson/1.1')
+    expect(window.location.search).toBe('?campaign=keep')
+    expect(auth.initialize).toHaveBeenCalledTimes(1)
+    expect(auth.exchangeCodeForSession).not.toHaveBeenCalled()
+  })
 
-    expect(screen.getByTestId("children")).toHaveTextContent("session: none; user: none");
-    expect(screen.getByTestId("loading-value")).toHaveTextContent("false");
-  });
+  it.each([
+    '?error=access_denied&error_description=private-detail',
+    '?error_code=provider_error',
+    '?error_description=private-detail',
+    '?code=',
+    '?code=one&code=two',
+    '?sb_flow_id=orphan',
+  ])('rejects provider errors or malformed callback %s even with an older session', async search => {
+    window.history.replaceState(null, '', `/${search}&campaign=keep#/credits`)
+    auth.getSession.mockResolvedValue({ data: { session: sessionFor('old') }, error: null })
+    renderProvider()
+    await ready()
+    expect(screen.getByTestId('callback')).toHaveTextContent('failed')
+    expect(screen.getByTestId('children')).toHaveTextContent('user: none')
+    expect(screen.getByRole('alert')).not.toHaveTextContent('private-detail')
+    expect(window.location.hash).toBe('#/credits')
+    expect(window.location.search).toBe('?campaign=keep')
+    expect(auth.signOut).toHaveBeenCalledExactlyOnceWith({ scope: 'local' })
+    expect(auth.getSession).toHaveBeenCalledTimes(1)
+    expect(auth.signOut.mock.invocationCallOrder[0]).toBeLessThan(auth.getSession.mock.invocationCallOrder[0])
+  })
 
-  it("exposes the authenticated session and its user", async () => {
-    const session = sessionFor("user-1");
-    auth.getSession.mockResolvedValue({ data: { session }, error: null });
+  it.each(['expired', 'reused', 'malformed'])('surfaces %s initialization failure rather than an older session', async kind => {
+    window.history.replaceState(null, '', '/?code=bad#/register')
+    const init = deferred<{ error: Error }>()
+    auth.initialize.mockReturnValue(init.promise)
+    auth.getSession.mockResolvedValue({ data: { session: sessionFor('old') }, error: null })
+    renderProvider()
+    await waitFor(() => expect(auth.initialize).toHaveBeenCalled())
+    act(() => authCallback?.('INITIAL_SESSION', sessionFor('old')))
+    expect(screen.getByTestId('children')).toHaveTextContent('user: none')
+    await act(async () => init.resolve({ error: new Error(`${kind}: private detail`) }))
+    await ready()
+    expect(screen.getByTestId('callback')).toHaveTextContent('failed')
+    expect(screen.getByRole('alert')).toHaveTextContent('Giriş bağlantısı doğrulanamadı')
+    expect(screen.getByRole('alert')).not.toHaveTextContent('private detail')
+    expect(screen.getByTestId('children')).toHaveTextContent('user: none')
+    act(() => authCallback?.('SIGNED_IN', sessionFor('old')))
+    expect(screen.getByTestId('children')).toHaveTextContent('user: none')
+    expect(window.location.search).toBe('')
+    expect(auth.signOut).toHaveBeenCalledExactlyOnceWith({ scope: 'local' })
+    expect(screen.getByTestId('recovery')).toHaveTextContent('confirmed')
+  })
 
-    renderProvider();
-    await settle();
+  it('rejects an unprocessed code when no verifier is present, despite a stored session', async () => {
+    window.history.replaceState(null, '', '/?code=unprocessed#/help')
+    auth.getSession.mockResolvedValue({ data: { session: sessionFor('old') }, error: null })
+    renderProvider()
+    await ready()
+    expect(screen.getByTestId('callback')).toHaveTextContent('failed')
+    expect(screen.getByTestId('children')).toHaveTextContent('user: none')
+    expect(window.location.search).toBe('')
+    expect(window.location.hash).toBe('#/help')
+    expect(auth.signOut).toHaveBeenCalledExactlyOnceWith({ scope: 'local' })
+    expect(screen.getByTestId('recovery')).toHaveTextContent('confirmed')
+  })
 
-    expect(screen.getByTestId("children")).toHaveTextContent("session: access-token-user-1; user: user-1");
-  });
+  it('rejects a processed callback that produces no session', async () => {
+    window.history.replaceState(null, '', '/?code=test#/register')
+    auth.initialize.mockImplementation(sdkConsumesCode)
+    renderProvider()
+    await ready()
+    expect(screen.getByTestId('callback')).toHaveTextContent('failed')
+    expect(auth.signOut).toHaveBeenCalledExactlyOnceWith({ scope: 'local' })
+    expect(auth.getSession).toHaveBeenCalledTimes(2)
+    expect(screen.getByTestId('recovery')).toHaveTextContent('confirmed')
+  })
 
-  it("updates the session and user for auth state changes", async () => {
-    const first = sessionFor("user-1");
-    const second = sessionFor("user-2");
-    auth.getSession.mockResolvedValue({ data: { session: first }, error: null });
-
-    renderProvider();
-    await settle();
-    expect(authCallback).toBeDefined();
-
-    act(() => authCallback?.("SIGNED_IN", second));
-    expect(screen.getByTestId("children")).toHaveTextContent("session: access-token-user-2; user: user-2");
-
-    act(() => authCallback?.("SIGNED_OUT", null));
-    expect(screen.getByTestId("children")).toHaveTextContent("session: none; user: none");
-  });
-
-  it("shows a generic error with page reload recovery for a returned initialization error", async () => {
-    auth.getSession.mockResolvedValue({ data: { session: null }, error: new Error("secret backend detail") });
-
-    renderProvider();
-    await settle();
-
-    expect(screen.getByRole("alert")).toBeInTheDocument();
-    expect(screen.getByRole("alert")).not.toHaveTextContent("secret backend detail");
-    expect(screen.getByRole("button", { name: "Sayfayı yenile" })).toBeInTheDocument();
-    expect(screen.queryByTestId("children")).not.toBeInTheDocument();
-  });
-
-  it("requests a page reload after failure without starting an internal retry", async () => {
-    auth.getSession.mockRejectedValue(new Error("secret thrown detail"));
-
-    renderProvider();
-    await settle();
-    expect(screen.getByRole("alert")).toBeInTheDocument();
-    expect(screen.getByRole("alert")).not.toHaveTextContent("secret thrown detail");
-    expect(activeSubscriptions.size).toBe(0);
-
-    const reload = vi.fn();
-    // jsdom's Location.reload is non-configurable. Replace only the global
-    // window reference during the click, and restore it before cleanup.
-    const button = screen.getByRole("button", { name: "Sayfayı yenile" });
-    vi.stubGlobal("window", { location: { reload } });
+  it('recovery reloads a cleaned URL without replaying the code or changing the hash', async () => {
+    window.history.replaceState(null, '', '/?code=bad&campaign=keep#/register')
+    renderProvider()
+    await ready()
+    const reload = vi.fn()
+    const actualWindow = window
+    vi.stubGlobal('window', { location: { href: actualWindow.location.href, reload }, history: actualWindow.history })
     try {
-      act(() => button.click());
-      expect(reload).toHaveBeenCalledTimes(1);
-    } finally {
-      vi.unstubAllGlobals();
+      await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Restart' })))
+      expect(reload).toHaveBeenCalledTimes(1)
+      expect(actualWindow.location.search).toBe('?campaign=keep')
+      expect(actualWindow.location.hash).toBe('#/register')
+      expect(auth.initialize).toHaveBeenCalledTimes(1)
+    } finally { vi.unstubAllGlobals() }
+  })
+})
+
+describe('confirmed callback cleanup', () => {
+  it('waits for sign-out and a null session before cleanup or restart, and ignores older events', async () => {
+    window.history.replaceState(null, '', '/academy/?code=bad&campaign=keep#/lesson/1.1')
+    const signOut = deferred<{ error: null }>()
+    const verify = deferred<{ data: { session: null }; error: null }>()
+    auth.signOut.mockReturnValue(signOut.promise)
+    auth.getSession.mockReturnValue(verify.promise)
+    renderProvider(true)
+    const flow: AuthContextValue['entryFlow'] = renderObserver.mock.lastCall![0].entryFlow
+    const generation = flow.getGeneration()
+    act(() => flow.update({ phase: 'sent', email: 'previous@example.test', retryAt: Date.now() + 60000, error: null }))
+    await waitFor(() => expect(auth.signOut).toHaveBeenCalledTimes(1))
+    expect(flow.getGeneration()).toBe(generation + 1)
+    expect(flow.getSnapshot()).toEqual({ phase: 'idle', email: '', retryAt: 0, error: null })
+    expect(screen.getByTestId('recovery')).toHaveTextContent('pending')
+    expect(auth.getSession).not.toHaveBeenCalled()
+    act(() => authCallback?.('SIGNED_IN', sessionFor('old')))
+    expect(screen.getByTestId('children')).toHaveTextContent('user: none')
+    fireEvent.click(screen.getByRole('button', { name: 'Restart' }))
+    expect(auth.signOut).toHaveBeenCalledTimes(1)
+    expect(window.location.search).toContain('code=bad')
+    await act(async () => signOut.resolve({ error: null }))
+    expect(auth.getSession).toHaveBeenCalledTimes(1)
+    expect(window.location.search).toContain('code=bad')
+    await act(async () => verify.resolve({ data: { session: null }, error: null }))
+    await ready()
+    expect(screen.getByTestId('recovery')).toHaveTextContent('confirmed')
+    expect(window.location.pathname).toBe('/academy/')
+    expect(window.location.search).toBe('?campaign=keep')
+    expect(window.location.hash).toBe('#/lesson/1.1')
+    expect(activeSubscriptions.size).toBe(0)
+  })
+
+  it.each(['signout-error', 'signout-throw', 'session-error', 'session-throw', 'retained-session'])('blocks restart and preserves failure markers for %s', async kind => {
+    window.history.replaceState(null, '', '/academy/?error=denied&campaign=keep#/register')
+    auth.signOut.mockResolvedValue({ error: null })
+    if (kind === 'signout-error') auth.signOut.mockResolvedValue({ error: new Error('private cleanup error') })
+    if (kind === 'signout-throw') auth.signOut.mockRejectedValue(new Error('private cleanup error'))
+    if (kind === 'session-error') auth.getSession.mockResolvedValue({ data: { session: null }, error: new Error('private cleanup error') })
+    if (kind === 'session-throw') auth.getSession.mockRejectedValue(new Error('private cleanup error'))
+    if (kind === 'retained-session') auth.getSession.mockResolvedValue({ data: { session: sessionFor('old') }, error: null })
+    renderProvider()
+    await ready()
+    expect(screen.getByTestId('recovery')).toHaveTextContent('blocked')
+    expect(screen.getByRole('alert')).not.toHaveTextContent('private')
+    expect(screen.getByTestId('children')).toHaveTextContent('user: none')
+    const actualWindow = window
+    const reload = vi.fn()
+    vi.stubGlobal('window', { location: { href: actualWindow.location.href, reload }, history: actualWindow.history })
+    try {
+      await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Restart' })))
+      expect(reload).not.toHaveBeenCalled()
+      expect(actualWindow.location.search).toBe('?error=denied&campaign=keep')
+      expect(actualWindow.location.hash).toBe('#/register')
+      expect(auth.signOut.mock.calls.every(([options]) => options.scope === 'local')).toBe(true)
+    } finally { vi.unstubAllGlobals() }
+  })
+
+  it('rechecks cleanup on restart and resets the flow even if another account appeared after cleanup', async () => {
+    window.history.replaceState(null, '', '/?code=bad#/register')
+    renderProvider()
+    await ready()
+    const current: AuthContextValue = renderObserver.mock.lastCall![0]
+    act(() => current.entryFlow.update({ phase: 'sent', email: 'old@example.test', retryAt: Date.now() + 60000, error: null }))
+    const generation = current.entryFlow.getGeneration()
+    auth.signOut.mockResolvedValue({ error: null })
+    auth.getSession.mockResolvedValue({ data: { session: sessionFor('another-tab') }, error: null })
+    const actualWindow = window
+    const reload = vi.fn()
+    vi.stubGlobal('window', { location: { href: actualWindow.location.href, reload }, history: actualWindow.history })
+    try {
+      await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Restart' })))
+      expect(reload).not.toHaveBeenCalled()
+      expect(screen.getByTestId('recovery')).toHaveTextContent('blocked')
+      expect(current.entryFlow.getGeneration()).toBeGreaterThan(generation)
+      expect(current.entryFlow.getSnapshot().email).toBe('')
+    } finally { vi.unstubAllGlobals() }
+  })
+
+  it('does not change URL or state when cleanup completes after unmount', async () => {
+    window.history.replaceState(null, '', '/?code=bad#/register')
+    const signOut = deferred<{ error: null }>()
+    auth.signOut.mockReturnValue(signOut.promise)
+    const view = renderProvider()
+    await waitFor(() => expect(auth.signOut).toHaveBeenCalled())
+    view.unmount()
+    const renders = renderObserver.mock.calls.length
+    await act(async () => signOut.resolve({ error: null }))
+    expect(auth.getSession).not.toHaveBeenCalled()
+    expect(renderObserver).toHaveBeenCalledTimes(renders)
+    expect(window.location.search).toBe('?code=bad')
+  })
+
+  it.each(['error=access_denied', 'error_code=expired', 'error_description=private-detail'])('cleans the recognized fragment %s only after session cleanup', async fragment => {
+    window.history.replaceState(null, '', `/academy/?campaign=keep#${fragment}`)
+    renderProvider()
+    await ready()
+    expect(screen.getByTestId('callback')).toHaveTextContent('failed')
+    expect(screen.getByRole('alert')).not.toHaveTextContent('private-detail')
+    expect(auth.signOut).toHaveBeenCalledExactlyOnceWith({ scope: 'local' })
+    expect(window.location.pathname).toBe('/academy/')
+    expect(window.location.search).toBe('?campaign=keep')
+    expect(window.location.hash).toBe('')
+  })
+
+  it.each(['#/help', '#/register?error=denied&error_description=private', '#/lesson/1.1&error_code=bad', '#ordinary-anchor'])('does not classify %s as an auth fragment', async hash => {
+    window.history.replaceState(null, '', `/academy/?campaign=keep${hash}`)
+    renderProvider()
+    await ready()
+    expect(screen.getByTestId('callback')).toHaveTextContent('none')
+    expect(auth.signOut).not.toHaveBeenCalled()
+    expect(window.location.hash).toBe(hash)
+  })
+
+  it('preserves a legitimate router hash visited while fragment cleanup is pending', async () => {
+    window.history.replaceState(null, '', '/academy/?campaign=keep#error=denied')
+    const signOut = deferred<{ error: null }>()
+    auth.signOut.mockReturnValue(signOut.promise)
+    renderProvider()
+    await waitFor(() => expect(auth.signOut).toHaveBeenCalled())
+    window.history.replaceState(null, '', '/academy/?campaign=keep#/help')
+    await act(async () => signOut.resolve({ error: null }))
+    await ready()
+    expect(window.location.hash).toBe('#/help')
+    expect(window.location.search).toBe('?campaign=keep')
+  })
+})
+
+describe('provider entry-flow identity', () => {
+  it('resets on every user-ID transition, but not a refresh of the same user', async () => {
+    renderProvider()
+    await ready()
+    const flow: AuthContextValue['entryFlow'] = renderObserver.mock.lastCall![0].entryFlow
+    for (const session of [sessionFor('a'), sessionFor('b'), null]) {
+      act(() => flow.update({ phase: 'sent', email: 'previous@example.test', retryAt: Date.now() + 60000, error: 'old error' }))
+      const generation = flow.getGeneration()
+      act(() => authCallback?.(session ? 'SIGNED_IN' : 'SIGNED_OUT', session))
+      expect(flow.getGeneration()).toBe(generation + 1)
+      expect(flow.getSnapshot()).toEqual({ phase: 'idle', email: '', retryAt: 0, error: null })
+      const latest: AuthContextValue = renderObserver.mock.lastCall![0]
+      expect(latest.session?.user ?? null).toBe(latest.user)
+      act(() => authCallback?.(session ? 'TOKEN_REFRESHED' : 'SIGNED_OUT', session))
+      expect(flow.getGeneration()).toBe(generation + 1)
     }
+  })
 
-    expect(auth.getSession).toHaveBeenCalledTimes(1);
-    expect(auth.onAuthStateChange).toHaveBeenCalledTimes(1);
-    expect(screen.getByRole("alert")).toBeInTheDocument();
-    expect(screen.queryByTestId("children")).not.toBeInTheDocument();
-  });
-
-  it("does not let a newer auth event get overwritten by a stale initial read", async () => {
-    let resolveInitial!: (value: unknown) => void;
-    const initial = sessionFor("stale");
-    const newer = sessionFor("newer");
-    auth.getSession.mockReturnValue(new Promise((resolve) => { resolveInitial = resolve; }));
-
-    renderProvider();
-    await waitFor(() => expect(authCallback).toBeDefined());
-    expect(auth.onAuthStateChange.mock.invocationCallOrder[0]).toBeLessThan(
-      auth.getSession.mock.invocationCallOrder[0],
-    );
-    act(() => authCallback?.("SIGNED_IN", newer));
-    expect(screen.queryByTestId("children")).not.toBeInTheDocument();
-
-    await act(async () => {
-      resolveInitial({ data: { session: initial }, error: null });
-      await Promise.resolve();
-      await Promise.resolve();
-    });
-
-    expect(screen.getByTestId("children")).toHaveTextContent("session: access-token-newer; user: newer");
-  });
-
-  it("unsubscribes on unmount and ignores late reads and events", async () => {
-    let resolveInitial!: (value: unknown) => void;
-    auth.getSession.mockReturnValue(new Promise((resolve) => { resolveInitial = resolve; }));
-
-    const view = renderProvider();
-    await waitFor(() => expect(authCallback).toBeDefined());
-    const callback = authCallback;
-    view.unmount();
-
-    expect(unsubscribe).toHaveBeenCalledTimes(1);
-    expect(activeSubscriptions.size).toBe(0);
-    expect(view.container).toBeEmptyDOMElement();
-
-    // A fresh provider must not be affected by the old instance's work.
-    auth.getSession.mockResolvedValue({ data: { session: sessionFor("current") }, error: null });
-    renderProvider();
-    await screen.findByTestId("children");
-    const rendersBeforeLateWork = renderObserver.mock.calls.length;
-    await act(async () => {
-      resolveInitial({ data: { session: sessionFor("late") }, error: null });
-      callback?.("SIGNED_IN", sessionFor("late-event"));
-      await Promise.resolve();
-    });
-    expect(renderObserver).toHaveBeenCalledTimes(rendersBeforeLateWork);
-    expect(view.container).toBeEmptyDOMElement();
-    expect(screen.getByTestId("children")).toHaveTextContent("session: access-token-current; user: current");
-    expect(activeSubscriptions.size).toBe(1);
-  });
-
-});
+  it('isolates separate providers and invalidates pending work on provider unmount', async () => {
+    const contexts = new Map<string, AuthContextValue>()
+    function Capture({ id }: { id: string }) { contexts.set(id, useAuth()); return null }
+    const view = render(<><AuthProvider key="first"><Capture id="first" /></AuthProvider></>)
+    await waitFor(() => expect(contexts.get('first')?.initializationStatus).toBe('ready'))
+    view.rerender(<>
+      <AuthProvider key="first"><Capture id="first" /></AuthProvider>
+      <AuthProvider key="second"><Capture id="second" /></AuthProvider>
+    </>)
+    await waitFor(() => expect([...contexts.values()].map(context => context.initializationStatus)).toEqual(['ready', 'ready']))
+    expect(auth.onAuthStateChange).toHaveBeenCalledTimes(2)
+    expect(subscriptions.map(stop => stop.mock.calls.length)).toEqual([0, 0])
+    expect(activeSubscriptions.size).toBe(2)
+    const one = contexts.get('first')!.entryFlow
+    const two = contexts.get('second')!.entryFlow
+    act(() => one.update({ phase: 'sent', email: 'first@example.test', retryAt: Date.now() + 60000, error: null }))
+    expect(two.getSnapshot()).toEqual({ phase: 'idle', email: '', retryAt: 0, error: null })
+    const generation = one.getGeneration()
+    view.rerender(<><AuthProvider key="second"><Capture id="second" /></AuthProvider></>)
+    expect(one.getGeneration()).toBe(generation + 1)
+    expect(two.getGeneration()).toBe(0)
+    expect(activeSubscriptions.size).toBe(1)
+    view.unmount()
+    expect(activeSubscriptions.size).toBe(0)
+  })
+})
