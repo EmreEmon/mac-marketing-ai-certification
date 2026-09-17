@@ -106,7 +106,8 @@ export default function AuthEntry() {
         </>
         : auth.user ? <div className="auth-handoff" role="status">
           <h2>Kimlik doğrulama başarılı</h2>
-          <p>Profil tamamlama bir sonraki entegrasyon adımında açılacak. Bu aşamada program kaydınız veya eğitim erişiminiz henüz oluşturulmadı.</p>
+          <p>Profilinizi ve program kaydınızı kontrol etmek için devam edin.</p>
+          <a className="entry-primary" href="#/register">Profil ve program kaydına devam et</a>
         </div>
         : <>
           <p>Google hesabınızla veya e-postanıza gönderilen giriş bağlantısıyla devam edin.</p>

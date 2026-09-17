@@ -3,16 +3,19 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Session } from '@supabase/supabase-js'
 import App from './App'
 import { AuthProvider, useAuth } from './auth/AuthProvider'
+import { LearnerProfileProvider } from './auth/LearnerProfileProvider'
 
 const auth = { initialize: vi.fn(), getSession: vi.fn(), signOut: vi.fn(), onAuthStateChange: vi.fn(), signInWithOAuth: vi.fn(), signInWithOtp: vi.fn() }
-vi.mock('./lib/supabase', () => ({ supabase: { auth } }))
+const database = { from: vi.fn(), rpc: vi.fn() }
+const boundRead = (result: unknown) => ({ setHeader: vi.fn(() => result) })
+vi.mock('./lib/supabase', () => ({ supabase: { auth, ...database } }))
 const registered = { firstName: 'Stale', lastName: 'Identity', email: 'stale@example.test', status: 'member', marketingConsent: false }
 const currentSession = { access_token: 'test-only', user: { id: 'real-user', email: 'real@example.test', user_metadata: { full_name: 'Real Learner' } } } as unknown as Session
 function Probe() {
   const { isLoading } = useAuth()
   return <span data-testid="auth-loading">{String(isLoading)}</span>
 }
-function renderApp() { return render(<AuthProvider><App /><Probe /></AuthProvider>) }
+function renderApp() { return render(<AuthProvider><LearnerProfileProvider><App /></LearnerProfileProvider><Probe /></AuthProvider>) }
 async function ready() { await waitFor(() => expect(screen.getByTestId('auth-loading')).toHaveTextContent('false')) }
 function seedLegacy() {
   localStorage.setItem('ainm:v1:registration', JSON.stringify(registered))
@@ -22,6 +25,11 @@ function seedLegacy() {
 
 beforeEach(() => {
   localStorage.clear()
+  database.from.mockReset().mockImplementation(() => {
+    const query = { eq: vi.fn(() => query), select: vi.fn(() => query), maybeSingle: vi.fn().mockReturnValue(boundRead(Promise.resolve({ data: null, error: null }))) }
+    return query
+  })
+  database.rpc.mockReset()
   auth.initialize.mockReset().mockResolvedValue({ error: null })
   auth.getSession.mockReset().mockResolvedValue({ data: { session: null }, error: null })
   auth.signOut.mockReset().mockImplementation(async () => {
@@ -115,15 +123,98 @@ describe('Checkpoint A public and session boundaries', () => {
     const write = vi.spyOn(Storage.prototype, 'setItem')
     renderApp()
     await ready()
-    expect(screen.getByRole('status')).toHaveTextContent('Profil tamamlama bir sonraki entegrasyon adımında açılacak')
+    expect(await screen.findByRole('heading', { name: 'Profilini tamamla' })).toBeInTheDocument()
     act(() => {
       window.location.hash = '#/lesson/1.1'
       window.dispatchEvent(new HashChangeEvent('hashchange'))
     })
-    expect(screen.getByRole('status')).toHaveTextContent('Profil tamamlama bir sonraki entegrasyon adımında açılacak')
+    expect(await screen.findByRole('heading', { name: 'Profilini tamamla' })).toBeInTheDocument()
     expect(document.querySelector('.academy-app')).toBeNull()
     expect(write).not.toHaveBeenCalled()
     expect(localStorage.getItem('ainm:v1:registration')).toBe(raw)
+  })
+
+  it('admits a learner only after registration is confirmed by both server rows', async () => {
+    window.history.replaceState(null, '', '/#/lesson/1.1')
+    auth.getSession.mockResolvedValue({ data: { session: currentSession }, error: null })
+    let registeredOnServer = false
+    let releaseEnrollment!: (value: unknown) => void
+    database.from.mockImplementation((table: string) => {
+      const query = {
+        eq: vi.fn(() => query), select: vi.fn(() => query),
+        maybeSingle: vi.fn(() => boundRead((() => {
+          if (!registeredOnServer) return Promise.resolve({ data: null, error: null })
+          if (table === 'profiles') return Promise.resolve({ data: {
+            id: 'real-user', first_name: 'Server', last_name: 'Learner',
+            education_work_status: 'recent_graduate', status_other: null, marketing_consent: false,
+            terms_accepted_at: '2026-09-16T00:00:00Z', terms_version: 'terms-prelaunch-v1',
+            privacy_version: 'privacy-prelaunch-v1', onboarding_completed_at: '2026-09-16T00:00:00Z',
+          }, error: null })
+          return new Promise(resolve => { releaseEnrollment = resolve })
+        })())),
+      }
+      return query
+    })
+    database.rpc.mockImplementation(() => {
+      registeredOnServer = true
+      const request = Object.assign(Promise.resolve({ error: null }), { setHeader: vi.fn() })
+      request.setHeader.mockReturnValue(request)
+      return request
+    })
+    const write = vi.spyOn(Storage.prototype, 'setItem')
+    renderApp()
+    await screen.findByRole('heading', { name: 'Profilini tamamla' })
+    fireEvent.change(screen.getByLabelText('Ad'), { target: { value: ' Server ' } })
+    fireEvent.change(screen.getByLabelText('Soyad'), { target: { value: ' Learner ' } })
+    fireEvent.change(screen.getByLabelText('Eğitim / çalışma durumu'), { target: { value: 'recent_graduate' } })
+    fireEvent.click(screen.getByRole('checkbox', { name: /Kullanım Koşulları/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'Kaydol ve programa gir →' }))
+    await waitFor(() => expect(database.from).toHaveBeenCalledTimes(4))
+    expect(document.querySelector('.introduction-screen')).toBeNull()
+    expect(document.querySelector('.academy-app')).toBeNull()
+    expect(database.rpc).toHaveBeenCalledWith('complete_registration', {
+      p_accept_terms: true, p_education_work_status: 'recent_graduate', p_first_name: 'Server',
+      p_last_name: 'Learner', p_marketing_consent: false, p_status_other: '',
+    })
+    await act(async () => releaseEnrollment({ data: {
+      user_id: 'real-user', course_id: 'd31e2a90-b648-4c77-9a3b-04d8e6f12001',
+      enrollment_status: 'active', orientation_completed: false,
+    }, error: null }))
+    expect(await screen.findByRole('heading', { name: 'Hoş geldin, Server' })).toBeInTheDocument()
+    expect(localStorage.getItem('ainm:v1:registration')).toBeNull()
+    expect(write).not.toHaveBeenCalled()
+  })
+
+  it('unmounts admitted learner content immediately when Auth changes accounts', async () => {
+    window.history.replaceState(null, '', '/#/introduction')
+    auth.getSession.mockResolvedValue({ data: { session: currentSession }, error: null })
+    let currentId = 'real-user'
+    database.from.mockImplementation((table: string) => {
+      const query = {
+        eq: vi.fn(() => query), select: vi.fn(() => query),
+        maybeSingle: vi.fn(() => boundRead(currentId === 'second-user' ? new Promise(() => undefined) : Promise.resolve({
+          data: table === 'profiles' ? {
+            id: 'real-user', first_name: 'First', last_name: 'Account',
+            education_work_status: 'working_professional', status_other: null, marketing_consent: false,
+            terms_accepted_at: '2026-09-16T00:00:00Z', terms_version: 'terms-prelaunch-v1',
+            privacy_version: 'privacy-prelaunch-v1', onboarding_completed_at: '2026-09-16T00:00:00Z',
+          } : { user_id: 'real-user', course_id: 'd31e2a90-b648-4c77-9a3b-04d8e6f12001', enrollment_status: 'active' },
+          error: null,
+        }))),
+      }
+      return query
+    })
+    renderApp()
+    await screen.findByRole('heading', { name: 'Hoş geldin, First' })
+    currentId = 'second-user'
+    const write = vi.spyOn(Storage.prototype, 'setItem')
+    act(() => auth.onAuthStateChange.mock.calls[0][0]('SIGNED_IN', {
+      ...currentSession, user: { ...currentSession.user, id: 'second-user', email: 'second@example.test' },
+    }))
+    expect(screen.queryByRole('heading', { name: 'Hoş geldin, First' })).not.toBeInTheDocument()
+    expect(document.querySelector('.introduction-screen')).toBeNull()
+    expect(document.querySelector('.academy-app')).toBeNull()
+    expect(write).not.toHaveBeenCalled()
   })
 
   it('shows fragment callback failure and updates the custom router when cleanup removes the fragment', async () => {
@@ -142,17 +233,17 @@ describe('Checkpoint A public and session boundaries', () => {
     expect(screen.getByRole('heading', { name: 'AI çağında pazarlamanın geleceğine hazırlan.' })).toBeInTheDocument()
   })
 
-  it('shows a temporary authenticated handoff at register even with a legacy record', async () => {
+  it('shows an empty server-backed profile form even with a legacy record', async () => {
     seedLegacy()
     window.history.replaceState(null, '', '/#/register')
     auth.getSession.mockResolvedValue({ data: { session: currentSession }, error: null })
     const write = vi.spyOn(Storage.prototype, 'setItem')
     renderApp()
     await ready()
-    expect(screen.getByRole('status')).toHaveTextContent('Kimlik doğrulama başarılı')
-    expect(screen.getByRole('status')).toHaveTextContent('henüz oluşturulmadı')
-    expect(screen.queryByRole('button', { name: /Kaydol ve programa gir/ })).not.toBeInTheDocument()
-    expect(screen.queryByLabelText('Ad')).not.toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Profilini tamamla' })).toBeInTheDocument()
+    expect(screen.getByLabelText('Ad')).toHaveValue('')
+    expect(screen.getByLabelText('Soyad')).toHaveValue('')
+    expect(database.rpc).not.toHaveBeenCalled()
     expect(write).not.toHaveBeenCalled()
   })
 
@@ -162,7 +253,7 @@ describe('Checkpoint A public and session boundaries', () => {
     const write = vi.spyOn(Storage.prototype, 'setItem')
     renderApp()
     await ready()
-    expect(screen.getByRole('status')).toHaveTextContent('Profil tamamlama bir sonraki entegrasyon adımında açılacak')
+    expect(await screen.findByRole('heading', { name: 'Profilini tamamla' })).toBeInTheDocument()
     expect(write).not.toHaveBeenCalled()
     expect(localStorage.getItem('ainm:v1:registration')).toBeNull()
   })

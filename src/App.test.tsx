@@ -3,11 +3,16 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import App from "./App";
 import type { AuthContextValue } from "./auth/AuthProvider";
 import { createEntryFlow } from "./auth/auth-entry-state";
-const { useAuthMock } = vi.hoisted(() => ({ useAuthMock: vi.fn() }));
+const { useAuthMock, useProfileMock } = vi.hoisted(() => ({ useAuthMock: vi.fn(), useProfileMock: vi.fn() }));
 vi.mock("./auth/AuthProvider", () => ({ useAuth: useAuthMock }));
+vi.mock("./auth/LearnerProfileProvider", () => ({ useLearnerProfile: useProfileMock }));
 function mockAuthenticatedLearner() {
+  useProfileMock.mockReturnValue({
+    status: "ready", profile: { first_name: "Test", last_name: "Learner", education_work_status: "working_professional", status_other: null, marketing_consent: false },
+    enrollment: {}, error: null, isSubmitting: false, retry: vi.fn(), signOut: vi.fn(), submit: vi.fn(),
+  });
   const user = { id: "test-user", email: "test@example.com", user_metadata: { full_name: "Test Learner" } };
-  useAuthMock.mockReturnValue({ session: { user }, user, isLoading: false, error: null, initializationStatus: "ready", callbackStatus: "none", recoveryStatus: "idle", restartAuthentication: vi.fn(), entryFlow: createEntryFlow() } as unknown as AuthContextValue);
+  useAuthMock.mockReturnValue({ session: { user, access_token: "synthetic-test-token" }, user, isLoading: false, error: null, initializationStatus: "ready", callbackStatus: "none", recoveryStatus: "idle", restartAuthentication: vi.fn(), entryFlow: createEntryFlow() } as unknown as AuthContextValue);
 }
 import lessonManifest from "./lesson-manifest.json";
 import { forceAssessmentResult, forceFinalAssessmentResult, PROGRESS_KEY, writeCompletion } from "./lesson-player/course-progress";
@@ -72,6 +77,25 @@ describe("application progression wiring", () => {
     prepareLearner();
     installYouTubeMock();
     window.location.hash = "#/course";
+  });
+
+  it.each(["loading", "incomplete", "missing-enrollment", "error"])("denies learner mounting for profile state %s despite legacy registration and God Mode", (status) => {
+    useProfileMock.mockReturnValue({ ...useProfileMock(), status, error: status === "error" ? "Profil yüklenemedi." : null });
+    localStorage.setItem(GOD_MODE_KEY, "1");
+    window.location.hash = "#/lesson/1.1";
+    const write = vi.spyOn(Storage.prototype, "setItem");
+    render(<App />);
+    expect(document.querySelector(".academy-app")).toBeNull();
+    expect(MockYouTubePlayer.instances).toHaveLength(0);
+    expect(write).not.toHaveBeenCalled();
+  });
+
+  it.each(["/", "/help", "/credits"])("keeps public %s accessible during profile read failure", (route) => {
+    useProfileMock.mockReturnValue({ ...useProfileMock(), status: "error", error: "Profil yüklenemedi." });
+    window.location.hash = `#${route}`;
+    render(<App />);
+    expect(document.querySelector(".public-page")).not.toBeNull();
+    expect(document.querySelector(".auth-page")).toBeNull();
   });
 
   it("unlocks only the next intended lesson under normal learner locks", () => {

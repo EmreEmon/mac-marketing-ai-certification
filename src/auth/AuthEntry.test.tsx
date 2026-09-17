@@ -159,7 +159,7 @@ describe('AuthEntry', () => {
     context = { ...context, initializationStatus: 'ready', callbackStatus: 'succeeded', error: null, user: { id: 'test' } as AuthContextValue['user'] }
     view.rerender(<AuthEntry />)
     expect(screen.getByRole('status')).toHaveTextContent('Kimlik doğrulama başarılı')
-    expect(screen.getByRole('status')).toHaveTextContent('Profil tamamlama bir sonraki entegrasyon adımında açılacak')
+    expect(screen.getByRole('status')).toHaveTextContent('Profilinizi ve program kaydınızı kontrol etmek için devam edin.')
     expect(screen.queryByLabelText('E-posta adresi')).not.toBeInTheDocument()
     expect(otp).not.toHaveBeenCalled()
     expect(oauth).not.toHaveBeenCalled()

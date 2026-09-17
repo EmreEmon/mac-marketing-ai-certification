@@ -1,4 +1,4 @@
-import { FormEvent, lazy, ReactNode, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { lazy, ReactNode, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import lessonManifest from "./lesson-manifest.json";
 import courseContentData from "./content/course-content.json";
 import LessonPlayer from "./lesson-player/LessonPlayer";
@@ -11,6 +11,8 @@ import "./lesson-player/lesson-player.css";
 import "./app.css";
 import AuthEntry from "./auth/AuthEntry";
 import { useAuth } from "./auth/AuthProvider";
+import { useLearnerProfile } from "./auth/LearnerProfileProvider";
+import ProfileCompletion from "./auth/ProfileCompletion";
 
 const DevTools = import.meta.env.DEV ? lazy(() => import("./dev/DevTools")) : null;
 
@@ -42,7 +44,6 @@ type Registration = {
   marketingConsent: boolean;
 };
 
-const REGISTRATION_KEY = "ainm:v1:registration";
 const ORIENTATION_KEY = "ainm:v1:orientation";
 const UNIT_INTRODUCTIONS_KEY = "ainm:v1:unit-introductions";
 const DEV_GOD_MODE_KEY = import.meta.env.DEV ? "ainm:dev:god-mode" : "";
@@ -83,21 +84,6 @@ function isUnitUnlocked(unitNumber: number) {
 function isLessonUnlocked(lessonId: string, progress: ProgressState) {
   const index = allLessons.findIndex((lesson) => lesson.id === lessonId);
   return index <= 0 || allLessons.slice(0, index).every((lesson) => Boolean(progress[lesson.id]));
-}
-
-function readRegistration(): Registration | null {
-  try {
-    const raw = localStorage.getItem(REGISTRATION_KEY);
-    const value: unknown = raw ? JSON.parse(raw) : null;
-    if (!value || typeof value !== "object" || Array.isArray(value)) return null;
-    const record = value as Record<string, unknown>;
-    if (!["firstName", "lastName", "email", "status"].every(key => typeof record[key] === "string" && record[key].trim().length > 0)
-      || typeof record.marketingConsent !== "boolean"
-      || (record.statusOther !== undefined && typeof record.statusOther !== "string")) return null;
-    return record as Registration;
-  } catch {
-    return null;
-  }
 }
 
 function hasCompletedOrientation() {
@@ -234,47 +220,6 @@ function Landing({ registration, authNotice }: { registration: Registration | nu
       </section>
       <PublicFooter />
     </main>
-  );
-}
-
-// Retained for Checkpoint B; deliberately not mounted or submitted in Checkpoint A.
-function RegistrationPage({ onRegistered }: { onRegistered: (value: Registration) => void }) {
-  const [status, setStatus] = useState("");
-  const [error, setError] = useState("");
-  const submit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const form = new FormData(event.currentTarget);
-    if (form.get("terms") !== "on") return setError("Devam etmek için kullanım koşullarını ve gizlilik politikasını kabul edin.");
-    const value: Registration = {
-      firstName: String(form.get("firstName") || "").trim(), lastName: String(form.get("lastName") || "").trim(), email: String(form.get("email") || "").trim(), status,
-      statusOther: status === "Diğer" ? String(form.get("statusOther") || "").trim() : undefined,
-      marketingConsent: form.get("marketing") === "on",
-    };
-    if (!value.firstName || !value.lastName || !value.email || !status || (status === "Diğer" && !value.statusOther)) return setError("Lütfen gerekli alanların tamamını doldurun.");
-    localStorage.setItem(REGISTRATION_KEY, JSON.stringify(value));
-    onRegistered(value);
-    go("/introduction");
-  };
-  return (
-    <main className="auth-page"><div className="auth-shell">
-      <button className="back-home" onClick={() => go("/")}>← Programa dön</button>
-      <Logo className="auth-logo" />
-      <form className="auth-card" onSubmit={submit}>
-        <span className="entry-eyebrow">MARKETING AI CERTIFICATION · ÜCRETSİZ KAYIT</span><h1>Kaydol ve hemen başla</h1>
-        <p>Şifre oluşturman gerekmez. Bilgilerini tamamladıktan sonra doğrudan programa girebilirsin.</p>
-        <div className="field-row"><label>Ad<input name="firstName" autoComplete="given-name" required /></label><label>Soyad<input name="lastName" autoComplete="family-name" required /></label></div>
-        <label>E-posta adresi<input name="email" type="email" autoComplete="email" required /></label>
-        <label>Eğitim / çalışma durumu<select value={status} onChange={(event) => setStatus(event.target.value)} required><option value="">Seçiniz</option><option>Üniversite öğrencisi</option><option>Yeni mezun</option><option>Çalışan profesyonel</option><option>Diğer</option></select></label>
-        {status === "Diğer" && <label>Lütfen belirtin<input name="statusOther" required /></label>}
-        <div className="consent-list">
-          <label className="consent-row"><input type="checkbox" name="terms" /><span><a href="#/register">Kullanım Koşulları’nı</a> ve <a href="#/register">Gizlilik Politikası’nı</a> okudum ve kabul ediyorum.</span></label>
-          <label className="consent-row"><input type="checkbox" name="marketing" /><span>MMA Academy’den yeni eğitimler, içerikler ve etkinliklerle ilgili e-posta almak istiyorum.</span></label>
-        </div>
-        {error && <p className="form-error" role="alert">{error}</p>}
-        <button className="entry-primary" type="submit">Kaydol ve programa gir →</button>
-        <p className="auth-note">İlerlemen bu tarayıcıda saklanır. Tarayıcı verilerini silersen veya başka bir cihaz kullanırsan kaldığın yer görünmeyebilir.</p>
-      </form>
-    </div></main>
   );
 }
 
@@ -471,11 +416,16 @@ function isKnownLearnerRoute(route: string) {
 export default function App() {
   const route = useRoute();
   const auth = useAuth();
-  const authenticated = auth.initializationStatus === "ready" && !auth.isLoading && !auth.error && Boolean(auth.session && auth.user);
-  // Legacy data is only temporary course UI scaffolding, never proof of identity.
-  const registration = authenticated ? readRegistration() : null;
+  const authenticated = auth.initializationStatus === "ready" && !auth.isLoading && !auth.error && Boolean(auth.session?.access_token && auth.user && auth.session.user.id === auth.user.id);
+  const learner = useLearnerProfile();
+  const profile = authenticated && learner.status === "ready" ? learner.profile : null;
+  const registration: Registration | null = profile ? {
+    firstName: profile.first_name, lastName: profile.last_name, email: auth.user?.email ?? "",
+    status: profile.education_work_status, statusOther: profile.status_other ?? undefined,
+    marketingConsent: profile.marketing_consent,
+  } : null;
   const authNotice = auth.callbackStatus !== "none" || auth.error ? <aside className="auth-public-notice" aria-live="polite">
-    <p>{auth.error || (auth.callbackStatus === "pending" ? "Giriş bağlantınız doğrulanıyor…" : "Kimlik doğrulama başarılı. Profil tamamlama sonraki adımda açılacak.")}</p>
+    <p>{auth.error || (auth.callbackStatus === "pending" ? "Giriş bağlantınız doğrulanıyor…" : "Kimlik doğrulama başarılı. Profil tamamlama ve program kaydı için devam edin.")}</p>
     <a href="#/register">Giriş ekranına git</a>
   </aside> : undefined;
   if (route === "/") return <Landing registration={registration} authNotice={authNotice} />;
@@ -484,12 +434,13 @@ export default function App() {
     return <main className="public-page"><PublicHeader registration={registration} /><HelpPage key={auth.user?.id ?? "visitor"} initialIdentity={authenticated ? { name, email: auth.user?.email } : undefined} onBack={() => go(registration && hasCompletedOrientation() ? "/course" : "/")} /><PublicFooter /></main>;
   }
   if (route === "/credits") return <main className="public-page"><PublicHeader registration={registration} /><CreditsPage onBack={() => go(registration && hasCompletedOrientation() ? "/course" : "/")} /><PublicFooter /></main>;
-  if (route === "/register") return <AuthEntry />;
+  if (route === "/register") return authenticated ? <ProfileCompletion key={auth.user!.id} /> : <AuthEntry />;
   if (!route.startsWith("/") && (auth.callbackStatus === "pending" || auth.callbackStatus === "failed")) return <AuthEntry />;
   // Keep only recognized learner hashes as in-document intent; no next parameter
   // or stored destination is accepted, and no intent is passed to Auth redirects.
   if (!isKnownLearnerRoute(route)) return <main className="public-page"><PublicHeader registration={registration} /><section className="public-section"><h1>Sayfa bulunamadı</h1><a href="#/register">Giriş ekranına git</a></section><PublicFooter /></main>;
-  if (!authenticated || !registration) return <AuthEntry />;
+  if (!authenticated) return <AuthEntry />;
+  if (!registration) return <ProfileCompletion key={auth.user!.id} />;
   return <LearnerApp key={auth.user!.id} route={route} registration={registration} />;
 }
 
