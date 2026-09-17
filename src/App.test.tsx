@@ -1,21 +1,24 @@
-import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render as rtlRender, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import App from "./App";
+import type { ReactElement } from "react";
+import { testCache, LearningTestProvider, TEST_PROGRESS_KEY as PROGRESS_KEY, TEST_ORIENTATION_KEY as ORIENTATION_KEY, TEST_UNIT_INTRODUCTIONS_KEY as UNIT_INTRODUCTIONS_KEY, TEST_GOD_MODE_KEY as GOD_MODE_KEY } from "./test/learning-cache";
+const render = (ui: ReactElement) => rtlRender(ui, { wrapper: LearningTestProvider });
+const { forceAssessmentResult, forceFinalAssessmentResult, writeCompletion } = testCache.progress;
 import type { AuthContextValue } from "./auth/AuthProvider";
 import { createEntryFlow } from "./auth/auth-entry-state";
 const { useAuthMock, useProfileMock } = vi.hoisted(() => ({ useAuthMock: vi.fn(), useProfileMock: vi.fn() }));
 vi.mock("./auth/AuthProvider", () => ({ useAuth: useAuthMock }));
-vi.mock("./auth/LearnerProfileProvider", () => ({ useLearnerProfile: useProfileMock }));
+vi.mock("./auth/LearnerProfileProvider", async importOriginal => ({ ...await importOriginal<typeof import("./auth/LearnerProfileProvider")>(), useLearnerProfile: useProfileMock }));
 function mockAuthenticatedLearner() {
   useProfileMock.mockReturnValue({
     status: "ready", profile: { first_name: "Test", last_name: "Learner", education_work_status: "working_professional", status_other: null, marketing_consent: false },
     enrollment: {}, error: null, isSubmitting: false, retry: vi.fn(), signOut: vi.fn(), submit: vi.fn(),
   });
   const user = { id: "test-user", email: "test@example.com", user_metadata: { full_name: "Test Learner" } };
-  useAuthMock.mockReturnValue({ session: { user, access_token: "synthetic-test-token" }, user, isLoading: false, error: null, initializationStatus: "ready", callbackStatus: "none", recoveryStatus: "idle", restartAuthentication: vi.fn(), entryFlow: createEntryFlow() } as unknown as AuthContextValue);
+  useAuthMock.mockReturnValue({ session: { user, access_token: "synthetic-test-token" }, user, isLoading: false, error: null, initializationStatus: "ready", callbackStatus: "none", recoveryStatus: "idle", restartAuthentication: vi.fn(), signOut: vi.fn().mockResolvedValue(true), entryFlow: createEntryFlow() } as unknown as AuthContextValue);
 }
 import lessonManifest from "./lesson-manifest.json";
-import { forceAssessmentResult, forceFinalAssessmentResult, PROGRESS_KEY, writeCompletion } from "./lesson-player/course-progress";
 
 type PlayerOptions = {
   events: { onReady: () => void; onStateChange: (event: { data: number }) => void };
@@ -38,9 +41,6 @@ class MockYouTubePlayer {
 }
 
 const REGISTRATION_KEY = "ainm:v1:registration";
-const ORIENTATION_KEY = "ainm:v1:orientation";
-const UNIT_INTRODUCTIONS_KEY = "ainm:v1:unit-introductions";
-const GOD_MODE_KEY = "ainm:dev:god-mode";
 
 function prepareLearner() {
   localStorage.setItem(REGISTRATION_KEY, JSON.stringify({

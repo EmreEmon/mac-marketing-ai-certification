@@ -1,15 +1,20 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render as testingRender, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import type { ReactNode } from "react";
 import UnitAssessment from "./UnitAssessment";
 import { materializeAttempt } from "./assessment-engine";
 import type { AssessmentQuestion } from "./types";
-import { beginAssessmentAttempt, forceAssessmentResult, getUnitAssessmentProgress, submitAssessmentQuestion, updateAssessmentAttempt } from "../lesson-player/course-progress";
+import { LearningTestProvider, testCache } from "../test/learning-cache";
+
+function render(ui: ReactNode) {
+  return testingRender(ui, { wrapper: LearningTestProvider });
+}
 
 const props = { unit: 1, unitName: "Readiness", onExit: vi.fn(), onPassed: vi.fn(), onProgress: vi.fn() };
 
 function prepareQuestion(predicate: (question: AssessmentQuestion) => boolean) {
-  const attempt = beginAssessmentAttempt(1);
+  const attempt = testCache.progress.beginAssessmentAttempt(1);
   const questions = materializeAttempt(attempt);
   const index = questions.findIndex(predicate);
   if (index < 0) throw new Error("Requested question type is missing from attempt.");
@@ -17,9 +22,9 @@ function prepareQuestion(predicate: (question: AssessmentQuestion) => boolean) {
   for (let previousIndex = 0; previousIndex < index; previousIndex += 1) {
     const previous = questions[previousIndex];
     answers[previous.id] = previous.correctOptionIds;
-    updateAssessmentAttempt(1, { answers, currentQuestionIndex: previousIndex });
-    submitAssessmentQuestion(1, previous.id);
-    updateAssessmentAttempt(1, { currentQuestionIndex: previousIndex + 1 });
+    testCache.progress.updateAssessmentAttempt(1, { answers, currentQuestionIndex: previousIndex });
+    testCache.progress.submitAssessmentQuestion(1, previous.id);
+    testCache.progress.updateAssessmentAttempt(1, { currentQuestionIndex: previousIndex + 1 });
   }
   return questions[index];
 }
@@ -35,7 +40,7 @@ async function choose(user: ReturnType<typeof userEvent.setup>, question: Assess
 }
 
 async function completeAttempt(user: ReturnType<typeof userEvent.setup>, correctCount: number) {
-  const attempt = beginAssessmentAttempt(1);
+  const attempt = testCache.progress.beginAssessmentAttempt(1);
   const questions = materializeAttempt(attempt);
   render(<UnitAssessment {...props} />);
   for (let index = 0; index < questions.length; index += 1) {
@@ -79,12 +84,12 @@ describe("UnitAssessment immediate feedback", () => {
     expect(screen.getByRole("status")).toHaveTextContent(question.rationale);
     const selectedInput = document.querySelector(".option-list input:checked");
     expect(selectedInput).toBeDisabled();
-    const before = getUnitAssessmentProgress(1).currentAttempt!.answers[question.id];
+    const before = testCache.progress.getUnitAssessmentProgress(1).currentAttempt!.answers[question.id];
     const different = question.options.find((option) => !question.correctOptionIds.includes(option.id))!;
     const differentText = [...document.querySelectorAll<HTMLElement>(".option-list label > span")]
       .find((element) => element.textContent === different.text)!;
     await user.click(differentText);
-    expect(getUnitAssessmentProgress(1).currentAttempt!.answers[question.id]).toEqual(before);
+    expect(testCache.progress.getUnitAssessmentProgress(1).currentAttempt!.answers[question.id]).toEqual(before);
     await user.click(screen.getByRole("button", { name: "Devam et →" }));
     expect(screen.getByText(/Soru \d \/ 8/)).toBeInTheDocument();
     expect(screen.queryByText(question.question)).not.toBeInTheDocument();
@@ -145,8 +150,8 @@ describe("UnitAssessment immediate feedback", () => {
   });
 
   it("keeps pass results concise without repeating rationales", () => {
-    forceAssessmentResult(1, 6);
-    const attempt = getUnitAssessmentProgress(1).currentAttempt!;
+    testCache.progress.forceAssessmentResult(1, 6);
+    const attempt = testCache.progress.getUnitAssessmentProgress(1).currentAttempt!;
     const rationales = materializeAttempt(attempt).map((question) => question.rationale);
     render(<UnitAssessment {...props} />);
     expect(screen.getByRole("heading", { name: "Ünite tamamlandı" })).toBeInTheDocument();
@@ -155,7 +160,7 @@ describe("UnitAssessment immediate feedback", () => {
   });
 
   it("keeps failed results concise and shows deduplicated remediation", () => {
-    forceAssessmentResult(1, 5);
+    testCache.progress.forceAssessmentResult(1, 5);
     render(<UnitAssessment {...props} />);
     expect(screen.getByRole("heading", { name: "Bir kez daha deneyebilirsin" })).toBeInTheDocument();
     const links = screen.getAllByRole("link");
@@ -175,7 +180,7 @@ describe("UnitAssessment immediate feedback", () => {
     await completeAttempt(userEvent.setup(), 6);
     expect(screen.getByRole("heading", { name: "Ünite tamamlandı" })).toBeInTheDocument();
     expect(screen.getAllByText("6 / 8").length).toBeGreaterThan(0);
-    expect(getUnitAssessmentProgress(1).passed).toBe(true);
+    expect(testCache.progress.getUnitAssessmentProgress(1).passed).toBe(true);
   });
 
   it("disables assessment motion when reduced motion is preferred", () => {

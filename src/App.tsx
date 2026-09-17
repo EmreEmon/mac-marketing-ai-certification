@@ -6,9 +6,11 @@ import UnitAssessment from "./assessment/UnitAssessment";
 import FinalAssessment from "./assessment/FinalAssessment";
 import CompletionPage from "./completion/CompletionPage";
 import { CreditsPage, HelpPage } from "./info/info-pages";
-import { areUnitLessonsComplete, getFinalAssessmentProgress, getProgressCounts, getResumeAction, getUnitAssessmentProgress, hasEnteredLessonBriefing, isFinalAssessmentUnlocked, isUnitAcademicallyComplete, readLearnerState, readProgress, recordFinalRemediationVisit, recordLessonBriefingEntry, type ProgressState } from "./lesson-player/course-progress";
+import type { CourseProgress, ProgressState } from "./lesson-player/course-progress";
+import { useLearningCache } from "./auth/LearningCacheProvider";
 import "./lesson-player/lesson-player.css";
 import "./app.css";
+import AccountActions from "./auth/AccountActions";
 import AuthEntry from "./auth/AuthEntry";
 import { useAuth } from "./auth/AuthProvider";
 import { useLearnerProfile } from "./auth/LearnerProfileProvider";
@@ -44,9 +46,6 @@ type Registration = {
   marketingConsent: boolean;
 };
 
-const ORIENTATION_KEY = "ainm:v1:orientation";
-const UNIT_INTRODUCTIONS_KEY = "ainm:v1:unit-introductions";
-const DEV_GOD_MODE_KEY = import.meta.env.DEV ? "ainm:dev:god-mode" : "";
 const units = lessonManifest.units as Unit[];
 const allLessons = units.flatMap((unit) => unit.lessons);
 type CourseContentUnit = { unit: number; code: string; actionLabelTr: string; taglineTr: string; introTr: string; outcomesTr: string[]; watchForTr: string; lessons: { id: string; title: string; descriptionTr: string }[] };
@@ -76,47 +75,28 @@ function formatDuration(seconds: number) {
   return `${Math.max(1, Math.round(seconds / 60))} dk`;
 }
 
-function isUnitUnlocked(unitNumber: number) {
-  const state = readLearnerState();
-  return units.filter((unit) => unit.unit < unitNumber).every((unit) => isUnitAcademicallyComplete(unit.unit, state));
-}
-
 function isLessonUnlocked(lessonId: string, progress: ProgressState) {
   const index = allLessons.findIndex((lesson) => lesson.id === lessonId);
-  return index <= 0 || allLessons.slice(0, index).every((lesson) => Boolean(progress[lesson.id]));
+  return index >= 0 && (index === 0 || allLessons.slice(0, index).every((lesson) => Boolean(progress[lesson.id])));
 }
 
-function hasCompletedOrientation() {
-  try {
-    return localStorage.getItem(ORIENTATION_KEY) === "complete";
-  } catch {
-    return false;
-  }
-}
-
-function readUnitIntroductions(): number[] {
-  try {
-    const raw = localStorage.getItem(UNIT_INTRODUCTIONS_KEY);
-    const parsed = raw ? JSON.parse(raw) : [];
-    return Array.isArray(parsed) ? parsed.filter((value): value is number => typeof value === "number") : [];
-  } catch {
-    return [];
-  }
-}
-
-function completeUnitIntroduction(unit: number) {
-  const completed = new Set(readUnitIntroductions());
-  completed.add(unit);
-  localStorage.setItem(UNIT_INTRODUCTIONS_KEY, JSON.stringify([...completed]));
-}
-
-function readDevGodMode() {
-  if (!import.meta.env.DEV) return false;
-  try {
-    return localStorage.getItem(DEV_GOD_MODE_KEY) === "1";
-  } catch {
-    return false;
-  }
+function useLocalLearning() {
+  const cache = useLearningCache();
+  const readUnitIntroductions = (): number[] => {
+    try {
+      const value: unknown = JSON.parse(cache.read("unit-introductions") ?? "[]");
+      return Array.isArray(value) ? [...new Set(value.filter((item): item is number => Number.isInteger(item) && item >= 1 && item <= 6))] : [];
+    } catch { return []; }
+  };
+  return {
+    ...cache.progress,
+    cache,
+    isUnitUnlocked: (unitNumber: number) => units.filter(unit => unit.unit < unitNumber).every(unit => cache.progress.isUnitAcademicallyComplete(unit.unit)),
+    hasCompletedOrientation: () => cache.read("orientation") === "complete",
+    readUnitIntroductions,
+    completeUnitIntroduction: (unit: number) => cache.write("unit-introductions", JSON.stringify([...new Set([...readUnitIntroductions(), unit])])),
+    readDevGodMode: () => import.meta.env.DEV && cache.read("god-mode") === "1",
+  };
 }
 
 function useRoute() {
@@ -139,7 +119,7 @@ function go(path: string) {
   scrollToTop();
 }
 
-function resumePath(resume: ReturnType<typeof getResumeAction>) {
+function resumePath(resume: ReturnType<CourseProgress["getResumeAction"]>) {
   if (resume.type === "lesson") return `/lesson/${resume.lessonId}`;
   if (resume.type === "assessment") return `/assessment/${resume.unit}`;
   if (resume.type === "final-assessment") return "/final-assessment";
@@ -156,6 +136,7 @@ function ProgressBar({ value, max }: { value: number; max: number }) {
 }
 
 function PublicHeader({ registration }: { registration: Registration | null }) {
+  const { hasCompletedOrientation, getResumeAction } = useLocalLearning();
   const openProgram = () => {
     if (!registration) return go("/register");
     if (!hasCompletedOrientation()) return go("/introduction");
@@ -165,7 +146,7 @@ function PublicHeader({ registration }: { registration: Registration | null }) {
   return (
     <header className="public-header">
       <button className="brand-button" onClick={() => go("/")} aria-label="Ana sayfa"><Logo /></button>
-      <nav><button className="compact-primary" onClick={openProgram}>{registration ? "Kaldığın yerden devam et" : "Ücretsiz başla"}</button></nav>
+      <nav><AccountActions /><button className="compact-primary" onClick={openProgram}>{registration ? "Kaldığın yerden devam et" : "Ücretsiz başla"}</button></nav>
     </header>
   );
 }
@@ -182,6 +163,7 @@ function PublicFooter() {
 }
 
 function Landing({ registration, authNotice }: { registration: Registration | null; authNotice?: ReactNode }) {
+  const { hasCompletedOrientation, getResumeAction } = useLocalLearning();
   const begin = () => {
     if (!registration) return go("/register");
     if (!hasCompletedOrientation()) return go("/introduction");
@@ -224,16 +206,17 @@ function Landing({ registration, authNotice }: { registration: Registration | nu
 }
 
 function ProgramIntroduction({ registration }: { registration: Registration }) {
+  const { cache } = useLocalLearning();
   const [confirmed, setConfirmed] = useState(false);
   const [error, setError] = useState("");
   const enter = () => {
     if (!confirmed) return setError("Devam etmek için program yapısını okuduğunu onayla.");
-    localStorage.setItem(ORIENTATION_KEY, "complete");
+    cache.write("orientation", "complete");
     go("/course");
   };
   return (
     <main className="entry-screen introduction-screen"><section className="introduction-layout">
-      <header className="introduction-header"><Logo className="entry-logo" /><button className="entry-text-button" onClick={() => go("/")}>Çıkış</button></header>
+      <header className="introduction-header"><Logo className="entry-logo" /><AccountActions /></header>
       <div className="orientation-heading"><span className="entry-eyebrow">BAŞLAMADAN ÖNCE · YAKLAŞIK 2 DAKİKA</span><h1>Hoş geldin, {registration.firstName}</h1><p>Marketing AI Certification (MAC) programına başlamadan önce öğrenme yolculuğunu kısaca tanıyalım.</p></div>
       <div className="orientation-grid">
         <section><span>01 · PROGRAMIN AMACI</span><h2>Bu programda ne yapacaksın?</h2><p>AI’ı yalnızca bir araç olarak değil; pazarlama problemlerini tanımlarken, karar verirken ve yeni çalışma biçimleri tasarlarken kullanmayı öğreneceksin.</p></section>
@@ -249,12 +232,13 @@ function ProgramIntroduction({ registration }: { registration: Registration }) {
 
 function AcademyHeader({ registration, route, godMode, onGodModeChange, onDevMutation }: { registration: Registration; route: string; godMode: boolean; onGodModeChange: (enabled: boolean) => void; onDevMutation: () => void }) {
   const initials = `${registration.firstName.charAt(0)}${registration.lastName.charAt(0)}`.toUpperCase();
-  const currentLessonId = route.startsWith("/lesson/") ? decodeURIComponent(route.split("/")[2] || "") : null;
+  const currentLessonId = route.startsWith("/lesson/") ? (route.split("/")[2] || "") : null;
   const currentUnitNumber = route.startsWith("/unit/") || route.startsWith("/assessment/") || currentLessonId ? Number((currentLessonId || route.split("/")[2] || "").split(".")[0]) : null;
-  return <header className="app-header"><button className="header-brand" onClick={() => go("/course")} aria-label="Program ana sayfası"><Logo /></button><div className="program-title"><span>Marketing AI Certification · MAC</span></div><div className="header-tools">{DevTools && <Suspense fallback={null}><DevTools godMode={godMode} currentLessonId={currentLessonId} currentUnitNumber={currentUnitNumber} finalAssessmentActive={route === "/final-assessment"} onGodModeChange={onGodModeChange} onMutation={onDevMutation} /></Suspense>}<button className="help-button" onClick={() => go("/help")}>Yardım</button><span className="avatar" title={`${registration.firstName} ${registration.lastName}`}>{initials}</span></div></header>;
+  return <header className="app-header"><button className="header-brand" onClick={() => go("/course")} aria-label="Program ana sayfası"><Logo /></button><div className="program-title"><span>Marketing AI Certification · MAC</span></div><div className="header-tools">{DevTools && <Suspense fallback={null}><DevTools godMode={godMode} currentLessonId={currentLessonId} currentUnitNumber={currentUnitNumber} finalAssessmentActive={route === "/final-assessment"} onGodModeChange={onGodModeChange} onMutation={onDevMutation} /></Suspense>}<button className="help-button" onClick={() => go("/help")}>Yardım</button><AccountActions /><span className="avatar" title={`${registration.firstName} ${registration.lastName}`}>{initials}</span></div></header>;
 }
 
 function CurriculumRail({ route, godMode }: { route: string; godMode: boolean }) {
+  const { readProgress, getProgressCounts, isUnitUnlocked } = useLocalLearning();
   const progress = readProgress();
   const counts = getProgressCounts(progress);
   const activeUnit = route.startsWith("/unit/") || route.startsWith("/lesson/") || route.startsWith("/assessment/") ? Number(route.split("/")[2]?.split(".")[0]) : Math.min(6, counts.academicUnitsCompleted + 1);
@@ -292,6 +276,7 @@ function AcademyLayout({ registration, route, godMode, onGodModeChange, onDevMut
 }
 
 function CourseHome({ registration, godMode }: { registration: Registration; godMode: boolean }) {
+  const { readProgress, getProgressCounts, getResumeAction, getFinalAssessmentProgress, getUnitAssessmentProgress, isFinalAssessmentUnlocked, isUnitUnlocked } = useLocalLearning();
   const progress = readProgress();
   const counts = useMemo(() => getProgressCounts(progress), [progress]);
   const resume = getResumeAction();
@@ -311,6 +296,7 @@ function CourseHome({ registration, godMode }: { registration: Registration; god
 }
 
 function UnitPage({ unit, godMode }: { unit: Unit; godMode: boolean }) {
+  const { readProgress, getUnitAssessmentProgress, readUnitIntroductions, completeUnitIntroduction } = useLocalLearning();
   const progress = readProgress();
   const content = contentForUnit(unit.unit);
   const firstLesson = unit.lessons[0];
@@ -365,6 +351,7 @@ function LessonBriefing({ lesson, unit, onContinue }: { lesson: Lesson; unit: Un
 }
 
 function LessonPage({ lesson, onComplete }: { lesson: Lesson; godMode: boolean; onComplete: (lessonId: string) => void }) {
+  const { hasEnteredLessonBriefing, recordLessonBriefingEntry } = useLocalLearning();
   const unitNumber = Number(lesson.id.split(".")[0]);
   const unit = units.find((item) => item.unit === unitNumber)!;
   const lessonIndex = unit.lessons.findIndex((item) => item.id === lesson.id);
@@ -414,11 +401,12 @@ function isKnownLearnerRoute(route: string) {
 }
 
 export default function App() {
+  const { hasCompletedOrientation, cache } = useLocalLearning();
   const route = useRoute();
   const auth = useAuth();
   const authenticated = auth.initializationStatus === "ready" && !auth.isLoading && !auth.error && Boolean(auth.session?.access_token && auth.user && auth.session.user.id === auth.user.id);
   const learner = useLearnerProfile();
-  const profile = authenticated && learner.status === "ready" ? learner.profile : null;
+  const profile = authenticated && learner.status === "ready" && cache.active ? learner.profile : null;
   const registration: Registration | null = profile ? {
     firstName: profile.first_name, lastName: profile.last_name, email: auth.user?.email ?? "",
     status: profile.education_work_status, statusOther: profile.status_other ?? undefined,
@@ -447,34 +435,37 @@ export default function App() {
 // Session boundary sits outside this component so learner effects never run
 // while signed out, initializing, or processing a failed callback.
 function LearnerApp({ route, registration }: { route: string; registration: Registration }) {
+  const { cache, readDevGodMode, readProgress, isUnitUnlocked, areUnitLessonsComplete, isFinalAssessmentUnlocked, readLearnerState, recordFinalRemediationVisit, hasCompletedOrientation } = useLocalLearning();
   const [godMode, setGodMode] = useState(readDevGodMode);
   const [devRevision, setDevRevision] = useState(0);
   const [, setProgressRevision] = useState(0);
   const handleLessonComplete = useCallback(() => setProgressRevision((value) => value + 1), []);
   const godModeActive = import.meta.env.DEV && godMode;
-  useEffect(() => {
-    if (!import.meta.env.DEV || godModeActive || !registration) return;
-    const progress = readProgress();
-    const unitNumber = route.startsWith("/unit/") || route.startsWith("/assessment/") ? Number(route.split("/")[2]) : null;
-    const lessonId = route.startsWith("/lesson/") ? decodeURIComponent(route.split("/")[2] || "") : null;
-    const assessmentLocked = route.startsWith("/assessment/") && unitNumber && !areUnitLessonsComplete(unitNumber, progress);
-    const finalAssessmentLocked = route === "/final-assessment" && !isFinalAssessmentUnlocked();
-    const completionLocked = route === "/completion" && !readLearnerState().certificateEligible;
-    if ((unitNumber && !isUnitUnlocked(unitNumber)) || assessmentLocked || finalAssessmentLocked || completionLocked || (lessonId && !isLessonUnlocked(lessonId, progress))) go("/course");
-  }, [devRevision, godModeActive, registration, route]);
-  useEffect(() => {
-    if (!route.startsWith("/lesson/")) return;
-    const lessonId = decodeURIComponent(route.split("/")[2] || "");
-    recordFinalRemediationVisit(lessonId);
-  }, [route]);
-  if (route === "/introduction") return <ProgramIntroduction registration={registration} />;
-  if (!godModeActive && !hasCompletedOrientation()) return <ProgramIntroduction registration={registration} />;
-  let content: ReactNode = <CourseHome registration={registration} godMode={godModeActive} />;
   const progress = readProgress();
-  if (route.startsWith("/unit/")) { const unit = units.find((item) => item.unit === Number(route.split("/")[2])); if (unit && (godModeActive || isUnitUnlocked(unit.unit))) content = <UnitPage unit={unit} godMode={godModeActive} />; }
-  else if (route.startsWith("/lesson/")) { const lesson = allLessons.find((item) => item.id === decodeURIComponent(route.split("/")[2] || "")); if (lesson && (godModeActive || isLessonUnlocked(lesson.id, progress))) content = <LessonPage lesson={lesson} godMode={godModeActive} onComplete={handleLessonComplete} />; }
-  else if (route.startsWith("/assessment/")) { const unit = units.find((item) => item.unit === Number(route.split("/")[2])); if (unit && (godModeActive || (isUnitUnlocked(unit.unit) && areUnitLessonsComplete(unit.unit, progress)))) content = <UnitAssessment unit={unit.unit} unitName={unit.name} onExit={() => go(`/unit/${unit.unit}`)} onPassed={() => go(unit.unit < 6 ? `/unit/${unit.unit + 1}` : "/final-assessment")} onProgress={() => setProgressRevision((value) => value + 1)} />; }
-  else if (route === "/final-assessment" && (godModeActive || isFinalAssessmentUnlocked())) content = <FinalAssessment onExit={() => go("/course")} onPassed={() => go("/completion")} onProgress={() => setProgressRevision((value) => value + 1)} />;
-  else if (route === "/completion") { const state = readLearnerState(); if (state.certificateEligible) content = <CompletionPage learnerName={registration.firstName} finalScore={state.finalAssessment.latestScore} units={units.map((unit) => ({ unit: unit.unit, name: unit.name }))} onViewCourse={() => go("/course")} onViewFinalResult={() => go("/final-assessment")} />; }
-  return <AcademyLayout key={devRevision} registration={registration} route={route} godMode={godModeActive} onGodModeChange={setGodMode} onDevMutation={() => setDevRevision((value) => value + 1)}>{content}</AcademyLayout>;
+  const unitNumber = route.startsWith("/unit/") || route.startsWith("/assessment/") ? Number(route.split("/")[2]) : null;
+  const lessonId = route.startsWith("/lesson/") ? route.split("/")[2] : null;
+  const academicLocked = !godModeActive && Boolean(
+    (unitNumber && !isUnitUnlocked(unitNumber)) ||
+    (route.startsWith("/assessment/") && unitNumber && !areUnitLessonsComplete(unitNumber, progress)) ||
+    (route === "/final-assessment" && !isFinalAssessmentUnlocked()) ||
+    (lessonId && (!isLessonUnlocked(lessonId, progress) || !isUnitUnlocked(Number(lessonId.split(".")[0]))))
+  );
+  // Resolve access synchronously, before any learner component/effect mounts.
+  // Development shortcuts only relax academic locks, never enrollment or identity.
+  const effectiveRoute = route === "/introduction" || (!godModeActive && !hasCompletedOrientation())
+    ? "/introduction"
+    : academicLocked || (route === "/completion" && !readLearnerState().certificateEligible) ? "/course" : route;
+  useEffect(() => { if (cache.active && effectiveRoute !== route) go(effectiveRoute); }, [cache, effectiveRoute, route]);
+  useEffect(() => {
+    if (cache.active && effectiveRoute === route && effectiveRoute.startsWith("/lesson/")) recordFinalRemediationVisit(effectiveRoute.split("/")[2]);
+  }, [cache, effectiveRoute, recordFinalRemediationVisit, route]);
+  if (effectiveRoute === "/introduction") return <ProgramIntroduction registration={registration} />;
+  const displayRoute = effectiveRoute;
+  let content: ReactNode = <CourseHome registration={registration} godMode={godModeActive} />;
+  if (displayRoute.startsWith("/unit/")) { const unit = units.find((item) => item.unit === Number(displayRoute.split("/")[2])); if (unit && (godModeActive || isUnitUnlocked(unit.unit))) content = <UnitPage key={unit.unit} unit={unit} godMode={godModeActive} />; }
+  else if (displayRoute.startsWith("/lesson/")) { const lesson = allLessons.find((item) => item.id === (displayRoute.split("/")[2] || "")); if (lesson && (godModeActive || isLessonUnlocked(lesson.id, progress))) content = <LessonPage key={lesson.id} lesson={lesson} godMode={godModeActive} onComplete={handleLessonComplete} />; }
+  else if (displayRoute.startsWith("/assessment/")) { const unit = units.find((item) => item.unit === Number(displayRoute.split("/")[2])); if (unit && (godModeActive || (isUnitUnlocked(unit.unit) && areUnitLessonsComplete(unit.unit, progress)))) content = <UnitAssessment key={unit.unit} unit={unit.unit} unitName={unit.name} onExit={() => go(`/unit/${unit.unit}`)} onPassed={() => go(unit.unit < 6 ? `/unit/${unit.unit + 1}` : "/final-assessment")} onProgress={() => setProgressRevision((value) => value + 1)} />; }
+  else if (displayRoute === "/final-assessment" && (godModeActive || isFinalAssessmentUnlocked())) content = <FinalAssessment onExit={() => go("/course")} onPassed={() => go("/completion")} onProgress={() => setProgressRevision((value) => value + 1)} />;
+  else if (displayRoute === "/completion") { const state = readLearnerState(); if (state.certificateEligible) content = <CompletionPage learnerName={registration.firstName} finalScore={state.finalAssessment.latestScore} units={units.map((unit) => ({ unit: unit.unit, name: unit.name }))} onViewCourse={() => go("/course")} onViewFinalResult={() => go("/final-assessment")} />; }
+  return <AcademyLayout key={devRevision} registration={registration} route={displayRoute} godMode={godModeActive} onGodModeChange={setGodMode} onDevMutation={() => setDevRevision((value) => value + 1)}>{content}</AcademyLayout>;
 }

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { isAnswerComplete, isAnswerCorrect, materializeAttempt, scoreAttempt } from "./assessment-engine";
 import type { AssessmentQuestion, StableOptionId, StoredAssessmentAttempt } from "./types";
-import { beginAssessmentAttempt, getUnitAssessmentProgress, submitAssessmentAttempt, submitAssessmentQuestion, updateAssessmentAttempt } from "../lesson-player/course-progress";
+import { useLearningCache } from "../auth/LearningCacheProvider";
 import "./assessment.css";
 
 type Props = { unit: number; unitName: string; onExit: () => void; onPassed: () => void; onProgress: () => void };
@@ -18,6 +18,13 @@ function useReducedMotion() {
 }
 
 export default function UnitAssessment({ unit, unitName, onExit, onPassed, onProgress }: Props) {
+  const { progress: {
+    beginAssessmentAttempt,
+    getUnitAssessmentProgress,
+    submitAssessmentAttempt,
+    submitAssessmentQuestion,
+    updateAssessmentAttempt,
+  } } = useLearningCache();
   const initialProgress = getUnitAssessmentProgress(unit);
   const [attempt, setAttempt] = useState<StoredAssessmentAttempt | null>(() => initialProgress.currentAttempt ?? null);
   const [screen, setScreen] = useState<"intro" | "questions" | "results">(() => initialProgress.currentAttempt?.submittedAt ? "results" : initialProgress.currentAttempt ? "questions" : "intro");

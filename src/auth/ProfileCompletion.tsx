@@ -1,4 +1,6 @@
 import { FormEvent, useEffect, useRef, useState, type ReactNode } from 'react'
+import AccountActions from './AccountActions'
+import { useLearningCache } from './LearningCacheProvider'
 import { useAuth } from './AuthProvider'
 import {
   useLearnerProfile,
@@ -19,11 +21,12 @@ function characterCount(value: string) {
   return Array.from(value).length
 }
 
-function ProfileShell({ children }: { children: ReactNode }) {
+function ProfileShell({ children, showAccountAction = true }: { children: ReactNode; showAccountAction?: boolean }) {
   return <main className="auth-page"><div className="auth-shell">
     <a className="back-home" href="#/">← Programa dön</a>
     <img className="brand-logo auth-logo" src="/mma-academy-logo.png" alt="MMA Academy MEA" />
     {children}
+    {showAccountAction && <AccountActions />}
     <nav className="auth-public-links" aria-label="Genel sayfalar"><a href="#/help">Yardım</a><a href="#/credits">Teşekkür ve Proje Ekibi</a></nav>
   </div></main>
 }
@@ -31,12 +34,14 @@ function ProfileShell({ children }: { children: ReactNode }) {
 export default function ProfileCompletion() {
   const { user } = useAuth()
   const learnerProfile = useLearnerProfile()
+  const cache = useLearningCache()
   const identity = user?.id ?? 'absent'
-  return <ProfileCompletionForIdentity key={identity} userEmail={user?.email ?? ''} {...learnerProfile} />
+  return <ProfileCompletionForIdentity key={identity} userEmail={user?.email ?? ''} localOrientation={cache.read('orientation') === 'complete'} {...learnerProfile} />
 }
 
 function ProfileCompletionForIdentity({
   userEmail,
+  localOrientation,
   status,
   profile,
   enrollment,
@@ -45,7 +50,7 @@ function ProfileCompletionForIdentity({
   submit,
   retry,
   signOut,
-}: LearnerProfileContextValue & { userEmail: string }) {
+}: LearnerProfileContextValue & { userEmail: string; localOrientation: boolean }) {
   const [firstName, setFirstName] = useState('')
   const [lastName, setLastName] = useState('')
   const [educationStatus, setEducationStatus] = useState<EducationWorkStatus | ''>('')
@@ -77,7 +82,7 @@ function ProfileCompletionForIdentity({
   }
 
   if (status === 'error') {
-    return <ProfileShell><section className="auth-card auth-entry">
+    return <ProfileShell showAccountAction={false}><section className="auth-card auth-entry">
       <span className="entry-eyebrow">MARKETING AI CERTIFICATION</span>
       <h1>Profilin yüklenemedi</h1>
       <p className="form-error" role="alert">{error ?? 'Profil bilgilerin şu anda kontrol edilemiyor. Lütfen yeniden dene.'}</p>
@@ -87,12 +92,13 @@ function ProfileCompletionForIdentity({
   }
 
   if (status === 'ready') {
-    const destination = enrollment?.orientation_completed ? '#/course' : '#/introduction'
+    const orientationComplete = localOrientation || enrollment?.orientation_completed
+    const destination = orientationComplete ? '#/course' : '#/introduction'
     return <ProfileShell><section className="auth-card auth-entry">
       <span className="entry-eyebrow">KAYIT TAMAMLANDI</span>
       <h1>Programa hazırsın</h1>
       <p>Profilin ve aktif MAC kaydın sunucudan doğrulandı.</p>
-      <a className="entry-primary" href={destination}>{enrollment?.orientation_completed ? 'Programa devam et →' : 'Program tanıtımına geç →'}</a>
+      <a className="entry-primary" href={destination}>{orientationComplete ? 'Programa devam et →' : 'Program tanıtımına geç →'}</a>
     </section></ProfileShell>
   }
 

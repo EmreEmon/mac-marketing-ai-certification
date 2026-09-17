@@ -1,9 +1,13 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render as testingRender, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { StrictMode } from "react";
+import { StrictMode, type ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import LessonPlayer from "./LessonPlayer";
-import { PROGRESS_KEY } from "./course-progress";
+import { LearningTestProvider, TEST_PROGRESS_KEY, testCache } from "../test/learning-cache";
+
+function render(ui: ReactNode) {
+  return testingRender(ui, { wrapper: LearningTestProvider });
+}
 
 type PlayerOptions = {
   videoId: string;
@@ -109,7 +113,7 @@ describe("LessonPlayer Phase D regression", () => {
     expect(screen.getByRole("heading", { name: "Ders tamamlandı" })).toHaveFocus();
     expect(screen.getByText("Bu dersi tamamladınız.")).toBeInTheDocument();
     expect(onComplete).toHaveBeenCalledTimes(1);
-    expect(JSON.parse(localStorage.getItem(PROGRESS_KEY) ?? "{}").lessons).toHaveProperty("1.1");
+    expect(testCache.progress.readProgress()).toHaveProperty("1.1");
 
     act(() => player.play());
     tick(player, 902);
@@ -180,7 +184,7 @@ describe("LessonPlayer Phase D regression", () => {
 
     act(() => player.play());
     tick(player, 901);
-    const saved = localStorage.getItem(PROGRESS_KEY);
+    const saved = localStorage.getItem(TEST_PROGRESS_KEY);
     expect(onComplete).toHaveBeenCalledTimes(1);
 
     fireEvent.click(screen.getByRole("button", { name: "Tekrar izle" }));
@@ -188,13 +192,13 @@ describe("LessonPlayer Phase D regression", () => {
     expect(screen.getByText("00:00 / 07:00")).toBeInTheDocument();
     expect(player.seekTo).toHaveBeenLastCalledWith(481, true);
     expect(player.playVideo).toHaveBeenCalledTimes(1);
-    expect(localStorage.getItem(PROGRESS_KEY)).toBe(saved);
+    expect(localStorage.getItem(TEST_PROGRESS_KEY)).toBe(saved);
 
     act(() => player.play());
     tick(player, 901);
     expect(screen.getByRole("heading", { name: "Ders tamamlandı" })).toBeInTheDocument();
     expect(onComplete).toHaveBeenCalledTimes(1);
-    expect(localStorage.getItem(PROGRESS_KEY)).toBe(saved);
+    expect(localStorage.getItem(TEST_PROGRESS_KEY)).toBe(saved);
   });
 
   it("requires an explicit next action and hides it on the final lesson", () => {
@@ -209,7 +213,7 @@ describe("LessonPlayer Phase D regression", () => {
     expect(onNext).toHaveBeenCalledTimes(1);
 
     first.unmount();
-    localStorage.setItem(PROGRESS_KEY, JSON.stringify({ "6.5": { completedAt: "2026-08-23T00:00:00.000Z" } }));
+    testCache.progress.writeCompletion("6.5");
     render(<LessonPlayer lessonId="6.5" />);
     player = latestPlayer();
     act(() => player.ready());
@@ -254,7 +258,7 @@ describe("LessonPlayer Phase D regression", () => {
   });
 
   it("keeps replay disabled until a previously completed lesson player is ready", () => {
-    localStorage.setItem(PROGRESS_KEY, JSON.stringify({ "1.1": { completedAt: "2026-08-23T00:00:00.000Z" } }));
+    testCache.progress.writeCompletion("1.1");
     render(<LessonPlayer lessonId="1.1" />);
     const player = latestPlayer();
     const replay = screen.getByRole("button", { name: "Tekrar izle" });
@@ -266,7 +270,7 @@ describe("LessonPlayer Phase D regression", () => {
 
   it("survives Strict Mode effect replay without duplicate completion", () => {
     const onComplete = vi.fn();
-    const view = render(<StrictMode><LessonPlayer lessonId="1.1" onComplete={onComplete} /></StrictMode>);
+    const view = testingRender(<StrictMode><LearningTestProvider><LessonPlayer lessonId="1.1" onComplete={onComplete} /></LearningTestProvider></StrictMode>);
     expect(MockYouTubePlayer.instances.length).toBeGreaterThanOrEqual(2);
     for (const stalePlayer of MockYouTubePlayer.instances.slice(0, -1)) {
       expect(stalePlayer.destroy).toHaveBeenCalledTimes(1);

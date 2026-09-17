@@ -17,7 +17,7 @@ async function flush() { await act(async () => { await Promise.resolve(); await 
 
 beforeEach(() => {
   window.history.replaceState(null, '', '/mac/?next=https://evil.test#/register')
-  context = { session: null, user: null, isLoading: false, error: null, initializationStatus: 'ready', callbackStatus: 'none', recoveryStatus: 'idle', restartAuthentication: vi.fn(), entryFlow: createEntryFlow() }
+  context = { session: null, user: null, isLoading: false, error: null, initializationStatus: 'ready', callbackStatus: 'none', recoveryStatus: 'idle', signOut: vi.fn().mockResolvedValue(true), restartAuthentication: vi.fn(), entryFlow: createEntryFlow() }
   useAuthMock.mockImplementation(() => context)
   oauth.mockReset().mockResolvedValue({ data: { provider: 'google', url: 'https://provider.example.test' }, error: null })
   otp.mockReset().mockResolvedValue({ data: { user: null, session: null }, error: null })

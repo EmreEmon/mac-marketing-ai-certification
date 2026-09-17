@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Session } from '@supabase/supabase-js'
 import App from './App'
 import { AuthProvider, useAuth } from './auth/AuthProvider'
+import { LearningCacheProvider } from './auth/LearningCacheProvider'
 import { LearnerProfileProvider } from './auth/LearnerProfileProvider'
 
 const auth = { initialize: vi.fn(), getSession: vi.fn(), signOut: vi.fn(), onAuthStateChange: vi.fn(), signInWithOAuth: vi.fn(), signInWithOtp: vi.fn() }
@@ -15,7 +16,7 @@ function Probe() {
   const { isLoading } = useAuth()
   return <span data-testid="auth-loading">{String(isLoading)}</span>
 }
-function renderApp() { return render(<AuthProvider><LearnerProfileProvider><App /></LearnerProfileProvider><Probe /></AuthProvider>) }
+function renderApp() { return render(<AuthProvider><LearnerProfileProvider><LearningCacheProvider><App /></LearningCacheProvider></LearnerProfileProvider><Probe /></AuthProvider>) }
 async function ready() { await waitFor(() => expect(screen.getByTestId('auth-loading')).toHaveTextContent('false')) }
 function seedLegacy() {
   localStorage.setItem('ainm:v1:registration', JSON.stringify(registered))
@@ -256,6 +257,25 @@ describe('Checkpoint A public and session boundaries', () => {
     expect(await screen.findByRole('heading', { name: 'Profilini tamamla' })).toBeInTheDocument()
     expect(write).not.toHaveBeenCalled()
     expect(localStorage.getItem('ainm:v1:registration')).toBeNull()
+  })
+
+  it('keeps public Help available while explicit sign-out is pending and confirms account entry afterward', async () => {
+    window.history.replaceState(null, '', '/#/help')
+    auth.getSession.mockResolvedValue({ data: { session: currentSession }, error: null })
+    let finishSignOut!: (value: { error: null }) => void
+    auth.signOut.mockReturnValue(new Promise(resolve => { finishSignOut = resolve }))
+    renderApp()
+    await ready()
+    fireEvent.click(screen.getByRole('button', { name: 'Oturumu kapat' }))
+    expect(screen.getByRole('heading', { name: 'Bir sorun mu yaşıyorsun?' })).toBeInTheDocument()
+    expect(screen.getByLabelText('Ad Soyad')).toHaveValue('')
+    expect(screen.getByLabelText('E-posta')).toHaveValue('')
+    expect(screen.queryByText('real@example.test')).not.toBeInTheDocument()
+    await waitFor(() => expect(auth.signOut).toHaveBeenCalledWith({ scope: 'local' }))
+    auth.getSession.mockResolvedValue({ data: { session: null }, error: null })
+    await act(async () => finishSignOut({ error: null }))
+    await waitFor(() => expect(window.location.hash).toBe('#/register'))
+    expect(await screen.findByRole('button', { name: 'Google ile devam et' })).toBeInTheDocument()
   })
 
   it('uses current Auth identity on public Help instead of legacy registration identity', async () => {

@@ -98,7 +98,7 @@ export default function AuthEntry() {
     <section className="auth-card auth-entry" aria-labelledby="auth-entry-title">
       <span className="entry-eyebrow">MARKETING AI CERTIFICATION</span>
       <h1 id="auth-entry-title">Programa giriş</h1>
-      {auth.isLoading ? <p role="status">{auth.callbackStatus === 'pending' ? 'Giriş bağlantınız doğrulanıyor…' : 'Oturumunuz yükleniyor…'}</p>
+      {auth.isLoading ? <p role="status">{auth.callbackStatus === 'pending' ? 'Giriş bağlantınız doğrulanıyor…' : auth.recoveryStatus === 'pending' ? 'Oturumunuz kapatılıyor…' : 'Oturumunuz yükleniyor…'}</p>
         : auth.error ? <>
           <p className="form-error" role="alert">{auth.error}</p>
           {auth.recoveryStatus === 'pending' ? <p role="status">Önceki oturum kapatılıyor…</p>

@@ -46,7 +46,6 @@ const LearnerProfileContext = createContext<LearnerProfileContextValue | undefin
 const readError = 'Profil ve kayıt bilgileriniz yüklenemedi. Lütfen yeniden deneyin.'
 const registrationError = 'Kaydınız tamamlanamadı. Lütfen bilgilerinizi kontrol edip yeniden deneyin.'
 const confirmationError = 'Kaydınız sunucuda doğrulanamadı. Lütfen yeniden deneyin.'
-const signOutError = 'Oturum kapatılamadı. Lütfen yeniden deneyin.'
 
 function isCompleteProfile(profile: LearnerProfile | null): profile is LearnerProfile {
   if (!profile) return false
@@ -80,7 +79,15 @@ function resolvedStatus(
 }
 
 export function LearnerProfileProvider({ children }: { children: ReactNode }) {
-  const { session, user, isLoading: authLoading, error: authError, initializationStatus, callbackStatus } = useAuth()
+  const {
+    session,
+    user,
+    isLoading: authLoading,
+    error: authError,
+    initializationStatus,
+    callbackStatus,
+    signOut: signOutAuth,
+  } = useAuth()
   const authResolved = !authLoading && !authError && initializationStatus === 'ready' &&
     callbackStatus !== 'pending' && callbackStatus !== 'failed'
   const accessToken = authResolved && user && session?.user.id === user.id && session.access_token
@@ -303,22 +310,8 @@ export function LearnerProfileProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const signOut = useCallback(async () => {
-    const expectedUserId = identityRef.current
-    if (!expectedUserId) return
-    try {
-      clientModuleRef.current ??= import('../lib/supabase')
-      const { supabase } = await clientModuleRef.current
-      if (identityRef.current !== expectedUserId) return
-      const result = await supabase.auth.signOut({ scope: 'local' })
-      if (identityRef.current === expectedUserId && result.error) {
-        setState(previous => ({ ...previous, error: signOutError }))
-      }
-    } catch {
-      if (identityRef.current === expectedUserId) {
-        setState(previous => ({ ...previous, error: signOutError }))
-      }
-    }
-  }, [])
+    await signOutAuth()
+  }, [signOutAuth])
 
   const matchesCurrentIdentity = state.userId === userId
   const value: LearnerProfileContextValue = {

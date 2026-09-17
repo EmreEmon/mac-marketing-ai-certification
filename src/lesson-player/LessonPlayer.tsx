@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import lessonManifest from "./lesson-manifest.json";
-import { readProgress, writeCompletion, type ProgressState } from "./course-progress";
+import type { ProgressState } from "./course-progress";
+import { useLearningCache } from "../auth/LearningCacheProvider";
 
 declare global {
   interface Window {
@@ -83,6 +84,7 @@ export default function LessonPlayer({
   onNext,
   nextLabel = "Sonraki derse geç",
 }: LessonPlayerProps) {
+  const { progress: { readProgress, writeCompletion } } = useLearningCache();
   const lesson = useMemo(
     () => PROGRAM_LESSONS.find((item) => item.id === lessonId) ?? null,
     [lessonId],
@@ -146,7 +148,7 @@ export default function LessonPlayer({
     setComplete(alreadyComplete);
     setElapsedLessonTime(alreadyComplete ? lessonTimeline.totalDuration : 0);
     setEndingSoon(false);
-  }, [lesson, lessonTimeline.totalDuration]);
+  }, [lesson, lessonTimeline.totalDuration, readProgress]);
 
   const stopPolling = useCallback(() => {
     if (timerRef.current !== null) {
@@ -166,7 +168,7 @@ export default function LessonPlayer({
     setProgress(nextProgress);
     window.dispatchEvent(new CustomEvent("ainm:progress-changed", { detail: { lessonId: lesson.id } }));
     onComplete?.(lesson.id);
-  }, [lesson, lessonTimeline.totalDuration, onComplete]);
+  }, [lesson, lessonTimeline.totalDuration, onComplete, writeCompletion]);
 
   const startPolling = useCallback(() => {
     if (!lesson) return;

@@ -1,12 +1,19 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { FINAL_ASSESSMENT_SIZE, FINAL_PASSING_SCORE, isAnswerComplete, materializeAttempt } from "./assessment-engine";
 import type { AssessmentQuestion, StableOptionId, StoredFinalAssessmentAttempt } from "./types";
-import { beginFinalAssessmentAttempt, getFinalAssessmentProgress, isFinalRemediationComplete, submitFinalAssessmentAttempt, updateFinalAssessmentAttempt } from "../lesson-player/course-progress";
+import { useLearningCache } from "../auth/LearningCacheProvider";
 import "./assessment.css";
 
 type Props = { onExit: () => void; onPassed: () => void; onProgress: () => void };
 
 export default function FinalAssessment({ onExit, onPassed, onProgress }: Props) {
+  const { progress: {
+    beginFinalAssessmentAttempt,
+    getFinalAssessmentProgress,
+    isFinalRemediationComplete,
+    submitFinalAssessmentAttempt,
+    updateFinalAssessmentAttempt,
+  } } = useLearningCache();
   const initialProgress = getFinalAssessmentProgress();
   const [attempt, setAttempt] = useState<StoredFinalAssessmentAttempt | null>(() => initialProgress.currentAttempt ?? null);
   const [screen, setScreen] = useState<"intro" | "questions" | "results">(() => initialProgress.currentAttempt?.submittedAt || initialProgress.passed ? "results" : initialProgress.currentAttempt ? "questions" : "intro");

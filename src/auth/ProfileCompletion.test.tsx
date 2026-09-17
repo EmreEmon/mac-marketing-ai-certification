@@ -15,7 +15,7 @@ const { useAuthMock, useLearnerProfileMock } = vi.hoisted(() => ({
 }))
 
 vi.mock('./AuthProvider', () => ({ useAuth: useAuthMock }))
-vi.mock('./LearnerProfileProvider', () => ({ useLearnerProfile: useLearnerProfileMock }))
+vi.mock('./LearnerProfileProvider', async importOriginal => ({ ...await importOriginal<typeof import('./LearnerProfileProvider')>(), useLearnerProfile: useLearnerProfileMock }))
 
 const profile = {
   id: 'user-a',
@@ -72,6 +72,7 @@ beforeEach(() => {
     initializationStatus: 'ready',
     callbackStatus: 'none',
     recoveryStatus: 'idle',
+    signOut: vi.fn().mockResolvedValue(true),
     restartAuthentication: vi.fn(),
     entryFlow: {} as AuthContextValue['entryFlow'],
   }

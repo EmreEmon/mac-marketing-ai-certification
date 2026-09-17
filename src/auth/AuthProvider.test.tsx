@@ -31,6 +31,7 @@ function Consumer() {
     <p data-testid="recovery">{auth.recoveryStatus}</p>
     {auth.error && <p role="alert">{auth.error}</p>}
     <button onClick={auth.restartAuthentication}>Restart</button>
+    <button onClick={() => { void auth.signOut() }}>Sign out</button>
   </div>
 }
 function renderProvider(strict = false) {
@@ -158,6 +159,126 @@ describe('AuthProvider', () => {
     await act(async () => init.resolve({ error: null }))
     expect(auth.getSession).not.toHaveBeenCalled()
     expect(activeSubscriptions.size).toBe(0)
+  })
+})
+
+describe('central local sign-out', () => {
+  it('blocks the authenticated identity immediately and admits signed-out state only after null-session confirmation', async () => {
+    const pending = deferred<{ error: null }>()
+    auth.getSession
+      .mockResolvedValueOnce({ data: { session: sessionFor('account-a') }, error: null })
+      .mockResolvedValue({ data: { session: null }, error: null })
+    auth.signOut.mockReturnValue(pending.promise)
+    renderProvider()
+    await ready()
+    expect(screen.getByTestId('children')).toHaveTextContent('user: account-a')
+    const current: AuthContextValue = renderObserver.mock.lastCall![0]
+
+    let result!: Promise<boolean>
+    act(() => { result = current.signOut() })
+    expect(screen.getByTestId('children')).toHaveTextContent('user: none')
+    expect(screen.getByTestId('loading')).toHaveTextContent('true')
+    expect(screen.getByTestId('initialization')).toHaveTextContent('loading')
+    expect(screen.getByTestId('recovery')).toHaveTextContent('pending')
+    expect(auth.getSession).toHaveBeenCalledTimes(1)
+
+    await act(async () => pending.resolve({ error: null }))
+    await expect(result).resolves.toBe(true)
+    expect(auth.signOut).toHaveBeenCalledExactlyOnceWith({ scope: 'local' })
+    expect(auth.getSession).toHaveBeenCalledTimes(2)
+    expect(screen.getByTestId('children')).toHaveTextContent('user: none')
+    expect(screen.getByTestId('loading')).toHaveTextContent('false')
+    expect(screen.getByTestId('initialization')).toHaveTextContent('ready')
+    expect(screen.getByTestId('recovery')).toHaveTextContent('idle')
+  })
+
+  it('keeps admission blocked on failed confirmation and retries through restartAuthentication', async () => {
+    auth.getSession
+      .mockResolvedValueOnce({ data: { session: sessionFor('account-a') }, error: null })
+      .mockResolvedValueOnce({ data: { session: sessionFor('account-a') }, error: null })
+      .mockResolvedValue({ data: { session: null }, error: null })
+    auth.signOut.mockResolvedValue({ error: new Error('private sign-out detail') })
+    renderProvider()
+    await ready()
+    const current: AuthContextValue = renderObserver.mock.lastCall![0]
+
+    await act(async () => { await expect(current.signOut()).resolves.toBe(false) })
+    expect(screen.getByTestId('children')).toHaveTextContent('user: none')
+    expect(screen.getByTestId('initialization')).toHaveTextContent('error')
+    expect(screen.getByTestId('recovery')).toHaveTextContent('blocked')
+    expect(screen.getByRole('alert')).toHaveTextContent('Oturum kapatılamadı')
+    expect(screen.getByRole('alert')).not.toHaveTextContent('private')
+
+    auth.signOut.mockResolvedValue({ error: null })
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Restart' })))
+    await ready()
+    expect(auth.signOut).toHaveBeenCalledTimes(2)
+    expect(auth.getSession).toHaveBeenCalledTimes(3)
+    expect(screen.getByTestId('children')).toHaveTextContent('user: none')
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+
+  it('does not sign out a newer account that arrives while a failed sign-out awaits retry', async () => {
+    auth.getSession.mockResolvedValue({ data: { session: sessionFor('account-a') }, error: null })
+    auth.signOut.mockResolvedValue({ error: new Error('failure') })
+    renderProvider()
+    await ready()
+    const current: AuthContextValue = renderObserver.mock.lastCall![0]
+    await act(async () => { await current.signOut() })
+    expect(screen.getByTestId('recovery')).toHaveTextContent('blocked')
+    act(() => authCallback?.('SIGNED_IN', sessionFor('account-b')))
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Restart' })))
+    expect(auth.signOut).toHaveBeenCalledTimes(1)
+    expect(screen.getByTestId('children')).toHaveTextContent('user: account-b')
+    expect(screen.getByTestId('initialization')).toHaveTextContent('ready')
+  })
+
+  it('does not overwrite a newer sign-in event with stale sign-out confirmation', async () => {
+    const confirmation = deferred<{ data: { session: null }; error: null }>()
+    auth.getSession.mockResolvedValueOnce({ data: { session: sessionFor('account-a') }, error: null }).mockReturnValueOnce(confirmation.promise)
+    auth.signOut.mockResolvedValue({ error: null })
+    renderProvider()
+    await ready()
+    const current: AuthContextValue = renderObserver.mock.lastCall![0]
+    let result!: Promise<boolean>
+    act(() => { result = current.signOut() })
+    await waitFor(() => expect(auth.getSession).toHaveBeenCalledTimes(2))
+    act(() => authCallback?.('SIGNED_IN', sessionFor('account-b')))
+    await act(async () => confirmation.resolve({ data: { session: null }, error: null }))
+    await expect(result).resolves.toBe(false)
+    expect(screen.getByTestId('children')).toHaveTextContent('user: account-b')
+  })
+
+  it('does not bypass pending initialization through sign-out', async () => {
+    auth.initialize.mockReturnValue(new Promise(() => undefined))
+    renderProvider()
+    await waitFor(() => expect(auth.initialize).toHaveBeenCalled())
+    const current: AuthContextValue = renderObserver.mock.lastCall![0]
+    await expect(current.signOut()).resolves.toBe(false)
+    expect(screen.getByTestId('loading')).toHaveTextContent('true')
+    expect(auth.signOut).not.toHaveBeenCalled()
+  })
+
+  it('does not let Account A completion clear a newer Account B session', async () => {
+    const pending = deferred<{ error: null }>()
+    auth.getSession
+      .mockResolvedValueOnce({ data: { session: sessionFor('account-a') }, error: null })
+      .mockResolvedValue({ data: { session: sessionFor('account-b') }, error: null })
+    auth.signOut.mockReturnValue(pending.promise)
+    renderProvider()
+    await ready()
+    const current: AuthContextValue = renderObserver.mock.lastCall![0]
+    let result!: Promise<boolean>
+    act(() => { result = current.signOut() })
+    expect(screen.getByTestId('children')).toHaveTextContent('user: none')
+
+    act(() => authCallback?.('SIGNED_IN', sessionFor('account-b')))
+    expect(screen.getByTestId('children')).toHaveTextContent('user: none')
+    await act(async () => pending.resolve({ error: null }))
+    await expect(result).resolves.toBe(false)
+    expect(screen.getByTestId('children')).toHaveTextContent('user: account-b')
+    expect(screen.getByTestId('initialization')).toHaveTextContent('ready')
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 })
 

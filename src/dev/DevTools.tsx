@@ -1,12 +1,8 @@
 import { useEffect, useState } from "react";
 import lessonManifest from "../lesson-manifest.json";
-import { beginAssessmentAttempt, forceAssessmentResult, forceFinalAssessmentResult, getFinalAssessmentProgress, getUnitAssessmentProgress, PROGRESS_KEY, recordFinalRemediationVisit, resetFinalAssessment, resetUnitAssessment, writeCompletion } from "../lesson-player/course-progress";
 import { materializeAttempt } from "../assessment/assessment-engine";
+import { useLearningCache } from "../auth/LearningCacheProvider";
 import "./dev-tools.css";
-
-const GOD_MODE_KEY = "ainm:dev:god-mode";
-const ORIENTATION_KEY = "ainm:v1:orientation";
-const UNIT_INTRODUCTIONS_KEY = "ainm:v1:unit-introductions";
 
 type DevToolsProps = {
   godMode: boolean;
@@ -29,24 +25,36 @@ export default function DevTools({
   onGodModeChange,
   onMutation,
 }: DevToolsProps) {
+  const cache = useLearningCache();
+  const {
+    beginAssessmentAttempt,
+    forceAssessmentResult,
+    forceFinalAssessmentResult,
+    getFinalAssessmentProgress,
+    getUnitAssessmentProgress,
+    recordFinalRemediationVisit,
+    resetFinalAssessment,
+    resetUnitAssessment,
+    writeCompletion,
+  } = cache.progress;
   const [message, setMessage] = useState("");
 
   useEffect(() => {
-    if (!import.meta.env.DEV) return;
-    onGodModeChange(localStorage.getItem(GOD_MODE_KEY) === "1");
-  }, [onGodModeChange]);
+    if (!import.meta.env.DEV || !cache.active) return;
+    onGodModeChange(cache.read("god-mode") === "1");
+  }, [cache, onGodModeChange]);
 
-  if (!import.meta.env.DEV) return null;
+  if (!import.meta.env.DEV || !cache.active) return null;
 
   const toggleGodMode = () => {
     const next = !godMode;
-    localStorage.setItem(GOD_MODE_KEY, next ? "1" : "0");
+    cache.write("god-mode", next ? "1" : "0");
     onGodModeChange(next);
     setMessage(next ? "God Mode enabled" : "Learner locks restored");
   };
 
   const resetProgress = () => {
-    localStorage.removeItem(PROGRESS_KEY);
+    cache.remove("progress");
     announceProgressChange();
     onMutation();
     setMessage("Learner progress reset");
@@ -70,8 +78,8 @@ export default function DevTools({
   };
 
   const resetOrientation = () => {
-    localStorage.removeItem(ORIENTATION_KEY);
-    localStorage.removeItem(UNIT_INTRODUCTIONS_KEY);
+    cache.remove("orientation");
+    cache.remove("unit-introductions");
     onMutation();
     setMessage("Orientation and onboarding reset");
     window.location.hash = "#/introduction";
@@ -80,12 +88,12 @@ export default function DevTools({
   const revisitCurrentOnboarding = () => {
     if (!currentUnitNumber) return;
     try {
-      const raw = localStorage.getItem(UNIT_INTRODUCTIONS_KEY);
+      const raw = cache.read("unit-introductions");
       const completed = raw ? JSON.parse(raw) : [];
       const next = Array.isArray(completed) ? completed.filter((unit) => unit !== currentUnitNumber) : [];
-      localStorage.setItem(UNIT_INTRODUCTIONS_KEY, JSON.stringify(next));
+      cache.write("unit-introductions", JSON.stringify(next));
     } catch {
-      localStorage.removeItem(UNIT_INTRODUCTIONS_KEY);
+      cache.remove("unit-introductions");
     }
     onMutation();
     setMessage(`Unit ${currentUnitNumber} onboarding reopened`);
@@ -202,7 +210,7 @@ export default function DevTools({
         {message && <p role="status">{message}</p>}
         {attempt && <details><summary>Inspect current attempt</summary><pre>{JSON.stringify(materializeAttempt(attempt).map((question) => ({ id: question.id, type: question.type, objective: question.objectiveTag, lesson: question.currentLessonId })), null, 2)}</pre></details>}
         {finalAttempt && <details open={finalAssessmentActive}><summary>Inspect final attempt</summary><pre>{JSON.stringify({ cycle: finalProgress.cycle, attemptInCycle: finalAttempt.attemptInCycle, status: finalProgress.latestStatus, questions: materializeAttempt(finalAttempt).map((question) => ({ id: question.id, unit: question.unit, objective: question.objectiveTag, lesson: question.currentLessonId })), remediation: finalProgress.remediation }, null, 2)}</pre></details>}
-        <small className="dev-storage-note">God Mode: {GOD_MODE_KEY}<br />Progress remains: {PROGRESS_KEY}</small>
+        <small className="dev-storage-note">God Mode and progress are scoped to the active learner and course.</small>
       </div>
     </details>
   );

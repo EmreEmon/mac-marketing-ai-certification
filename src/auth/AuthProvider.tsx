@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import type { Session, User } from '@supabase/supabase-js'
 import { createEntryFlow } from './auth-entry-state'
 
@@ -10,15 +10,17 @@ export interface AuthContextValue {
   initializationStatus: 'loading' | 'ready' | 'error'
   callbackStatus: 'none' | 'pending' | 'succeeded' | 'failed'
   recoveryStatus: 'idle' | 'pending' | 'confirmed' | 'blocked'
+  signOut: () => Promise<boolean>
   restartAuthentication: () => void
   entryFlow: ReturnType<typeof createEntryFlow>
 }
 
-type AuthState = Omit<AuthContextValue, 'restartAuthentication' | 'entryFlow'>
+type AuthState = Omit<AuthContextValue, 'signOut' | 'restartAuthentication' | 'entryFlow'>
 const AuthContext = createContext<AuthContextValue | undefined>(undefined)
 const initializationError = 'Oturumunuz yüklenemedi. Lütfen yeniden deneyin.'
 const callbackError = 'Giriş bağlantısı doğrulanamadı. Bağlantının süresi dolmuş veya bağlantı daha önce kullanılmış olabilir. Giriş işlemini yeniden başlatın.'
 const cleanupError = 'Giriş bağlantısı doğrulanamadı. Önceki oturumun kapatıldığı doğrulanamadığı için giriş yeniden başlatılamıyor. Lütfen oturum temizliğini yeniden deneyin.'
+const signOutError = 'Oturum kapatılamadı. Yerel oturumun temizlendiği doğrulanamadı. Lütfen yeniden deneyin.'
 const callbackKeys = ['code', 'error', 'error_code', 'error_description', 'sb_flow_id'] as const
 const errorKeys = ['error', 'error_code', 'error_description'] as const
 
@@ -64,6 +66,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }))
   const clientModule = useRef<Promise<typeof import('../lib/supabase')> | null>(null)
   const restartAction = useRef<(() => Promise<void>) | null>(null)
+  const signOutAction = useRef<(() => Promise<boolean>) | null>(null)
 
   useEffect(() => {
     let active = true
@@ -73,6 +76,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     let ready = false
     let failed = false
     let cleaning = false
+    let signingOut = false
+    let signOutBlocked = false
+    let signOutRevision = 0
     let identity: string | null = null
 
     function observeIdentity(session: Session | null) {
@@ -107,8 +113,150 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
     }
 
+    async function performSignOut(): Promise<boolean> {
+      if (!active || signingOut || cleaning) return false
+
+      const expectedIdentity = identity
+      if (!expectedIdentity) {
+        if (!ready || failed || signOutBlocked) return false
+        if (active) {
+          ready = true
+          signOutBlocked = false
+          setState(current => ({
+            ...current,
+            session: null,
+            user: null,
+            isLoading: false,
+            error: null,
+            initializationStatus: 'ready',
+            callbackStatus: 'none',
+            recoveryStatus: 'idle',
+          }))
+        }
+        return true
+      }
+
+      signingOut = true
+      signOutBlocked = false
+      ready = false
+      const operationRevision = ++signOutRevision
+      entryFlow.reset()
+      setState(current => ({
+        ...current,
+        session: null,
+        user: null,
+        isLoading: true,
+        error: null,
+        initializationStatus: 'loading',
+        callbackStatus: 'none',
+        recoveryStatus: 'pending',
+      }))
+
+      const operationIsCurrent = () => active && signOutRevision === operationRevision
+      const restoreNewIdentity = (session: Session) => {
+        ready = true
+        signOutBlocked = false
+        latestSession = session
+        observeIdentity(session)
+        setState({
+          session,
+          user: session.user,
+          isLoading: false,
+          error: null,
+          initializationStatus: 'ready',
+          callbackStatus: 'none',
+          recoveryStatus: 'idle',
+        })
+      }
+
+      try {
+        clientModule.current ??= import('../lib/supabase')
+        const { supabase } = await clientModule.current
+        if (!operationIsCurrent()) return false
+
+        // A different account may have arrived while the client was loading or
+        // while a failed sign-out awaited retry. Never sign that account out.
+        if (
+          latestSession?.user.id &&
+          latestSession.user.id !== expectedIdentity
+        ) {
+          restoreNewIdentity(latestSession)
+          return false
+        }
+
+        try {
+          await supabase.auth.signOut({ scope: 'local' })
+        } catch {
+          // Confirmation below is authoritative: a throwing SDK call may still
+          // have removed the local session.
+        }
+        if (!operationIsCurrent()) return false
+
+        const verificationRevision = authRevision
+        const verified = await supabase.auth.getSession()
+        if (!operationIsCurrent()) return false
+        const verifiedSession = authRevision === verificationRevision ? verified.data.session : latestSession
+        if (!verified.error && verifiedSession?.user.id && verifiedSession.user.id !== expectedIdentity) {
+          restoreNewIdentity(verifiedSession)
+          return false
+        }
+        if (verified.error || verifiedSession !== null) {
+          signOutBlocked = true
+          setState(current => ({
+            ...current,
+            session: null,
+            user: null,
+            isLoading: false,
+            error: signOutError,
+            initializationStatus: 'error',
+            callbackStatus: 'none',
+            recoveryStatus: 'blocked',
+          }))
+          return false
+        }
+
+        ready = true
+        signOutBlocked = false
+        latestSession = null
+        observeIdentity(null)
+        setState({
+          session: null,
+          user: null,
+          isLoading: false,
+          error: null,
+          initializationStatus: 'ready',
+          callbackStatus: 'none',
+          recoveryStatus: 'idle',
+        })
+        return true
+      } catch {
+        if (operationIsCurrent()) {
+          signOutBlocked = true
+          setState(current => ({
+            ...current,
+            session: null,
+            user: null,
+            isLoading: false,
+            error: signOutError,
+            initializationStatus: 'error',
+            callbackStatus: 'none',
+            recoveryStatus: 'blocked',
+          }))
+        }
+        return false
+      } finally {
+        if (operationIsCurrent()) signingOut = false
+      }
+    }
+
+    signOutAction.current = performSignOut
     restartAction.current = async () => {
-      if (!active || !failed || cleaning) return
+      if (!active || cleaning) return
+      if (signOutBlocked) {
+        await performSignOut()
+        return
+      }
+      if (!failed) return
       entryFlow.reset()
       // Reconfirm at restart, even after successful initial cleanup: another
       // tab could have established a session while the failure screen was open.
@@ -180,12 +328,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       active = false
       unsubscribe?.()
       restartAction.current = null
+      signOutAction.current = null
+      signOutRevision += 1
       entryFlow.reset()
     }
   }, [callback, entryFlow])
 
+  const signOut = useCallback(() => signOutAction.current?.() ?? Promise.resolve(false), [])
   const restartAuthentication = () => { void restartAction.current?.() }
-  return <AuthContext.Provider value={{ ...state, restartAuthentication, entryFlow }}>{children}</AuthContext.Provider>
+  return <AuthContext.Provider value={{ ...state, signOut, restartAuthentication, entryFlow }}>{children}</AuthContext.Provider>
 }
 
 export function useAuth(): AuthContextValue {

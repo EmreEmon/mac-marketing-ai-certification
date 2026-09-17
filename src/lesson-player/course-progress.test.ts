@@ -1,20 +1,33 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import lessonManifest from "./lesson-manifest.json";
 import { materializeAttempt } from "../assessment/assessment-engine";
-import { beginAssessmentAttempt, beginFinalAssessmentAttempt, forceAssessmentResult, forceFinalAssessmentResult, getFinalAssessmentProgress, getResumeAction, getUnitAssessmentProgress, hasEnteredLessonBriefing, isFinalAssessmentUnlocked, isFinalRemediationComplete, isUnitAcademicallyComplete, PROGRESS_KEY, readLearnerState, recordFinalRemediationVisit, recordLessonBriefingEntry, submitAssessmentAttempt, submitAssessmentQuestion, updateAssessmentAttempt, writeCompletion } from "./course-progress";
+import { createCourseProgress } from "./course-progress";
+
+const TEST_PROGRESS_KEY = "test:course-progress";
+const progress = createCourseProgress({
+  read: () => localStorage.getItem(TEST_PROGRESS_KEY),
+  write: (value) => localStorage.setItem(TEST_PROGRESS_KEY, value),
+});
+const {
+  beginAssessmentAttempt, beginFinalAssessmentAttempt, forceAssessmentResult, forceFinalAssessmentResult,
+  getFinalAssessmentProgress, getResumeAction, getUnitAssessmentProgress, hasEnteredLessonBriefing,
+  isFinalAssessmentUnlocked, isFinalRemediationComplete, isUnitAcademicallyComplete, readLearnerState,
+  recordFinalRemediationVisit, recordLessonBriefingEntry, submitAssessmentAttempt, submitAssessmentQuestion,
+  updateAssessmentAttempt, writeCompletion,
+} = progress;
 
 describe("learner state and assessment gating", () => {
   beforeEach(() => localStorage.clear());
 
   it("migrates legacy lesson completion without data loss", () => {
-    localStorage.setItem(PROGRESS_KEY, JSON.stringify({ "1.1": { completedAt: "2026-01-01T00:00:00.000Z" }, obsolete: { completedAt: "x" } }));
+    localStorage.setItem(TEST_PROGRESS_KEY, JSON.stringify({ "1.1": { completedAt: "2026-01-01T00:00:00.000Z" }, obsolete: { completedAt: "x" } }));
     const state = readLearnerState();
     expect(state.lessons["1.1"]?.completedAt).toBe("2026-01-01T00:00:00.000Z");
     expect(state.lessons).not.toHaveProperty("obsolete");
   });
 
   it("migrates the v2 learner-state envelope without losing lessons or unit assessments", () => {
-    localStorage.setItem(PROGRESS_KEY, JSON.stringify({ schemaVersion: 2, lessons: { "1.1": { completedAt: "2026-01-01T00:00:00.000Z" } }, assessments: { "1": { attemptCount: 1, latestScore: 6, highestScore: 6, passed: true, latestStatus: "passed" } } }));
+    localStorage.setItem(TEST_PROGRESS_KEY, JSON.stringify({ schemaVersion: 2, lessons: { "1.1": { completedAt: "2026-01-01T00:00:00.000Z" } }, assessments: { "1": { attemptCount: 1, latestScore: 6, highestScore: 6, passed: true, latestStatus: "passed" } } }));
     const state = readLearnerState();
     expect(state.schemaVersion).toBe(3);
     expect(state.lessons["1.1"]?.completedAt).toBe("2026-01-01T00:00:00.000Z");
@@ -28,7 +41,7 @@ describe("learner state and assessment gating", () => {
     recordLessonBriefingEntry("1.1");
     expect(hasEnteredLessonBriefing("1.1")).toBe(true);
     expect(readLearnerState().lessons).not.toHaveProperty("1.1");
-    expect(JSON.parse(localStorage.getItem(PROGRESS_KEY) ?? "{}").lessonBriefings["1.1"].enteredAt).toEqual(expect.any(String));
+    expect(JSON.parse(localStorage.getItem(TEST_PROGRESS_KEY) ?? "{}").lessonBriefings["1.1"].enteredAt).toEqual(expect.any(String));
   });
 
   it("treats completed legacy lessons as already entered", () => {
@@ -84,10 +97,10 @@ describe("learner state and assessment gating", () => {
 
   it("treats old in-progress answers as editable drafts when lock data is absent", () => {
     const attempt = beginAssessmentAttempt(1);
-    const raw = JSON.parse(localStorage.getItem(PROGRESS_KEY) ?? "{}") as { assessments: Record<string, { currentAttempt: Record<string, unknown> }> };
+    const raw = JSON.parse(localStorage.getItem(TEST_PROGRESS_KEY) ?? "{}") as { assessments: Record<string, { currentAttempt: Record<string, unknown> }> };
     delete raw.assessments["1"].currentAttempt.submittedQuestionIds;
     raw.assessments["1"].currentAttempt.currentQuestionIndex = 7;
-    localStorage.setItem(PROGRESS_KEY, JSON.stringify(raw));
+    localStorage.setItem(TEST_PROGRESS_KEY, JSON.stringify(raw));
     expect(getUnitAssessmentProgress(1).currentAttempt?.submittedQuestionIds).toEqual([]);
     expect(getUnitAssessmentProgress(1).currentAttempt?.id).toBe(attempt.id);
     expect(getUnitAssessmentProgress(1).currentAttempt?.currentQuestionIndex).toBe(0);
@@ -145,6 +158,42 @@ describe("learner state and assessment gating", () => {
     const state = readLearnerState();
     expect(state.finalAssessment.passed).toBe(true);
     expect(state.certificateEligible).toBe(true);
-    expect(JSON.parse(localStorage.getItem(PROGRESS_KEY) ?? "{}").certificateEligible).toBe(true);
+    expect(JSON.parse(localStorage.getItem(TEST_PROGRESS_KEY) ?? "{}").certificateEligible).toBe(true);
+  });
+
+  it("isolates progress between two injected stores", () => {
+    let firstRaw: string | null = null;
+    let secondRaw: string | null = null;
+    const first = createCourseProgress({ read: () => firstRaw, write: (value) => { firstRaw = value; } });
+    const second = createCourseProgress({ read: () => secondRaw, write: (value) => { secondRaw = value; } });
+
+    first.writeCompletion("1.1");
+    second.writeCompletion("2.1");
+
+    expect(first.readProgress()).toHaveProperty("1.1");
+    expect(first.readProgress()).not.toHaveProperty("2.1");
+    expect(second.readProgress()).toHaveProperty("2.1");
+    expect(second.readProgress()).not.toHaveProperty("1.1");
+  });
+
+  it("cannot redirect a stale instance into the newly active store", () => {
+    let firstRaw: string | null = null;
+    let activeRaw: string | null = null;
+    let firstActive = true;
+    const stale = createCourseProgress({
+      read: () => firstActive ? firstRaw : null,
+      write: (value) => { if (firstActive) firstRaw = value; },
+    });
+    const active = createCourseProgress({ read: () => activeRaw, write: (value) => { activeRaw = value; } });
+
+    stale.writeCompletion("1.1");
+    firstActive = false;
+    active.writeCompletion("2.1");
+    const activeBeforeStaleWrite = activeRaw;
+    stale.writeCompletion("3.1");
+
+    expect(activeRaw).toBe(activeBeforeStaleWrite);
+    expect(active.readProgress()).toHaveProperty("2.1");
+    expect(active.readProgress()).not.toHaveProperty("3.1");
   });
 });

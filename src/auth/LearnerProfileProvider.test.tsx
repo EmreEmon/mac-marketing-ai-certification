@@ -85,6 +85,7 @@ function authFor(id: string | null): AuthContextValue {
     initializationStatus: 'ready',
     callbackStatus: 'none',
     recoveryStatus: 'idle',
+    signOut: mocks.signOut,
     restartAuthentication: vi.fn(),
     entryFlow: {} as AuthContextValue['entryFlow'],
   } as AuthContextValue
@@ -360,13 +361,13 @@ describe('LearnerProfileProvider registration', () => {
     expect(mocks.from).toHaveBeenCalledTimes(2)
   })
 
-  it('signs out only the local browser session', async () => {
+  it('delegates sign-out to the central Auth provider', async () => {
     auth = authFor('user-a')
     queueRead({ data: profile(), error: null }, { data: enrollment(), error: null })
     renderProvider()
     await waitFor(() => expect(latest.status).toBe('ready'))
     await latest.signOut()
-    expect(mocks.signOut).toHaveBeenCalledExactlyOnceWith({ scope: 'local' })
+    expect(mocks.signOut).toHaveBeenCalledOnce()
   })
 })
 

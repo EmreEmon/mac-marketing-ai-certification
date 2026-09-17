@@ -1,10 +1,15 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render as testingRender, screen } from "@testing-library/react";
+import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { forceAssessmentResult, forceFinalAssessmentResult, resetFinalAssessment } from "../lesson-player/course-progress";
+import { LearningTestProvider, testCache } from "../test/learning-cache";
 import FinalAssessment from "./FinalAssessment";
 
+function render(ui: ReactNode) {
+  return testingRender(ui, { wrapper: LearningTestProvider });
+}
+
 function unlockFinal() {
-  for (let unit = 1; unit <= 6; unit += 1) forceAssessmentResult(unit, 6);
+  for (let unit = 1; unit <= 6; unit += 1) testCache.progress.forceAssessmentResult(unit, 6);
 }
 
 describe("final assessment UX", () => {
@@ -37,9 +42,9 @@ describe("final assessment UX", () => {
 
   it("shows weak areas without an answer key and blocks a new cycle after two failures", () => {
     unlockFinal();
-    resetFinalAssessment();
-    forceFinalAssessmentResult(17);
-    forceFinalAssessmentResult(17);
+    testCache.progress.resetFinalAssessment();
+    testCache.progress.forceFinalAssessmentResult(17);
+    testCache.progress.forceFinalAssessmentResult(17);
     render(<FinalAssessment onExit={vi.fn()} onPassed={vi.fn()} onProgress={vi.fn()} />);
     expect(screen.getByRole("heading", { name: "Dersleri yeniden ziyaret et" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Zayıf üniteler ve hedefler" })).toBeInTheDocument();
