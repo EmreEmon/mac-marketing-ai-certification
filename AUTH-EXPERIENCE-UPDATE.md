@@ -27,3 +27,9 @@ Final validation: 301 tests across 22 files passed; production build and `git di
 Automated coverage includes password login/signup/reset requests, server-backed automatic registration, optional demographics, identity changes, callback failures, recovery routing, and stale-result protection. Browser review covers desktop/mobile entry layouts. No real user's password was entered or changed, and no new real signup or password-reset email was sent during implementation.
 
 No application deployment or Git push was performed. Existing prelaunch legal-document and trusted server-side assessment/progress work remains as described in prior checkpoints.
+
+## Email-free visual review
+
+Run `npm run preview:auth` to regenerate `artifacts/auth-preview/index.html`, then open `http://127.0.0.1:5173/artifacts/auth-preview/index.html` while the local Vite server is running. The nine screens are rendered from the real auth components with fixed fictional data and mocked service boundaries. Generation fails if a fetch occurs. Forms become inert snapshots; the only gallery script switches screens. No real account, email, password update, or application admission occurs. Generated output is ignored and excluded from the production build.
+
+This supports visual review while SMTP is unavailable; it does not verify email delivery or a live end-to-end signup. Validation: generator passed and production build passed.
