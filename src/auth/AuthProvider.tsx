@@ -10,18 +10,22 @@ export interface AuthContextValue {
   initializationStatus: 'loading' | 'ready' | 'error'
   callbackStatus: 'none' | 'pending' | 'succeeded' | 'failed'
   recoveryStatus: 'idle' | 'pending' | 'confirmed' | 'blocked'
+  passwordRecovery?: boolean
+  finishPasswordRecovery?: () => void
   signOut: () => Promise<boolean>
   restartAuthentication: () => void
   entryFlow: ReturnType<typeof createEntryFlow>
 }
 
-type AuthState = Omit<AuthContextValue, 'signOut' | 'restartAuthentication' | 'entryFlow'>
+type AuthState = Omit<AuthContextValue, 'signOut' | 'restartAuthentication' | 'entryFlow' | 'finishPasswordRecovery'> & {
+  passwordRecovery: boolean
+}
 const AuthContext = createContext<AuthContextValue | undefined>(undefined)
 const initializationError = 'Oturumunuz yüklenemedi. Lütfen yeniden deneyin.'
 const callbackError = 'Giriş bağlantısı doğrulanamadı. Bağlantının süresi dolmuş veya bağlantı daha önce kullanılmış olabilir. Giriş işlemini yeniden başlatın.'
 const cleanupError = 'Giriş bağlantısı doğrulanamadı. Önceki oturumun kapatıldığı doğrulanamadığı için giriş yeniden başlatılamıyor. Lütfen oturum temizliğini yeniden deneyin.'
 const signOutError = 'Oturum kapatılamadı. Yerel oturumun temizlendiği doğrulanamadı. Lütfen yeniden deneyin.'
-const callbackKeys = ['code', 'error', 'error_code', 'error_description', 'sb_flow_id'] as const
+const callbackKeys = ['code', 'error', 'error_code', 'error_description', 'sb_flow_id', 'auth_action'] as const
 const errorKeys = ['error', 'error_code', 'error_description'] as const
 
 function isAuthErrorFragment(hash: string) {
@@ -33,13 +37,21 @@ function isAuthErrorFragment(hash: string) {
 function captureCallback() {
   const params = new URLSearchParams(window.location.search)
   const fragmentError = isAuthErrorFragment(window.location.hash)
+  const callbackPresent = fragmentError || ['code', 'error', 'error_code', 'error_description', 'sb_flow_id'].some(key => params.has(key))
   return {
-    present: fragmentError || callbackKeys.some(key => params.has(key)),
+    present: callbackPresent,
     hasCode: params.has('code'),
     validCode: params.getAll('code').length === 1 && Boolean(params.get('code')?.trim()),
     hasError: fragmentError || errorKeys.some(key => params.has(key)),
     fragmentError,
+    passwordRecovery: params.getAll('auth_action').length === 1 && params.get('auth_action') === 'recovery',
   }
+}
+
+function removePasswordRecoveryMarker() {
+  const url = new URL(window.location.href)
+  url.searchParams.delete('auth_action')
+  window.history.replaceState(window.history.state, '', url.toString())
 }
 
 function removeFailedCallback(callback: ReturnType<typeof captureCallback>) {
@@ -63,10 +75,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     session: null, user: null, isLoading: true, error: null,
     initializationStatus: 'loading', callbackStatus: callback.present ? 'pending' : 'none',
     recoveryStatus: 'idle',
+    passwordRecovery: false,
   }))
   const clientModule = useRef<Promise<typeof import('../lib/supabase')> | null>(null)
   const restartAction = useRef<(() => Promise<void>) | null>(null)
   const signOutAction = useRef<(() => Promise<boolean>) | null>(null)
+  const finishPasswordRecoveryAction = useRef<(() => void) | null>(null)
 
   useEffect(() => {
     let active = true
@@ -80,6 +94,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     let signOutBlocked = false
     let signOutRevision = 0
     let identity: string | null = null
+    let callbackValidated = false
+    let passwordRecoveryIdentity: string | null = null
+    let passwordRecoveryFinished = false
+    let recoveryEventSession: Session | null = null
 
     function observeIdentity(session: Session | null) {
       const next = session?.user.id ?? null
@@ -131,6 +149,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             initializationStatus: 'ready',
             callbackStatus: 'none',
             recoveryStatus: 'idle',
+            passwordRecovery: false,
           }))
         }
         return true
@@ -150,6 +169,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         initializationStatus: 'loading',
         callbackStatus: 'none',
         recoveryStatus: 'pending',
+        passwordRecovery: false,
       }))
 
       const operationIsCurrent = () => active && signOutRevision === operationRevision
@@ -166,6 +186,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           initializationStatus: 'ready',
           callbackStatus: 'none',
           recoveryStatus: 'idle',
+          passwordRecovery: false,
         })
       }
 
@@ -211,6 +232,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             initializationStatus: 'error',
             callbackStatus: 'none',
             recoveryStatus: 'blocked',
+            passwordRecovery: false,
           }))
           return false
         }
@@ -227,6 +249,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           initializationStatus: 'ready',
           callbackStatus: 'none',
           recoveryStatus: 'idle',
+          passwordRecovery: false,
         })
         return true
       } catch {
@@ -241,6 +264,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             initializationStatus: 'error',
             callbackStatus: 'none',
             recoveryStatus: 'blocked',
+            passwordRecovery: false,
           }))
         }
         return false
@@ -250,6 +274,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
 
     signOutAction.current = performSignOut
+    finishPasswordRecoveryAction.current = () => {
+      if (!active) return
+      passwordRecoveryFinished = true
+      passwordRecoveryIdentity = null
+      removePasswordRecoveryMarker()
+      setState(current => ({ ...current, passwordRecovery: false }))
+    }
     restartAction.current = async () => {
       if (!active || cleaning) return
       if (signOutBlocked) {
@@ -270,15 +301,33 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const { supabase } = await clientModule.current
         if (!active) return
 
-        const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+        const { data } = supabase.auth.onAuthStateChange((event, session) => {
           if (!active) return
           authRevision += 1
           latestSession = session
+          if (event === 'PASSWORD_RECOVERY' && session?.user.id && session.access_token) {
+            recoveryEventSession = session
+          }
           // INITIAL_SESSION may contain an older account during a failed callback.
           // Buffer events until initialization/callback validation has passed.
           if (ready) {
+            const previousIdentity = identity
             observeIdentity(session)
-            setState(current => ({ ...current, session, user: session?.user ?? null }))
+            if (identity !== previousIdentity) {
+              passwordRecoveryIdentity = null
+              passwordRecoveryFinished = true
+            } else if (
+              event === 'PASSWORD_RECOVERY' && callbackValidated && callback.passwordRecovery &&
+              !passwordRecoveryFinished && session?.user.id && session.access_token
+            ) {
+              passwordRecoveryIdentity = session.user.id
+            }
+            setState(current => ({
+              ...current,
+              session,
+              user: session?.user ?? null,
+              passwordRecovery: Boolean(identity && passwordRecoveryIdentity === identity),
+            }))
           }
         })
         unsubscribe = () => data.subscription.unsubscribe()
@@ -296,15 +345,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const { data: sessionData, error } = await supabase.auth.getSession()
         if (!active) return
         if (error) throw error
-        const session = authRevision === readRevision ? sessionData.session : latestSession
+        const session = callback.passwordRecovery && recoveryEventSession
+          ? recoveryEventSession
+          : authRevision === readRevision ? sessionData.session : latestSession
         if (callback.present && (!session?.user?.id || !session.access_token)) throw new Error('Callback produced no valid session')
 
+        callbackValidated = true
+        if (callback.present && callback.passwordRecovery && session?.user.id && session.access_token) {
+          passwordRecoveryIdentity = session.user.id
+          // The durable reset route carries the authenticated session across a
+          // reload. Do not leave the one-shot callback marker behind to be
+          // mistaken for a new callback after the SDK consumes its code.
+          removePasswordRecoveryMarker()
+        }
         ready = true
         observeIdentity(session)
         setState({
           session, user: session?.user ?? null, isLoading: false, error: null,
           initializationStatus: 'ready', callbackStatus: callback.present ? 'succeeded' : 'none',
           recoveryStatus: 'idle',
+          passwordRecovery: Boolean(session?.user.id && passwordRecoveryIdentity === session.user.id),
         })
       } catch {
         if (!active) return
@@ -318,6 +378,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           error: callback.present ? callbackError : initializationError,
           initializationStatus: 'error', callbackStatus: callback.present ? 'failed' : 'none',
           recoveryStatus: callback.present ? 'pending' : 'idle',
+          passwordRecovery: false,
         })
         if (callback.present) await cleanFailedCallback()
       }
@@ -329,6 +390,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       unsubscribe?.()
       restartAction.current = null
       signOutAction.current = null
+      finishPasswordRecoveryAction.current = null
       signOutRevision += 1
       entryFlow.reset()
     }
@@ -336,7 +398,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signOut = useCallback(() => signOutAction.current?.() ?? Promise.resolve(false), [])
   const restartAuthentication = () => { void restartAction.current?.() }
-  return <AuthContext.Provider value={{ ...state, signOut, restartAuthentication, entryFlow }}>{children}</AuthContext.Provider>
+  const finishPasswordRecovery = useCallback(() => { finishPasswordRecoveryAction.current?.() }, [])
+  return <AuthContext.Provider value={{ ...state, signOut, restartAuthentication, finishPasswordRecovery, entryFlow }}>{children}</AuthContext.Provider>
 }
 
 export function useAuth(): AuthContextValue {

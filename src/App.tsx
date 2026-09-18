@@ -15,6 +15,8 @@ import AuthEntry from "./auth/AuthEntry";
 import { useAuth } from "./auth/AuthProvider";
 import { useLearnerProfile } from "./auth/LearnerProfileProvider";
 import ProfileCompletion from "./auth/ProfileCompletion";
+import PasswordReset from "./auth/PasswordReset";
+import { clearRegistrationDraft } from "./auth/registration-draft";
 
 const DevTools = import.meta.env.DEV ? lazy(() => import("./dev/DevTools")) : null;
 
@@ -136,9 +138,10 @@ function ProgressBar({ value, max }: { value: number; max: number }) {
 }
 
 function PublicHeader({ registration }: { registration: Registration | null }) {
+  const { user } = useAuth();
   const { hasCompletedOrientation, getResumeAction } = useLocalLearning();
   const openProgram = () => {
-    if (!registration) return go("/register");
+    if (!registration) return go(user ? "/register" : "/signup");
     if (!hasCompletedOrientation()) return go("/introduction");
     const resume = getResumeAction();
     go(resumePath(resume));
@@ -146,7 +149,7 @@ function PublicHeader({ registration }: { registration: Registration | null }) {
   return (
     <header className="public-header">
       <button className="brand-button" onClick={() => go("/")} aria-label="Ana sayfa"><Logo /></button>
-      <nav><AccountActions /><button className="compact-primary" onClick={openProgram}>{registration ? "Kaldığın yerden devam et" : "Ücretsiz başla"}</button></nav>
+      <nav>{!user && <a className="entry-text-button" href="#/register">Giriş yap</a>}<AccountActions /><button className="compact-primary" onClick={openProgram}>{registration ? "Kaldığın yerden devam et" : user ? "Kaydını tamamla" : "Ücretsiz başla"}</button></nav>
     </header>
   );
 }
@@ -163,9 +166,10 @@ function PublicFooter() {
 }
 
 function Landing({ registration, authNotice }: { registration: Registration | null; authNotice?: ReactNode }) {
+  const { user } = useAuth();
   const { hasCompletedOrientation, getResumeAction } = useLocalLearning();
   const begin = () => {
-    if (!registration) return go("/register");
+    if (!registration) return go(user ? "/register" : "/signup");
     if (!hasCompletedOrientation()) return go("/introduction");
     const resume = getResumeAction();
     go(resumePath(resume));
@@ -404,7 +408,21 @@ export default function App() {
   const { hasCompletedOrientation, cache } = useLocalLearning();
   const route = useRoute();
   const auth = useAuth();
+  const callbackContinuation = useRef<'idle' | 'active' | 'consumed'>('idle');
+  const callbackIdentity = useRef<string | null>(null);
   const authenticated = auth.initializationStatus === "ready" && !auth.isLoading && !auth.error && Boolean(auth.session?.access_token && auth.user && auth.session.user.id === auth.user.id);
+  if (auth.callbackStatus === 'succeeded' && callbackContinuation.current === 'idle') {
+    if (route === '/' && authenticated) {
+      callbackContinuation.current = 'active';
+      callbackIdentity.current = auth.user!.id;
+    } else {
+      callbackContinuation.current = 'consumed';
+    }
+  } else if (callbackContinuation.current === 'active' && (
+    route !== '/' || !authenticated || callbackIdentity.current !== auth.user?.id
+  )) {
+    callbackContinuation.current = 'consumed';
+  }
   const learner = useLearnerProfile();
   const profile = authenticated && learner.status === "ready" && cache.active ? learner.profile : null;
   const registration: Registration | null = profile ? {
@@ -412,17 +430,42 @@ export default function App() {
     status: profile.education_work_status, statusOther: profile.status_other ?? undefined,
     marketingConsent: profile.marketing_consent,
   } : null;
-  const authNotice = auth.callbackStatus !== "none" || auth.error ? <aside className="auth-public-notice" aria-live="polite">
-    <p>{auth.error || (auth.callbackStatus === "pending" ? "Giriş bağlantınız doğrulanıyor…" : "Kimlik doğrulama başarılı. Profil tamamlama ve program kaydı için devam edin.")}</p>
+  const continuationTarget = registration && cache.active
+    ? (hasCompletedOrientation() ? resumePath(cache.progress.getResumeAction()) : '/introduction')
+    : null;
+  const shouldOpenRegistration = !auth.passwordRecovery && route === '/' && callbackContinuation.current === 'active' && authenticated;
+  const shouldContinue = Boolean(!auth.passwordRecovery && continuationTarget && (route === '/register' || route === '/signup') && authenticated);
+  useEffect(() => {
+    if (shouldOpenRegistration) go('/register');
+    else if (shouldContinue && continuationTarget) go(continuationTarget);
+  }, [continuationTarget, shouldContinue, shouldOpenRegistration]);
+  useEffect(() => {
+    if (auth.passwordRecovery && !['/reset-password', '/help', '/credits'].includes(route)) go('/reset-password');
+    if (registration && auth.user?.email) clearRegistrationDraft(auth.user.email);
+  }, [auth.passwordRecovery, auth.user?.email, Boolean(registration), route]);
+  if ((auth.passwordRecovery && !['/help', '/credits'].includes(route)) || route === '/reset-password') return authenticated ? <PasswordReset /> : <AuthEntry />;
+  const authNotice = auth.error || auth.callbackStatus === "pending" ? <aside className="auth-public-notice" aria-live="polite">
+    <p>{auth.error || "Giriş bağlantınız doğrulanıyor…"}</p>
     <a href="#/register">Giriş ekranına git</a>
   </aside> : undefined;
-  if (route === "/") return <Landing registration={registration} authNotice={authNotice} />;
+  if (route === "/") {
+    if (auth.callbackStatus === 'pending') return <AuthEntry />;
+    if (callbackContinuation.current === 'active' && authenticated) {
+      return <ProfileCompletion key={auth.user!.id} />;
+    }
+    return <Landing registration={registration} authNotice={authNotice} />;
+  }
   if (route === "/help") {
     const name = authenticated && typeof auth.user?.user_metadata.full_name === "string" ? auth.user.user_metadata.full_name : "";
     return <main className="public-page"><PublicHeader registration={registration} /><HelpPage key={auth.user?.id ?? "visitor"} initialIdentity={authenticated ? { name, email: auth.user?.email } : undefined} onBack={() => go(registration && hasCompletedOrientation() ? "/course" : "/")} /><PublicFooter /></main>;
   }
   if (route === "/credits") return <main className="public-page"><PublicHeader registration={registration} /><CreditsPage onBack={() => go(registration && hasCompletedOrientation() ? "/course" : "/")} /><PublicFooter /></main>;
-  if (route === "/register") return authenticated ? <ProfileCompletion key={auth.user!.id} /> : <AuthEntry />;
+  if (route === "/register" || route === "/signup") {
+    if (!authenticated) return <AuthEntry key={route} initialMode={route === "/signup" ? "signup" : "login"} />;
+    return shouldContinue && continuationTarget && registration
+      ? <LearnerApp key={auth.user!.id} route={continuationTarget} registration={registration} />
+      : <ProfileCompletion key={auth.user!.id} />;
+  }
   if (!route.startsWith("/") && (auth.callbackStatus === "pending" || auth.callbackStatus === "failed")) return <AuthEntry />;
   // Keep only recognized learner hashes as in-document intent; no next parameter
   // or stored destination is accepted, and no intent is passed to Auth redirects.

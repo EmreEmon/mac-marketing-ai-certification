@@ -157,6 +157,9 @@ describe('LearnerProfileProvider reads', () => {
   it.each([
     ['incomplete', null, null],
     ['incomplete', profile('user-a', { terms_accepted_at: null }), enrollment()],
+    ['ready', profile('user-a', { education_work_status: 'not_specified' }), enrollment()],
+    ['incomplete', profile('user-a', { education_work_status: 'not_specified', status_other: 'must stay null' }), enrollment()],
+    ['incomplete', profile('user-a', { education_work_status: 'other', status_other: null }), enrollment()],
     ['missing-enrollment', profile(), null],
     ['missing-enrollment', profile(), enrollment('user-a', { enrollment_status: 'inactive' })],
     ['ready', profile(), enrollment()],

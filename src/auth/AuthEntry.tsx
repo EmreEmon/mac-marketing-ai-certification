@@ -1,133 +1,196 @@
-import { useEffect, useState, useSyncExternalStore, type FormEvent } from 'react'
+import { useState, useSyncExternalStore, type FormEvent } from 'react'
+import AuthLayout from './AuthLayout'
 import { useAuth } from './AuthProvider'
 import { getAuthReturnUrl } from './auth-return'
+import { emailSignInError } from './email-sign-in-error'
+import { saveRegistrationDraft, clearRegistrationDraft } from './registration-draft'
 
-const COOLDOWN_MS = 60_000
-const sendError = 'İşlem şu anda tamamlanamadı. Lütfen biraz sonra yeniden deneyin.'
+type Mode = 'login' | 'signup' | 'forgot'
+type Notice = { kind: 'confirmation' | 'reset'; email: string } | null
+const genericError = 'İşlem şu anda tamamlanamadı. Lütfen yeniden deneyin.'
 
-export default function AuthEntry() {
+export default function AuthEntry({ initialMode = 'login' }: { initialMode?: Mode }) {
   const auth = useAuth()
   const { entryFlow } = auth
   const attempt = useSyncExternalStore(entryFlow.subscribe, entryFlow.getSnapshot)
-  const generation = entryFlow.getGeneration()
-  const [draft, setDraft] = useState({ generation, email: attempt.email })
-  const email = draft.generation === generation ? draft.email : attempt.email
-  const setEmail = (value: string) => setDraft({ generation, email: value })
-  const [now, setNow] = useState(Date.now)
-  const remaining = Math.max(0, Math.ceil((attempt.retryAt - now) / 1000))
-  const blocked = auth.isLoading || Boolean(auth.error) || Boolean(auth.user)
+  const [mode, setMode] = useState<Mode>(initialMode)
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
+  const [firstName, setFirstName] = useState('')
+  const [lastName, setLastName] = useState('')
+  const [terms, setTerms] = useState(false)
+  const [marketing, setMarketing] = useState(false)
+  const [error, setError] = useState('')
+  const [notice, setNotice] = useState<Notice>(null)
+  // Shared provider state protects against a second request after route remount.
   const busy = attempt.phase === 'sending' || attempt.phase === 'redirecting'
+  const blocked = auth.isLoading || Boolean(auth.error) || Boolean(auth.user)
 
-  useEffect(() => {
-    if (attempt.retryAt <= Date.now()) return
-    setNow(Date.now())
-    const timer = window.setInterval(() => {
-      const time = Date.now()
-      setNow(time)
-      if (time >= attempt.retryAt) window.clearInterval(timer)
-    }, 1000)
-    return () => window.clearInterval(timer)
-  }, [attempt.retryAt])
+  function switchMode(next: Mode) {
+    if (busy) return
+    setMode(next)
+    setError('')
+    setNotice(null)
+    setPassword('')
+    setShowPassword(false)
+    window.scrollTo({ top: 0 })
+  }
+
+  function start(phase: 'sending' | 'redirecting') {
+    const current = entryFlow.getSnapshot()
+    if (blocked || current.phase === 'sending' || current.phase === 'redirecting') return null
+    const generation = entryFlow.getGeneration()
+    entryFlow.update({ phase, email: email.trim() })
+    setError('')
+    return generation
+  }
+  function finish(generation: number) {
+    if (entryFlow.getGeneration() === generation) {
+      entryFlow.update({ ...entryFlow.getSnapshot(), phase: 'idle' })
+    }
+  }
 
   async function google() {
-    // Read shared memory synchronously: React's next render is not the lock.
-    if (blocked || entryFlow.getSnapshot().phase !== 'idle') return
-    const startedGeneration = entryFlow.getGeneration()
-    entryFlow.update({ ...entryFlow.getSnapshot(), phase: 'redirecting', error: null })
+    const generation = start('redirecting')
+    if (generation === null) return
     try {
       const { supabase } = await import('../lib/supabase')
-      if (entryFlow.getGeneration() !== startedGeneration) return
-      const { error } = await supabase.auth.signInWithOAuth({
-        provider: 'google', options: { redirectTo: getAuthReturnUrl() },
-      })
-      if (entryFlow.getGeneration() !== startedGeneration) return
-      if (error) throw error
-      // Keep the lock until the browser leaves. Success here is not authentication.
+      if (entryFlow.getGeneration() !== generation) return
+      const result = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: getAuthReturnUrl() } })
+      if (result.error) throw result.error
+      // Only the pending browser navigation remains locked.
     } catch {
-      if (entryFlow.getGeneration() !== startedGeneration) return
-      entryFlow.update({ ...entryFlow.getSnapshot(), phase: 'idle', error: sendError })
+      if (entryFlow.getGeneration() === generation) { setError(genericError); finish(generation) }
     }
   }
 
-  async function sendEmail(value: string) {
-    const current = entryFlow.getSnapshot()
-    if (blocked || current.phase === 'sending' || current.phase === 'redirecting' || current.retryAt > Date.now()) return
-    const startedGeneration = entryFlow.getGeneration()
-    const trimmed = value.trim()
-    // Use native email validity with Turkish feedback, including programmatic submits.
-    const input = document.createElement('input')
-    input.type = 'email'
-    input.required = true
-    input.value = trimmed
-    if (!input.checkValidity()) {
-      entryFlow.update({ ...current, error: 'Geçerli bir e-posta adresi yazın.' })
-      return
-    }
-    entryFlow.update({ phase: 'sending', email: trimmed, retryAt: Date.now() + COOLDOWN_MS, error: null })
-    try {
-      const { supabase } = await import('../lib/supabase')
-      if (entryFlow.getGeneration() !== startedGeneration) return
-      const { error } = await supabase.auth.signInWithOtp({
-        email: trimmed,
-        options: { emailRedirectTo: getAuthReturnUrl(), shouldCreateUser: true },
-      })
-      if (entryFlow.getGeneration() !== startedGeneration) return
-      if (error) throw error
-      entryFlow.update({ ...entryFlow.getSnapshot(), phase: 'sent', error: null })
-    } catch {
-      if (entryFlow.getGeneration() !== startedGeneration) return
-      // A network failure may still have sent mail. Retain email ownership/cooldown.
-      entryFlow.update({ ...entryFlow.getSnapshot(), phase: 'email-edit', error: sendError })
-    }
-  }
-
-  function submit(event: FormEvent<HTMLFormElement>) {
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    void sendEmail(email)
+    if (busy || blocked) return
+    const address = email.trim()
+    const input = document.createElement('input')
+    input.type = 'email'; input.required = true; input.value = address
+    if (!input.checkValidity()) { setError('Geçerli bir e-posta adresi yazın.'); return }
+    if (mode !== 'forgot' && !password) { setError('Parolanı yaz.'); return }
+    if (mode === 'signup') {
+      if (!firstName.trim() || !lastName.trim() || Array.from(firstName.trim()).length > 100 || Array.from(lastName.trim()).length > 100) {
+        setError('Ad ve soyad 1–100 karakter olmalıdır.'); return
+      }
+      if (password.length < 8) { setError('En az 8 karakterli bir parola oluştur.'); return }
+      if (!terms) { setError('Devam etmek için Kullanım Koşulları’nı ve Gizlilik Politikası’nı kabul et.'); return }
+    }
+    const generation = start('sending')
+    if (generation === null) return
+    const requestMode = mode
+    try {
+      const { supabase } = await import('../lib/supabase')
+      if (entryFlow.getGeneration() !== generation) return
+      if (requestMode === 'login') {
+        const result = await supabase.auth.signInWithPassword({ email: address, password })
+        if (result.error) throw result.error
+        setPassword('')
+      } else if (requestMode === 'signup') {
+        const saved = saveRegistrationDraft(address, {
+          p_first_name: firstName.trim(), p_last_name: lastName.trim(),
+          p_accept_terms: true, p_marketing_consent: marketing,
+          p_education_work_status: 'not_specified', p_status_other: '',
+        })
+        if (!saved) { setError('Tarayıcı kayıt bilgilerini saklayamıyor. Site verilerine izin verip yeniden dene.'); return }
+        const result = await supabase.auth.signUp({ email: address, password, options: {
+          emailRedirectTo: getAuthReturnUrl(),
+          data: { first_name: firstName.trim(), last_name: lastName.trim() },
+        } })
+        if (entryFlow.getGeneration() !== generation) return
+        if (result.error) { clearRegistrationDraft(address); throw result.error }
+        // Supabase may conceal an existing account with an empty identity list.
+        // Never carry this attempt's consent into that account's later login.
+        if (result.data.user?.identities?.length === 0) clearRegistrationDraft(address)
+        if (entryFlow.getGeneration() !== generation) return
+        setPassword('')
+        if (!result.data.session) setNotice({ kind: 'confirmation', email: address })
+      } else {
+        const result = await supabase.auth.resetPasswordForEmail(address, { redirectTo: getPasswordReturnUrl() })
+        if (result.error) throw result.error
+        if (entryFlow.getGeneration() === generation) setNotice({ kind: 'reset', email: address })
+      }
+    } catch (failure) {
+      if (entryFlow.getGeneration() !== generation) return
+      const code = failure && typeof failure === 'object' && 'code' in failure ? failure.code : undefined
+      if (requestMode === 'login' && code === 'email_not_confirmed') {
+        setError('Giriş yapmadan önce e-posta adresini doğrula.')
+        setNotice({ kind: 'confirmation', email: address })
+      } else if (requestMode === 'login' && ['invalid_credentials', 'user_not_found', 'user_banned'].includes(String(code))) {
+        setError('E-posta veya parola hatalı. Bilgilerini kontrol et ya da parolanı sıfırla.')
+      } else if (requestMode === 'signup' && code === 'weak_password') {
+        setError('Bu parola yeterince güçlü değil. Daha uzun ve tahmin edilmesi zor bir parola seç.')
+      } else {
+        setError(emailSignInError(failure))
+      }
+    } finally { finish(generation) }
   }
 
-  function changeEmail() {
-    if (entryFlow.getSnapshot().phase !== 'sent') return
-    setEmail(entryFlow.getSnapshot().email)
-    entryFlow.update({ ...entryFlow.getSnapshot(), phase: 'email-edit', error: null })
+  async function resendConfirmation() {
+    if (!notice || notice.kind !== 'confirmation') return
+    const generation = start('sending')
+    if (generation === null) return
+    try {
+      const { supabase } = await import('../lib/supabase')
+      if (entryFlow.getGeneration() !== generation) return
+      const result = await supabase.auth.resend({ type: 'signup', email: notice.email, options: { emailRedirectTo: getAuthReturnUrl() } })
+      if (result.error) throw result.error
+    } catch (failure) {
+      if (entryFlow.getGeneration() === generation) setError(emailSignInError(failure))
+    } finally { finish(generation) }
   }
 
-  return <main className="auth-page"><div className="auth-shell">
-    <a className="back-home" href="#/">← Programa dön</a>
-    <img className="brand-logo auth-logo" src="/mma-academy-logo.png" alt="MMA Academy MEA" />
+  const title = mode === 'signup' ? 'Hesabını oluştur' : mode === 'forgot' ? 'Parolanı sıfırla' : 'Programa giriş'
+  return <AuthLayout>
     <section className="auth-card auth-entry" aria-labelledby="auth-entry-title">
       <span className="entry-eyebrow">MARKETING AI CERTIFICATION</span>
-      <h1 id="auth-entry-title">Programa giriş</h1>
+      <h1 id="auth-entry-title">{title}</h1>
       {auth.isLoading ? <p role="status">{auth.callbackStatus === 'pending' ? 'Giriş bağlantınız doğrulanıyor…' : auth.recoveryStatus === 'pending' ? 'Oturumunuz kapatılıyor…' : 'Oturumunuz yükleniyor…'}</p>
-        : auth.error ? <>
-          <p className="form-error" role="alert">{auth.error}</p>
-          {auth.recoveryStatus === 'pending' ? <p role="status">Önceki oturum kapatılıyor…</p>
-            : <button className="entry-primary" type="button" onClick={auth.restartAuthentication}>{auth.recoveryStatus === 'blocked' ? 'Oturum temizliğini yeniden dene' : 'Giriş işlemini yeniden başlat'}</button>}
-        </>
-        : auth.user ? <div className="auth-handoff" role="status">
-          <h2>Kimlik doğrulama başarılı</h2>
-          <p>Profilinizi ve program kaydınızı kontrol etmek için devam edin.</p>
-          <a className="entry-primary" href="#/register">Profil ve program kaydına devam et</a>
-        </div>
+        : auth.error ? <><p className="form-error" role="alert">{auth.error}</p><button className="entry-primary" type="button" disabled={auth.recoveryStatus === 'pending'} onClick={auth.restartAuthentication}>{auth.recoveryStatus === 'blocked' ? 'Oturum temizliğini yeniden dene' : 'Giriş işlemini yeniden başlat'}</button></>
+        : auth.user ? <p role="status">Programın hazırlanıyor…</p>
         : <>
-          <p>Google hesabınızla veya e-postanıza gönderilen giriş bağlantısıyla devam edin.</p>
-          <button type="button" className="auth-google" onClick={() => void google()} disabled={attempt.phase !== 'idle'}>Google ile devam et</button>
-          <div className="auth-divider"><span>veya e-posta ile</span></div>
-          {attempt.phase === 'sent' ? <div className="auth-sent">
-            <p role="status">Giriş bağlantısı isteğiniz alındı. E-posta kutunuzu ve spam klasörünüzü kontrol edin.</p>
-            <p className="auth-note">Bağlantıyı bu tarayıcıda ve bu cihazda açın. Yeniden gönderirseniz en son bağlantıyı kullanın.</p>
-            <button className="entry-primary" type="button" disabled={remaining > 0} onClick={() => void sendEmail(attempt.email)}>{remaining > 0 ? `Yeniden gönder (${remaining} sn)` : 'Bağlantıyı yeniden gönder'}</button>
-            <button className="auth-change-email" type="button" onClick={changeEmail}>E-postayı değiştir</button>
-          </div> : <form onSubmit={submit} aria-label="E-posta ile giriş" aria-busy={busy} noValidate>
+          {mode !== 'forgot' && <>
+            <p>{mode === 'signup' ? 'Sertifikanda görünecek adını yaz ve ücretsiz kaydını başlat.' : 'Kaldığın yerden öğrenmeye devam et.'}</p>
+            <button type="button" className="auth-google" onClick={() => void google()} disabled={busy}>Google ile devam et</button>
+            <div className="auth-divider"><span>veya e-posta ile</span></div>
+          </>}
+          {notice ? <div className="auth-sent">
+            <strong className="auth-email-recipient">{notice.email}</strong>
+            <p role="status">{notice.kind === 'reset' ? 'Bu adresle bir hesap varsa parola sıfırlama bağlantısı gönderildi. Gelen kutunu ve spam klasörünü kontrol et.' : 'İsteğin alındı. Doğrulama e-postası geldiyse bağlantıyı açarak kaydını tamamla. Zaten hesabın varsa giriş yapabilirsin.'}</p>
+            {notice.kind === 'confirmation' && <button className="entry-primary" type="button" disabled={busy} onClick={() => void resendConfirmation()}>Doğrulama e-postasını yeniden gönder</button>}
+            <button className="auth-change-email" type="button" disabled={busy} onClick={() => { setNotice(null); setError('') }}>E-postayı değiştir</button>
+          </div> : <form onSubmit={submit} aria-label={title} aria-busy={busy} noValidate>
+            {mode === 'signup' && <div className="field-row">
+              <label>Ad<input autoComplete="given-name" value={firstName} onChange={e => setFirstName(e.target.value)} disabled={busy} required /></label>
+              <label>Soyad<input autoComplete="family-name" value={lastName} onChange={e => setLastName(e.target.value)} disabled={busy} required /></label>
+            </div>}
             <label htmlFor="auth-email">E-posta adresi</label>
-            <input id="auth-email" name="email" type="email" autoComplete="email" required value={email} onChange={event => setEmail(event.target.value)} disabled={busy} aria-describedby={attempt.error ? 'auth-entry-error' : undefined} />
-            <button className="entry-primary" type="submit" disabled={busy || remaining > 0}>{attempt.phase === 'sending' ? 'Bağlantı gönderiliyor…' : remaining > 0 ? `Tekrar dene (${remaining} sn)` : 'Giriş bağlantısı gönder'}</button>
+            <input id="auth-email" name="email" type="email" autoComplete="email" required value={email} onChange={e => setEmail(e.target.value)} disabled={busy} />
+            {mode !== 'forgot' && <>
+              <label htmlFor="auth-password">Parola</label>
+              <div className="auth-password-field"><input id="auth-password" name="password" type={showPassword ? 'text' : 'password'} autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} value={password} onChange={e => setPassword(e.target.value)} disabled={busy} required aria-describedby={mode === 'signup' ? 'password-guidance' : undefined} /><button type="button" aria-label={showPassword ? 'Parolayı gizle' : 'Parolayı göster'} aria-pressed={showPassword} onClick={() => setShowPassword(!showPassword)}>{showPassword ? 'Gizle' : 'Göster'}</button></div>
+              {mode === 'signup' ? <p id="password-guidance" className="auth-note">En az 8 karakter kullan.</p> : <button className="auth-change-email auth-forgot" type="button" disabled={busy} onClick={() => switchMode('forgot')}>Parolamı unuttum</button>}
+            </>}
+            {mode === 'signup' && <div className="consent-list">
+              <label className="consent-row"><input type="checkbox" checked={terms} onChange={e => setTerms(e.target.checked)} disabled={busy} /><span>Kullanım Koşulları’nı ve Gizlilik Politikası’nı okudum ve kabul ediyorum.</span></label>
+              <label className="consent-row"><input type="checkbox" checked={marketing} onChange={e => setMarketing(e.target.checked)} disabled={busy} /><span>MMA Academy’den eğitim ve etkinlik haberleri almak istiyorum. (İsteğe bağlı)</span></label>
+            </div>}
+            <button className="entry-primary" type="submit" disabled={busy}>{busy ? 'Lütfen bekle…' : mode === 'signup' ? 'Ücretsiz hesap oluştur' : mode === 'forgot' ? 'Sıfırlama bağlantısı gönder' : 'Giriş yap'}</button>
           </form>}
-          {busy && <p role="status">{attempt.phase === 'redirecting' ? 'Google’a yönlendiriliyorsunuz…' : 'Giriş bağlantısı isteğiniz gönderiliyor…'}</p>}
-          {attempt.phase !== 'idle' && attempt.phase !== 'redirecting' && <p className="auth-note">E-posta ile giriş işlemi sürerken Google ile giriş kapalıdır. Yeni bir e-posta isteği önceki bağlantının yerini alabilir.</p>}
-          {attempt.error && <p id="auth-entry-error" className="form-error" role="alert">{attempt.error}</p>}
+          {busy && <p role="status">{attempt.phase === 'redirecting' ? 'Google’a yönlendiriliyorsunuz…' : 'İsteğin işleniyor…'}</p>}
+          {error && <p className="form-error" role="alert">{error}</p>}
+          <div className="auth-mode-switch">{mode === 'login' ? <><span>Hesabın yok mu?</span><button type="button" disabled={busy} onClick={() => switchMode('signup')}>Ücretsiz kaydol</button></> : <><span>{mode === 'signup' ? 'Zaten hesabın var mı?' : 'Parolanı hatırladın mı?'}</span><button type="button" disabled={busy} onClick={() => switchMode('login')}>Giriş yap</button></>}</div>
         </>}
     </section>
-    <nav className="auth-public-links" aria-label="Destek ve proje bilgileri"><a href="#/help">Yardım</a><a href="#/credits">Teşekkür ve Proje Ekibi</a></nav>
-  </div></main>
+  </AuthLayout>
+}
+
+export function getPasswordReturnUrl() {
+  const url = new URL(getAuthReturnUrl())
+  url.searchParams.set('auth_action', 'recovery')
+  return url.toString()
 }

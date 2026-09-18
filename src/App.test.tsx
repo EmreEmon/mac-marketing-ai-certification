@@ -98,6 +98,22 @@ describe("application progression wiring", () => {
     expect(document.querySelector(".auth-page")).toBeNull();
   });
 
+  it("automatically resumes an enrolled callback learner, then leaves later home visits public", async () => {
+    useAuthMock.mockReturnValue({ ...useAuthMock(), callbackStatus: "succeeded" });
+    window.location.hash = "#/";
+    render(<App />);
+
+    await waitFor(() => expect(window.location.hash).toBe("#/lesson/1.1"));
+    expect(screen.getByRole("heading", { name: lessonManifest.units[0].lessons[0].title })).toBeInTheDocument();
+
+    act(() => {
+      window.location.hash = "#/";
+      window.dispatchEvent(new HashChangeEvent("hashchange"));
+    });
+    expect(await screen.findByRole("heading", { name: "AI çağında pazarlamanın geleceğine hazırlan." })).toBeInTheDocument();
+    expect(window.location.hash).toBe("#/");
+  });
+
   it("unlocks only the next intended lesson under normal learner locks", () => {
     writeCompletion("1.1");
     window.location.hash = "#/unit/1";

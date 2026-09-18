@@ -29,9 +29,11 @@ function Consumer() {
     <p data-testid="initialization">{auth.initializationStatus}</p>
     <p data-testid="callback">{auth.callbackStatus}</p>
     <p data-testid="recovery">{auth.recoveryStatus}</p>
+    <p data-testid="password-recovery">{String(auth.passwordRecovery)}</p>
     {auth.error && <p role="alert">{auth.error}</p>}
     <button onClick={auth.restartAuthentication}>Restart</button>
     <button onClick={() => { void auth.signOut() }}>Sign out</button>
+    <button onClick={auth.finishPasswordRecovery}>Finish password recovery</button>
   </div>
 }
 function renderProvider(strict = false) {
@@ -394,10 +396,10 @@ describe('confirmed callback cleanup', () => {
     renderProvider(true)
     const flow: AuthContextValue['entryFlow'] = renderObserver.mock.lastCall![0].entryFlow
     const generation = flow.getGeneration()
-    act(() => flow.update({ phase: 'sent', email: 'previous@example.test', retryAt: Date.now() + 60000, error: null }))
+    act(() => flow.update({ phase: 'sending', email: 'previous@example.test' }))
     await waitFor(() => expect(auth.signOut).toHaveBeenCalledTimes(1))
     expect(flow.getGeneration()).toBe(generation + 1)
-    expect(flow.getSnapshot()).toEqual({ phase: 'idle', email: '', retryAt: 0, error: null })
+    expect(flow.getSnapshot()).toEqual({ phase: 'idle', email: '' })
     expect(screen.getByTestId('recovery')).toHaveTextContent('pending')
     expect(auth.getSession).not.toHaveBeenCalled()
     act(() => authCallback?.('SIGNED_IN', sessionFor('old')))
@@ -447,7 +449,7 @@ describe('confirmed callback cleanup', () => {
     renderProvider()
     await ready()
     const current: AuthContextValue = renderObserver.mock.lastCall![0]
-    act(() => current.entryFlow.update({ phase: 'sent', email: 'old@example.test', retryAt: Date.now() + 60000, error: null }))
+    act(() => current.entryFlow.update({ phase: 'sending', email: 'old@example.test' }))
     const generation = current.entryFlow.getGeneration()
     auth.signOut.mockResolvedValue({ error: null })
     auth.getSession.mockResolvedValue({ data: { session: sessionFor('another-tab') }, error: null })
@@ -518,11 +520,11 @@ describe('provider entry-flow identity', () => {
     await ready()
     const flow: AuthContextValue['entryFlow'] = renderObserver.mock.lastCall![0].entryFlow
     for (const session of [sessionFor('a'), sessionFor('b'), null]) {
-      act(() => flow.update({ phase: 'sent', email: 'previous@example.test', retryAt: Date.now() + 60000, error: 'old error' }))
+      act(() => flow.update({ phase: 'sending', email: 'previous@example.test' }))
       const generation = flow.getGeneration()
       act(() => authCallback?.(session ? 'SIGNED_IN' : 'SIGNED_OUT', session))
       expect(flow.getGeneration()).toBe(generation + 1)
-      expect(flow.getSnapshot()).toEqual({ phase: 'idle', email: '', retryAt: 0, error: null })
+      expect(flow.getSnapshot()).toEqual({ phase: 'idle', email: '' })
       const latest: AuthContextValue = renderObserver.mock.lastCall![0]
       expect(latest.session?.user ?? null).toBe(latest.user)
       act(() => authCallback?.(session ? 'TOKEN_REFRESHED' : 'SIGNED_OUT', session))
@@ -545,8 +547,8 @@ describe('provider entry-flow identity', () => {
     expect(activeSubscriptions.size).toBe(2)
     const one = contexts.get('first')!.entryFlow
     const two = contexts.get('second')!.entryFlow
-    act(() => one.update({ phase: 'sent', email: 'first@example.test', retryAt: Date.now() + 60000, error: null }))
-    expect(two.getSnapshot()).toEqual({ phase: 'idle', email: '', retryAt: 0, error: null })
+    act(() => one.update({ phase: 'sending', email: 'first@example.test' }))
+    expect(two.getSnapshot()).toEqual({ phase: 'idle', email: '' })
     const generation = one.getGeneration()
     view.rerender(<><AuthProvider key="second"><Capture id="second" /></AuthProvider></>)
     expect(one.getGeneration()).toBe(generation + 1)
@@ -554,5 +556,67 @@ describe('provider entry-flow identity', () => {
     expect(activeSubscriptions.size).toBe(1)
     view.unmount()
     expect(activeSubscriptions.size).toBe(0)
+  })
+})
+
+describe('password recovery callback authority', () => {
+  it('does not grant recovery authority from the marker or a restored session alone', async () => {
+    window.history.replaceState(null, '', '/?auth_action=recovery&campaign=keep#/register')
+    auth.getSession.mockResolvedValue({ data: { session: sessionFor('existing') }, error: null })
+    renderProvider()
+    await ready()
+    expect(screen.getByTestId('callback')).toHaveTextContent('none')
+    expect(screen.getByTestId('password-recovery')).toHaveTextContent('false')
+    expect(screen.getByTestId('children')).toHaveTextContent('user: existing')
+  })
+
+  it('captures a marked PKCE recovery before lazy SDK initialization and finishes it cleanly', async () => {
+    window.history.replaceState(null, '', '/?code=test&auth_action=recovery&campaign=keep#/password-reset')
+    const recovered = sessionFor('recovered')
+    auth.initialize.mockImplementation(async () => {
+      const url = new URL(window.location.href)
+      url.searchParams.delete('code')
+      window.history.replaceState(window.history.state, '', url.toString())
+      authCallback?.('PASSWORD_RECOVERY', recovered)
+      return { error: null }
+    })
+    // This read is stale; the subscribed recovery event must win.
+    auth.getSession.mockResolvedValue({ data: { session: null }, error: null })
+    renderProvider()
+    await ready()
+    expect(screen.getByTestId('callback')).toHaveTextContent('succeeded')
+    expect(screen.getByTestId('children')).toHaveTextContent('user: recovered')
+    expect(screen.getByTestId('password-recovery')).toHaveTextContent('true')
+    expect(window.location.search).toBe('?campaign=keep')
+    fireEvent.click(screen.getByRole('button', { name: 'Finish password recovery' }))
+    expect(screen.getByTestId('password-recovery')).toHaveTextContent('false')
+    expect(window.location.search).toBe('?campaign=keep')
+    expect(window.location.hash).toBe('#/password-reset')
+  })
+
+  it('preserves recovery across same-user refreshes and clears it on an identity transition', async () => {
+    window.history.replaceState(null, '', '/?code=test&auth_action=recovery#/password-reset')
+    const recovered = sessionFor('recovered')
+    auth.initialize.mockImplementation(sdkConsumesCode)
+    auth.getSession.mockResolvedValue({ data: { session: recovered }, error: null })
+    renderProvider()
+    await ready()
+    expect(screen.getByTestId('password-recovery')).toHaveTextContent('true')
+    act(() => authCallback?.('TOKEN_REFRESHED', sessionFor('recovered')))
+    expect(screen.getByTestId('password-recovery')).toHaveTextContent('true')
+    act(() => authCallback?.('SIGNED_IN', sessionFor('other')))
+    expect(screen.getByTestId('password-recovery')).toHaveTextContent('false')
+    act(() => authCallback?.('PASSWORD_RECOVERY', sessionFor('other')))
+    expect(screen.getByTestId('password-recovery')).toHaveTextContent('false')
+  })
+
+  it('removes the recovery marker when a marked callback fails validation', async () => {
+    window.history.replaceState(null, '', '/?code=bad&auth_action=recovery&campaign=keep#/register')
+    renderProvider()
+    await ready()
+    expect(screen.getByTestId('callback')).toHaveTextContent('failed')
+    expect(screen.getByTestId('password-recovery')).toHaveTextContent('false')
+    expect(window.location.search).toBe('?campaign=keep')
+    expect(auth.signOut).toHaveBeenCalledExactlyOnceWith({ scope: 'local' })
   })
 })

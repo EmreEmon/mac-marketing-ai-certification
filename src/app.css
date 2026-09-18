@@ -466,8 +466,6 @@ a { color: inherit; }
 .auth-sent { display: grid; gap: 16px; }
 .auth-sent p, .auth-handoff p { line-height: 1.6; }
 .auth-change-email { justify-self: center; border: 0; padding: 10px; background: transparent; color: #51483b; text-decoration: underline; font: inherit; }
-.auth-handoff { border-left: 3px solid #ffa400; margin-top: 24px; padding-left: 16px; }
-.auth-handoff h2 { font-size: 20px; }
 .auth-public-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; margin-top: 24px; }
 .auth-public-links a { color: #fff; font-size: 13px; }
 .auth-public-notice { width: min(1320px, calc(100% - 64px)); margin: 0 auto; padding: 16px 0; line-height: 1.5; }
@@ -477,3 +475,41 @@ a { color: inherit; }
   .auth-entry h1 { font-size: 32px; }
   .auth-public-links { gap: 14px; }
 }
+
+/* A continuous, branded sign-in and registration flow. */
+.auth-flow { background: #f7f6f3; padding: 36px 24px 48px; color: #171717; }
+.auth-flow .auth-shell { width: min(600px, 100%); }
+.auth-flow-header { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-bottom: 40px; }
+.auth-flow .auth-logo { display: block; width: 220px; max-width: 100%; margin: 0; padding: 0; background: transparent; border-radius: 0; }
+.auth-flow .back-home { color: #55514b; margin: 0; white-space: nowrap; text-decoration: none; }
+.auth-flow .auth-card { border: 1px solid #e6e2db; border-radius: 12px; padding: 36px 40px; box-shadow: 0 8px 28px #00000005; }
+.auth-flow .auth-card h1 { font-size: 36px; font-weight: 500; margin-top: 16px; }
+.auth-flow .auth-card > p { font-size: 14px; }
+.auth-flow .auth-google { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 24px; font-weight: 500; border-color: #ccc7bf; }
+.auth-flow .auth-divider { margin: 24px 0 12px; }
+.auth-flow .auth-note { background: transparent; color: #68645e; padding: 0; font-size: 12px; line-height: 1.6; }
+.auth-flow .auth-sent { margin-top: 20px; padding: 20px; border: 1px solid #e6e2db; border-radius: 8px; background: #faf9f6; }
+.auth-email-recipient { overflow-wrap: anywhere; font-size: 15px; }
+.auth-flow .auth-sent p { margin: 0; font-size: 14px; line-height: 1.6; }
+.auth-flow .auth-public-links a { color: #55514b; }
+.auth-account-actions { display: flex; justify-content: center; margin-top: 14px; }
+.auth-flow input[readonly] { background: #f7f6f3; color: #68645e; }
+@media (max-width: 600px) {
+  .auth-flow { padding: 24px 16px; }
+  .auth-flow-header { gap: 12px; margin-bottom: 32px; }
+  .auth-flow .auth-logo { width: 180px; }
+  .auth-flow .back-home { font-size: 11px; }
+  .auth-flow .auth-card { padding: 26px 22px; }
+  .auth-flow .auth-card h1 { font-size: 30px; }
+}
+
+.auth-password-field { position: relative; }
+.auth-password-field input { padding-right: 76px !important; }
+.auth-password-field > button { position: absolute; right: 8px; top: 7px; min-height: 34px; border: 0; background: transparent; color: #55514b; font-size: 12px; padding: 0 8px; }
+.auth-mode-switch { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 8px; margin-top: 24px; font-size: 13px; color: #68645e; }
+.auth-mode-switch button { border: 0; background: transparent; color: #171717; font-weight: 600; text-decoration: underline; padding: 4px 0; }
+.auth-entry .auth-forgot { justify-self: end; font-size: 12px; margin: 0; }
+.auth-flow .auth-entry form > label { margin-top: 2px; }
+.auth-flow .auth-entry form { gap: 10px; }
+.auth-flow .auth-entry form .field-row label { margin-top: 2px; }
+.auth-flow .auth-mode-switch { margin-top: 18px; }

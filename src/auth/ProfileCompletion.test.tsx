@@ -8,6 +8,7 @@ import type {
   LearnerProfile,
   LearnerProfileContextValue,
 } from './LearnerProfileProvider'
+import { readRegistrationDraft, saveRegistrationDraft } from './registration-draft'
 
 const { useAuthMock, useLearnerProfileMock } = vi.hoisted(() => ({
   useAuthMock: vi.fn(),
@@ -58,11 +59,12 @@ function form() {
 function fillRequired(status = 'working_professional') {
   fireEvent.change(screen.getByLabelText('Ad'), { target: { value: '  Ada  ' } })
   fireEvent.change(screen.getByLabelText('Soyad'), { target: { value: '  Lovelace  ' } })
-  fireEvent.change(screen.getByRole('combobox', { name: 'Eğitim / çalışma durumu' }), { target: { value: status } })
+  fireEvent.change(screen.getByRole('combobox', { name: /Eğitim \/ çalışma durumu/ }), { target: { value: status } })
   fireEvent.click(screen.getByLabelText(/Kullanım Koşulları’nı/))
 }
 
 beforeEach(() => {
+  localStorage.clear()
   submit = vi.fn().mockResolvedValue(false)
   auth = {
     session: null,
@@ -110,16 +112,14 @@ describe('ProfileCompletion', () => {
     expect(learner.signOut).toHaveBeenCalledTimes(1)
   })
 
-  it('uses the verified email read-only and never reads or writes legacy registration storage', () => {
+  it('uses the verified email read-only and never trusts or writes legacy registration storage', () => {
     localStorage.setItem('ainm:v1:registration', JSON.stringify({ firstName: 'Legacy', lastName: 'User' }))
-    const getItem = vi.spyOn(Storage.prototype, 'getItem')
     const setItem = vi.spyOn(Storage.prototype, 'setItem')
     render(<ProfileCompletion />)
     expect(screen.getByLabelText('Ad')).toHaveValue('')
     expect(screen.getByLabelText('Soyad')).toHaveValue('')
     expect(screen.getByLabelText('E-posta adresi')).toHaveValue('verified@example.test')
     expect(screen.getByLabelText('E-posta adresi')).toHaveAttribute('readonly')
-    expect(getItem).not.toHaveBeenCalled()
     expect(setItem).not.toHaveBeenCalled()
   })
 
@@ -168,6 +168,18 @@ describe('ProfileCompletion', () => {
     fireEvent.click(screen.getByLabelText(/Kullanım Koşulları’nı/))
     fireEvent.submit(form())
     await waitFor(() => expect(submit).toHaveBeenCalledWith(expect.objectContaining({ p_accept_terms: true, p_marketing_consent: false })))
+  })
+
+  it('maps an omitted optional education status to not_specified', async () => {
+    render(<ProfileCompletion />)
+    fireEvent.change(screen.getByLabelText('Ad'), { target: { value: 'Ada' } })
+    fireEvent.change(screen.getByLabelText('Soyad'), { target: { value: 'Lovelace' } })
+    fireEvent.click(screen.getByLabelText(/Kullanım Koşulları’nı/))
+    fireEvent.submit(form())
+    await waitFor(() => expect(submit).toHaveBeenCalledWith(expect.objectContaining({
+      p_education_work_status: 'not_specified',
+      p_status_other: '',
+    })))
   })
 
   it('enforces trimmed PostgreSQL-compatible code-point limits', async () => {
@@ -244,6 +256,86 @@ describe('ProfileCompletion', () => {
     await act(async () => resolve(true))
     expect(screen.getByLabelText('E-posta adresi')).toHaveValue('second@example.test')
     expect(screen.queryByText('Programa hazırsın')).not.toBeInTheDocument()
+  })
+
+  it('submits a matching signup draft automatically only once and requires legal reconfirmation after failure', async () => {
+    const captured: CompleteRegistrationArgs = {
+      p_accept_terms: true,
+      p_education_work_status: 'not_specified',
+      p_first_name: 'Signup',
+      p_last_name: 'Learner',
+      p_marketing_consent: true,
+      p_status_other: '',
+    }
+    saveRegistrationDraft('VERIFIED@example.test', captured)
+    const view = render(<ProfileCompletion />)
+    expect(screen.getByRole('status')).toHaveTextContent('Kaydın tamamlanıyor')
+    await waitFor(() => expect(submit).toHaveBeenCalledWith(captured))
+    await screen.findByRole('form', { name: 'Profilini tamamla' })
+    expect(screen.getByLabelText('Ad')).toHaveValue('Signup')
+    expect(screen.getByLabelText('Soyad')).toHaveValue('Learner')
+    expect(screen.getByLabelText(/MMA Academy’den/)).toBeChecked()
+    expect(screen.getByLabelText(/Kullanım Koşulları’nı/)).not.toBeChecked()
+    view.rerender(<ProfileCompletion />)
+    await act(async () => { await Promise.resolve() })
+    expect(submit).toHaveBeenCalledTimes(1)
+  })
+
+  it('does not use another email draft and only suggests names from Google metadata without inferring consent', () => {
+    saveRegistrationDraft('someone-else@example.test', {
+      p_accept_terms: true,
+      p_education_work_status: 'not_specified',
+      p_first_name: 'Wrong',
+      p_last_name: 'Person',
+      p_marketing_consent: true,
+      p_status_other: '',
+    })
+    auth = {
+      ...auth,
+      user: {
+        id: 'user-a',
+        email: 'verified@example.test',
+        app_metadata: { provider: 'google', providers: ['google'] },
+        user_metadata: { full_name: 'Sertaç Doğanay' },
+      } as unknown as AuthContextValue['user'],
+    }
+    render(<ProfileCompletion />)
+    expect(screen.getByLabelText('Ad')).toHaveValue('Sertaç')
+    expect(screen.getByLabelText('Soyad')).toHaveValue('Doğanay')
+    expect(screen.getByLabelText(/Kullanım Koşulları’nı/)).not.toBeChecked()
+    expect(screen.getByLabelText(/MMA Academy’den/)).not.toBeChecked()
+    expect(submit).not.toHaveBeenCalled()
+  })
+
+  it('ignores name metadata from non-Google providers', () => {
+    auth = {
+      ...auth,
+      user: {
+        id: 'user-a',
+        email: 'verified@example.test',
+        app_metadata: { provider: 'email', providers: ['email'] },
+        user_metadata: { given_name: 'Untrusted', family_name: 'Metadata' },
+      } as unknown as AuthContextValue['user'],
+    }
+    render(<ProfileCompletion />)
+    expect(screen.getByLabelText('Ad')).toHaveValue('')
+    expect(screen.getByLabelText('Soyad')).toHaveValue('')
+  })
+
+  it('clears the matching draft after confirmed readiness', async () => {
+    const captured: CompleteRegistrationArgs = {
+      p_accept_terms: true,
+      p_education_work_status: 'not_specified',
+      p_first_name: 'Signup',
+      p_last_name: 'Learner',
+      p_marketing_consent: false,
+      p_status_other: '',
+    }
+    saveRegistrationDraft('verified@example.test', captured)
+    learner = { ...learner, status: 'ready', profile, enrollment }
+    render(<ProfileCompletion />)
+    await waitFor(() => expect(readRegistrationDraft('verified@example.test')).toBeNull())
+    expect(submit).not.toHaveBeenCalled()
   })
 
   it('shows sanitized submission feedback and routes confirmed readiness by orientation state', () => {

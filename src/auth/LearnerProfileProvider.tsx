@@ -53,7 +53,7 @@ function isCompleteProfile(profile: LearnerProfile | null): profile is LearnerPr
   const firstName = profile.first_name.trim()
   const lastName = profile.last_name.trim()
   const other = profile.status_other?.trim() ?? ''
-  const validStatus = status === 'university_student' || status === 'recent_graduate' ||
+  const validStatus = status === 'not_specified' || status === 'university_student' || status === 'recent_graduate' ||
     status === 'working_professional' || status === 'other'
   const validOther = status === 'other'
     ? Boolean(other && Array.from(other).length <= 200)

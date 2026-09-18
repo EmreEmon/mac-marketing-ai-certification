@@ -1,13 +1,11 @@
 export interface EntryState {
-  phase: 'idle' | 'sending' | 'sent' | 'email-edit' | 'redirecting'
+  phase: 'idle' | 'sending' | 'redirecting'
   email: string
-  retryAt: number
-  error: string | null
 }
 
-/** Provider-scoped memory: navigation cannot unlock an outstanding PKCE flow. */
+/** Provider-scoped memory: navigation cannot unlock an outstanding request. */
 export function createEntryFlow() {
-  let state: EntryState = { phase: 'idle', email: '', retryAt: 0, error: null }
+  let state: EntryState = { phase: 'idle', email: '' }
   let generation = 0
   const listeners = new Set<() => void>()
   function update(next: EntryState) {
@@ -24,7 +22,7 @@ export function createEntryFlow() {
     update,
     reset: () => {
       generation += 1
-      update({ phase: 'idle', email: '', retryAt: 0, error: null })
+      update({ phase: 'idle', email: '' })
     },
   }
 }
