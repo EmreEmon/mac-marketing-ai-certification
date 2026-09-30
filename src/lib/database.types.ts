@@ -14,6 +14,76 @@ export type Database = {
   }
   public: {
     Tables: {
+      course_lessons: {
+        Row: {
+          course_id: string
+          created_at: string
+          lesson_id: string
+          lesson_order: number
+          required_for_completion: boolean
+          unit_number: number
+        }
+        Insert: {
+          course_id: string
+          created_at?: string
+          lesson_id: string
+          lesson_order: number
+          required_for_completion?: boolean
+          unit_number: number
+        }
+        Update: {
+          course_id?: string
+          created_at?: string
+          lesson_id?: string
+          lesson_order?: number
+          required_for_completion?: boolean
+          unit_number?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "course_lessons_unit_fkey"
+            columns: ["course_id", "unit_number"]
+            isOneToOne: false
+            referencedRelation: "course_units"
+            referencedColumns: ["course_id", "unit_number"]
+          },
+        ]
+      }
+      course_units: {
+        Row: {
+          code: string
+          course_id: string
+          created_at: string
+          title: string
+          unit_number: number
+          unit_order: number
+        }
+        Insert: {
+          code: string
+          course_id: string
+          created_at?: string
+          title: string
+          unit_number: number
+          unit_order: number
+        }
+        Update: {
+          code?: string
+          course_id?: string
+          created_at?: string
+          title?: string
+          unit_number?: number
+          unit_order?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "course_units_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "courses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       courses: {
         Row: {
           code: string
@@ -49,8 +119,11 @@ export type Database = {
           enrollment_status: string
           last_lesson_id: string | null
           last_route: string | null
+          legacy_import_version: number | null
+          legacy_imported_at: string | null
           orientation_completed: boolean
           orientation_completed_at: string | null
+          state_revision: number
           updated_at: string
           user_id: string
         }
@@ -61,8 +134,11 @@ export type Database = {
           enrollment_status?: string
           last_lesson_id?: string | null
           last_route?: string | null
+          legacy_import_version?: number | null
+          legacy_imported_at?: string | null
           orientation_completed?: boolean
           orientation_completed_at?: string | null
+          state_revision?: number
           updated_at?: string
           user_id: string
         }
@@ -73,8 +149,11 @@ export type Database = {
           enrollment_status?: string
           last_lesson_id?: string | null
           last_route?: string | null
+          legacy_import_version?: number | null
+          legacy_imported_at?: string | null
           orientation_completed?: boolean
           orientation_completed_at?: string | null
+          state_revision?: number
           updated_at?: string
           user_id?: string
         }
@@ -92,6 +171,105 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
+          },
+        ]
+      }
+      learner_lesson_state: {
+        Row: {
+          briefing_entered: boolean
+          briefing_entered_at: string | null
+          completed: boolean
+          completed_at: string | null
+          completion_source: string | null
+          course_id: string
+          created_at: string
+          lesson_id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          briefing_entered?: boolean
+          briefing_entered_at?: string | null
+          completed?: boolean
+          completed_at?: string | null
+          completion_source?: string | null
+          course_id: string
+          created_at?: string
+          lesson_id: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          briefing_entered?: boolean
+          briefing_entered_at?: string | null
+          completed?: boolean
+          completed_at?: string | null
+          completion_source?: string | null
+          course_id?: string
+          created_at?: string
+          lesson_id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "learner_lesson_state_enrollment_fkey"
+            columns: ["user_id", "course_id"]
+            isOneToOne: false
+            referencedRelation: "learner_course_state"
+            referencedColumns: ["user_id", "course_id"]
+          },
+          {
+            foreignKeyName: "learner_lesson_state_lesson_fkey"
+            columns: ["course_id", "lesson_id"]
+            isOneToOne: false
+            referencedRelation: "course_lessons"
+            referencedColumns: ["course_id", "lesson_id"]
+          },
+        ]
+      }
+      learner_unit_state: {
+        Row: {
+          course_id: string
+          created_at: string
+          onboarding_completed: boolean
+          onboarding_completed_at: string | null
+          unit_number: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          course_id: string
+          created_at?: string
+          onboarding_completed?: boolean
+          onboarding_completed_at?: string | null
+          unit_number: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          course_id?: string
+          created_at?: string
+          onboarding_completed?: boolean
+          onboarding_completed_at?: string | null
+          unit_number?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "learner_unit_state_enrollment_fkey"
+            columns: ["user_id", "course_id"]
+            isOneToOne: false
+            referencedRelation: "learner_course_state"
+            referencedColumns: ["user_id", "course_id"]
+          },
+          {
+            foreignKeyName: "learner_unit_state_unit_fkey"
+            columns: ["course_id", "unit_number"]
+            isOneToOne: false
+            referencedRelation: "course_units"
+            referencedColumns: ["course_id", "unit_number"]
           },
         ]
       }

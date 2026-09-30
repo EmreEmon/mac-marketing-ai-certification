@@ -1,3 +1,5 @@
+import { useEffect, useState } from "react";
+import type { CertificationApi, TrustedCertificate, TrustedEligibility } from "../certification/certification-api";
 import "./completion-page.css";
 
 type CompletedUnit = { unit: number; name: string };
@@ -8,9 +10,41 @@ type Props = {
   units: CompletedUnit[];
   onViewCourse: () => void;
   onViewFinalResult: () => void;
+  certification?: CertificationApi;
 };
 
-export default function CompletionPage({ learnerName, finalScore, units, onViewCourse, onViewFinalResult }: Props) {
+export default function CompletionPage({ learnerName, finalScore, units, onViewCourse, onViewFinalResult, certification }: Props) {
+  const [eligibility, setEligibility] = useState<TrustedEligibility | null>(null);
+  const [certificate, setCertificate] = useState<TrustedCertificate | null>(null);
+  const [loading, setLoading] = useState(Boolean(certification));
+  const [issuing, setIssuing] = useState(false);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    if (!certification) return;
+    let active = true;
+    certification.status().then((result) => {
+      if (!active) return;
+      setEligibility(result.eligibility); setCertificate(result.certificate); setError("");
+    }).catch(() => { if (active) setError("Sertifika uygunluğu şu anda doğrulanamadı. Lütfen yeniden deneyin."); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [certification]);
+
+  const issue = async () => {
+    if (!certification) return;
+    setIssuing(true); setError("");
+    try {
+      const result = await certification.issue();
+      setEligibility(result.eligibility); setCertificate(result.certificate);
+    } catch { setError("Sertifika düzenlenemedi. Biraz sonra yeniden deneyebilirsin."); }
+    finally { setIssuing(false); }
+  };
+
+  const issued = certificate?.status === "issued";
+  const queued = certificate?.status === "queued";
+  const trustedEligible = eligibility?.eligible === true;
+  const eligibilityLabel = loading ? "Doğrulanıyor" : issued ? "Düzenlendi" : trustedEligible ? "Uygun" : "Kanıt bekleniyor";
   return <section className="completion-page" aria-labelledby="completion-title">
     <header className="completion-hero">
       <div className="completion-mark" aria-hidden="true"><span>✓</span></div>
@@ -24,7 +58,7 @@ export default function CompletionPage({ learnerName, finalScore, units, onViewC
     <section className="completion-status-grid" aria-label="Program tamamlama özeti">
       <article><span>ÜNİTELER</span><strong>6 / 6</strong><p>Tüm dersler ve ünite değerlendirmeleri tamamlandı.</p></article>
       <article><span>FİNAL DEĞERLENDİRMESİ</span><strong>{finalScore === null ? "Puan kaydı yok" : `${finalScore} / 24`}</strong><p>Final değerlendirmesi başarıyla geçildi.</p></article>
-      <article className="is-eligible"><span>SERTİFİKA UYGUNLUĞU</span><strong><i aria-hidden="true">✓</i> Uygun</strong><p>Sertifika almaya uygunsun.</p></article>
+      <article className={trustedEligible || issued ? "is-eligible" : undefined}><span>SERTİFİKA UYGUNLUĞU</span><strong>{issued || trustedEligible ? <i aria-hidden="true">✓</i> : null} {eligibilityLabel}</strong><p>{issued ? "Sertifikan güvenli biçimde düzenlendi." : trustedEligible ? "Sunucu kayıtları sertifika koşullarını doğruladı." : "Yerel ilerleme tek başına sertifika düzenlemez."}</p></article>
     </section>
 
     <section className="completion-requirements" aria-labelledby="requirements-title">
@@ -35,11 +69,17 @@ export default function CompletionPage({ learnerName, finalScore, units, onViewC
 
     <aside className="issuance-notice" aria-labelledby="issuance-title">
       <span className="entry-eyebrow">SERTİFİKA DÜZENLEME DURUMU</span>
-      <h2 id="issuance-title">Uygunluğun onaylandı. Sertifika henüz düzenlenmedi.</h2>
-      <p>Bu ekran program ve sertifikasyon gerekliliklerini tamamladığını doğrular. Sertifikanın düzenlenmesi ve teslimi daha sonra Certopus üzerinden bağlanacak. Şu anda herhangi bir sertifika oluşturulmadı.</p>
+      <h2 id="issuance-title">{issued ? "Sertifikan hazır." : queued ? "Sertifika isteğin alındı." : loading ? "Güvenilir kayıtlar kontrol ediliyor…" : trustedEligible ? "Uygunluğun onaylandı. Sertifika isteğin kontrol ediliyor." : "Sertifika için güvenilir kayıtlar tamamlanmalı."}</h2>
+      <p>{issued ? "Sertifikan Certopus üzerinden düzenlendi. Aşağıdaki güvenli bağlantılardan görüntüleyebilir veya indirebilirsin." : queued ? "İsteğin Certopus iş akışına güvenli biçimde gönderildi. Sertifikan hazırlandığında kayıtlı e-posta adresine iletilecek." : trustedEligible ? "Finali geçtiğinde sertifika isteğin otomatik olarak gönderilir. İstek görünmüyorsa destek ekibi kaydını kontrol edebilir." : "Bu tarayıcıdaki tamamlanma görünümü korunur; gerçek sertifika için ders ve değerlendirme kanıtlarının sunucuda doğrulanması gerekir."}</p>
+      {eligibility && !trustedEligible && !issued && <p>{eligibility.lessonsCompleted} / {eligibility.lessonsRequired} ders · {eligibility.unitAssessmentsPassed} / 6 ünite değerlendirmesi · final {eligibility.finalPassed ? "geçildi" : "bekleniyor"}</p>}
+      {error && <p className="assessment-error" role="alert">{error}</p>}
+      {issued && <div className="completion-actions">{certificate.verification_url && <a className="entry-primary" href={certificate.verification_url} target="_blank" rel="noreferrer">Sertifikayı doğrula →</a>}{certificate.pdf_url && <a className="text-button" href={certificate.pdf_url} target="_blank" rel="noreferrer">PDF’i aç</a>}</div>}
+
+      {certificate?.status === "failed" && <button type="button" className="entry-primary" onClick={issue} disabled={issuing}>Yeniden dene</button>}
+      {certificate?.status === "reconciliation_required" && <p>Önceki isteğin sonucu güvenle doğrulanamadı. Destek ekibi kaydı kontrol etmeden yeni sertifika oluşturulmayacak.</p>}
     </aside>
 
     <div className="completion-actions"><button type="button" className="entry-primary" onClick={onViewCourse}>Programı yeniden görüntüle →</button><button type="button" className="text-button" onClick={onViewFinalResult}>Final sonucunu görüntüle</button></div>
-    <p className="completion-storage-note">Tamamlama ve uygunluk durumu bu tarayıcıdaki mevcut ilerleme kaydına dayanır.</p>
+    <p className="completion-storage-note">Öğrenme deneyimi bu tarayıcıdaki ilerlemeyi kullanır; sertifika uygunluğu yalnızca güvenilir sunucu kayıtlarından hesaplanır.</p>
   </section>;
 }

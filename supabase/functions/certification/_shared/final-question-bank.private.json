@@ -1,0 +1,514 @@
+{
+  "metadata": {
+    "purpose": "final-assessment-only",
+    "version": 1,
+    "source": "MAC Kurgu Yeniden Tasarımı v3, 24 Ağustos 2026",
+    "blueprint": "24 questions, 4 per unit, 3 scenario single-select and 1 multi-select per unit"
+  },
+  "questions": [
+    {
+      "id": "F-U1-Q01",
+      "unit": 1,
+      "unitLabel": "Ünite 1 - Hazır Ol (Readiness)",
+      "currentLessonId": "1.3",
+      "lessonTitle": "Leadership, Skills and the Readiness Gap",
+      "type": "Scenario-based single-select",
+      "question": "Bir kurum iki AI pilotunu yaygınlaştırmadan önce ekip hazırlığını gözden geçiriyor. Teknik ekip eğitim almış, fakat kullanım kararlarını sahiplenen birimler belirsiz kalıyor. Çalışma planına hangi adım eklenmelidir?",
+      "options": [
+        { "id": "A", "text": "Modellerin işlem süresini ve sunucu maliyetini karşılaştırmak" },
+        { "id": "B", "text": "Pilotları sahiplik tanımı olmadan farklı birimlere yaymak" },
+        { "id": "C", "text": "Eğitim planını iş hedeflerinden ayrı biçimde yürütmek" },
+        { "id": "D", "text": "Karar sahipliği ile gerekli becerileri birlikte belirlemek" }
+      ],
+      "correctOptionIds": ["D"],
+      "rationale": "Hazırlık teknik eğitimle sınırlı değildir. Karar sahipliği ile gerekli becerilerin birlikte görünür olması, pilotun organizasyon içinde kullanılmasını destekler.",
+      "objectiveTag": "R3 Liderlik ve beceri açığı",
+      "difficulty": "Orta",
+      "remediation": { "lessonId": "1.3", "lessonTitle": "Leadership, Skills and the Readiness Gap" },
+      "internal": { "evidenceStatus": "ONAYLANDI: MAC Kurgu v3 ve ders kapsamıyla doğrulandı" }
+    },
+    {
+      "id": "F-U1-Q02",
+      "unit": 1,
+      "unitLabel": "Ünite 1 - Hazır Ol (Readiness)",
+      "currentLessonId": "1.5",
+      "lessonTitle": "Why AI Pilots Fail to Scale",
+      "type": "Scenario-based single-select",
+      "question": "Bir müşteri hizmetleri AI pilotu bir ekipte hedeflenen sonucu veriyor, fakat başka bir ekipte benzer sonuç üretmiyor. Proje lideri kök neden incelemesinde hangi yaklaşımı benimsemelidir?",
+      "options": [
+        { "id": "A", "text": "Veri ve iş akışı koşullarını ekipler arasında karşılaştırmak" },
+        { "id": "B", "text": "Sunum şablonunu ve pilot demosunun görsel dilini yenilemek" },
+        { "id": "C", "text": "Başarıyı yalnızca ilk ekibin kullanım sayısıyla açıklamak" },
+        { "id": "D", "text": "Ekip farklarını incelemeden yayılım kararını hızlandırmak" }
+      ],
+      "correctOptionIds": ["A"],
+      "rationale": "Pilotu ölçeğe taşımak için veri, süreç, organizasyon ve yönetişim koşulları karşılaştırılmalıdır. Tek ekipteki sonuç yayılım için tek başına yeterli değildir.",
+      "objectiveTag": "R6 Pilottan ölçeğe geçiş engelleri",
+      "difficulty": "Orta",
+      "remediation": { "lessonId": "1.5", "lessonTitle": "Why AI Pilots Fail to Scale" },
+      "internal": { "evidenceStatus": "ONAYLANDI: MAC Kurgu v3 ve ders kapsamıyla doğrulandı" }
+    },
+    {
+      "id": "F-U1-Q03",
+      "unit": 1,
+      "unitLabel": "Ünite 1 - Hazır Ol (Readiness)",
+      "currentLessonId": "1.6",
+      "lessonTitle": "Build the Data Foundation Before Scaling AI",
+      "type": "Scenario-based single-select",
+      "question": "Bir analitik ekip yeni model taleplerini topluyor. Veri kaynaklarının yeri, erişim yöntemi ve kullanım amacı ekipten ekibe değişiyor. Ekip çalışma planında hangi adımı öne almalıdır?",
+      "options": [
+        { "id": "A", "text": "Her model için ayrı kaynak düzeni kurup talepleri doğrudan sıraya almak" },
+        { "id": "B", "text": "Kaynakların yapısını, erişimini ve amacını ortak bir zeminde netleştirmek" },
+        { "id": "C", "text": "Saklama kararlarını model çıktıları görülene kadar ertelemek" },
+        { "id": "D", "text": "İş amacını belgelemeyi teknik ekibin dışında bırakmak" }
+      ],
+      "correctOptionIds": ["B"],
+      "rationale": "AI ölçeklenmeden önce veri temeli, mimari ve kullanım amacı netleştirilmelidir. Ortak zemin, model taleplerinin tutarlı değerlendirilmesini sağlar.",
+      "objectiveTag": "R5 Veri temeli kurma",
+      "difficulty": "Orta",
+      "remediation": { "lessonId": "1.6", "lessonTitle": "Build the Data Foundation Before Scaling AI" },
+      "internal": { "evidenceStatus": "ONAYLANDI: MAC Kurgu v3 ve ders kapsamıyla doğrulandı" }
+    },
+    {
+      "id": "F-U1-Q04",
+      "unit": 1,
+      "unitLabel": "Ünite 1 - Hazır Ol (Readiness)",
+      "currentLessonId": "1.4",
+      "lessonTitle": "Data + Intuition: The Human-Machine Decision Equation",
+      "type": "Multi-select — choose 2",
+      "question": "Bir talep tahmin modeli ulusal toplamda güçlü görünürken iki bölgede saha ekiplerinin gözlemleriyle çelişiyor. Ekip kararı oluşturmadan önce hangi İKİ uygulamayı birlikte yürütmelidir?",
+      "options": [
+        { "id": "A", "text": "Ulusal model skorunu bölgesel farkları incelemeden uygulamak" },
+        { "id": "B", "text": "Analizi bırakıp kararı yalnızca saha deneyimine devretmek" },
+        { "id": "C", "text": "Bölgesel veri kalitesini ve iş bağlamını birlikte karşılaştırmak" },
+        { "id": "D", "text": "Kanıtın belirsiz kaldığı noktalar için insan incelemesi tanımlamak" }
+      ],
+      "correctOptionIds": ["C", "D"],
+      "rationale": "Veri ile insan muhakemesini birleştirmek, çelişkinin bağlamını incelemeyi ve belirsiz kararlarda insan değerlendirmesinin yerini tanımlamayı gerektirir.",
+      "objectiveTag": "R4 Veri ve muhakemenin bütünleşmesi",
+      "difficulty": "Zor",
+      "remediation": { "lessonId": "1.4", "lessonTitle": "Data + Intuition: The Human-Machine Decision Equation" },
+      "internal": { "evidenceStatus": "ONAYLANDI: MAC Kurgu v3 ve ders kapsamıyla doğrulandı" }
+    },
+    {
+      "id": "F-U2-Q01",
+      "unit": 2,
+      "unitLabel": "Ünite 2 - Fark Yarat (Creativity)",
+      "currentLessonId": "2.2",
+      "lessonTitle": "Authenticity, AI Slop and Creative Evolution",
+      "type": "Scenario-based single-select",
+      "question": "Bir tasarım ekibi AI ile çok sayıda alternatif üretiyor, fakat hiçbirini belirli bir fikre veya izleyici bağlamına bağlayamıyor. Ekip sonraki değerlendirme oturumunda ne yapmalıdır?",
+      "options": [
+        { "id": "A", "text": "Alternatif sayısını artırıp seçim ölçütlerini sonraya bırakmak" },
+        { "id": "B", "text": "Bir yaratıcı yön seçip fikri belirlenen bağlama göre geliştirmek" },
+        { "id": "C", "text": "Üretimi hızlandırıp bütün taslakları aynı sırayla yayımlamak" },
+        { "id": "D", "text": "İnsan katkısını kaldırıp aracın rastgele sonucunu kullanmak" }
+      ],
+      "correctOptionIds": ["B"],
+      "rationale": "AI slop riskini azaltmak için üretim hacmi editoryal seçimle tamamlanmalıdır. İnsan değerlendirmesi yaratıcı yönü, bağlamı ve geliştirme kararını belirler.",
+      "objectiveTag": "R2 AI slop riskini insan müdahalesiyle azaltma",
+      "difficulty": "Orta",
+      "remediation": { "lessonId": "2.2", "lessonTitle": "Authenticity, AI Slop and Creative Evolution" },
+      "internal": { "evidenceStatus": "ONAYLANDI: MAC Kurgu v3 ve ders kapsamıyla doğrulandı" }
+    },
+    {
+      "id": "F-U2-Q02",
+      "unit": 2,
+      "unitLabel": "Ünite 2 - Fark Yarat (Creativity)",
+      "currentLessonId": "2.4",
+      "lessonTitle": "Platform-Native Creative",
+      "type": "Scenario-based single-select",
+      "question": "Bir içerik ekibi kısa video kampanyasını üç platforma taşıyor. İlk saniyelerdeki izleme davranışı ve etkileşim biçimi platformlara göre ayrışıyor. Hangi üretim kararı platform-native yaklaşımı yansıtır?",
+      "options": [
+        { "id": "A", "text": "Aynı videoyu yalnızca ekran ölçüsünü değiştirerek çoğaltmak" },
+        { "id": "B", "text": "İçeriği platform verisinden bağımsız aynı sırada yayımlamak" },
+        { "id": "C", "text": "Her platformun açılış ritmine ve etkileşimine göre akış tasarlamak" },
+        { "id": "D", "text": "Başlığı koruyup izleme davranışlarını rapordan çıkarmak" }
+      ],
+      "correctOptionIds": ["C"],
+      "rationale": "Platform-native tasarım yalnızca ölçüyü değiştirmez. Açılış, ritim ve etkileşim biçimi platformdaki kullanıcı davranışına göre tasarlanır.",
+      "objectiveTag": "R4 Platforma özgü içerik uyarlaması",
+      "difficulty": "Orta",
+      "remediation": { "lessonId": "2.4", "lessonTitle": "Platform-Native Creative" },
+      "internal": { "evidenceStatus": "ONAYLANDI: MAC Kurgu v3 ve ders kapsamıyla doğrulandı" }
+    },
+    {
+      "id": "F-U2-Q03",
+      "unit": 2,
+      "unitLabel": "Ünite 2 - Fark Yarat (Creativity)",
+      "currentLessonId": "2.6",
+      "lessonTitle": "Vision of Sakıp Sabancı AI Voice and Podcast",
+      "type": "Scenario-based single-select",
+      "question": "Bir kültür kurumu, arşivdeki bir kişinin sesini sentetik olarak canlandıracağı dijital seriyi duyurmaya hazırlanıyor. Yayından önce hangi çalışma yapılmalıdır?",
+      "options": [
+        { "id": "A", "text": "Ses benzerliğini artırıp kaynak kişiyi açıklamadan yayına geçmek" },
+        { "id": "B", "text": "İzin sürecini yalnızca teknik tedarikçinin beyanına bırakmak" },
+        { "id": "C", "text": "İçeriği önce yayımlayıp hak taleplerini sonradan değerlendirmek" },
+        { "id": "D", "text": "Hak, izin, hukuki gereklilik ve açıklama biçimini doğrulamak" }
+      ],
+      "correctOptionIds": ["D"],
+      "rationale": "Sentetik ses kullanılan bir projede haklar, izinler, uygulanabilir hukuki gereklilikler ve şeffaf açıklama yayından önce doğrulanmalıdır.",
+      "objectiveTag": "R6 Sentetik medyada izin ve şeffaflık",
+      "difficulty": "Orta",
+      "remediation": { "lessonId": "2.6", "lessonTitle": "Vision of Sakıp Sabancı AI Voice and Podcast" },
+      "internal": { "evidenceStatus": "ONAYLANDI: MAC Kurgu v3 ve ders kapsamıyla doğrulandı" }
+    },
+    {
+      "id": "F-U2-Q04",
+      "unit": 2,
+      "unitLabel": "Ünite 2 - Fark Yarat (Creativity)",
+      "currentLessonId": "2.3",
+      "lessonTitle": "Human Judgment, Emotion and Imperfection",
+      "type": "Multi-select — choose 2",
+      "question": "Bir yaratıcı ekip AI ile üretim süresini kısalttı. Değerlendirme oturumunda insan katkısını korumak için hangi İKİ çalışma yapılmalıdır?",
+      "options": [
+        { "id": "A", "text": "Veriyi süzüp anlatılacak hikâyeye ve odağa yön vermek" },
+        { "id": "B", "text": "Seçilen yönün kuracağı anlamı ve duyguyu tartışmak" },
+        { "id": "C", "text": "Çıktı sayısını yaratıcı kalite için tek ölçüt kabul etmek" },
+        { "id": "D", "text": "Alternatifleri ortak bir ölçüt koymadan sıraya dizmek" }
+      ],
+      "correctOptionIds": ["A", "B"],
+      "rationale": "AI ile kazanılan zaman, veriyi süzmek, hikâyeye yön vermek ve yaratıcı kararın izleyicide kuracağı anlamı insan bakışıyla değerlendirmek için kullanılabilir.",
+      "objectiveTag": "R3 Kusur ve insan yargısının yaratıcı katkısı",
+      "difficulty": "Zor",
+      "remediation": { "lessonId": "2.3", "lessonTitle": "Human Judgment, Emotion and Imperfection" },
+      "internal": { "evidenceStatus": "ONAYLANDI: MAC Kurgu v3 ve ders kapsamıyla doğrulandı" }
+    },
+    {
+      "id": "F-U3-Q01",
+      "unit": 3,
+      "unitLabel": "Ünite 3 - Müşteriyi Tanı (Experience)",
+      "currentLessonId": "3.1",
+      "lessonTitle": "From Behavioral Data to Living Personas",
+      "type": "Scenario-based single-select",
+      "question": "Bir seyahat platformunun personası müşterileri fiyat odaklı gösterirken son haftalardaki arama ve destek kayıtları hizmet hızının öne çıktığını gösteriyor. Ekip medya planından önce hangi yaklaşımı seçmelidir?",
+      "options": [
+        { "id": "A", "text": "Farkı test edilecek varsayım sayıp personayı davranışla yenilemek" },
+        { "id": "B", "text": "Kampanyayı büyütüp mevcut persona tanımını değişmeden kullanmak" },
+        { "id": "C", "text": "Geçmiş verileri silip yalnızca destek kayıtlarına dayanmak" },
+        { "id": "D", "text": "Davranış farkını incelemeden personayı yaş gruplarına bölmek" }
+      ],
+      "correctOptionIds": ["A"],
+      "rationale": "Yaşayan persona yaklaşımı, yeni davranış sinyallerini mevcut kabullerle karşılaştırmayı ve farkı test edilebilir bir varsayım olarak ele almayı gerektirir.",
+      "objectiveTag": "R1 Davranış verisinden persona üretimi",
+      "difficulty": "Orta",
+      "remediation": { "lessonId": "3.1", "lessonTitle": "From Behavioral Data to Living Personas" },
+      "internal": { "evidenceStatus": "ONAYLANDI: MAC Kurgu v3 ve ders kapsamıyla doğrulandı" }
+    },
+    {
+      "id": "F-U3-Q02",
+      "unit": 3,
+      "unitLabel": "Ünite 3 - Müşteriyi Tanı (Experience)",
+      "currentLessonId": "3.2",
+      "lessonTitle": "Running a Synthetic Qualitative Study",
+      "type": "Scenario-based single-select",
+      "question": "Bir ekip sentetik araştırmada yeni bir ürün vaadine güçlü ilgi görüyor, ancak gerçek kullanıcı görüşmelerinde aynı ihtiyaç kendiliğinden dile getirilmiyor. Araştırma lideri sonucu nasıl ele almalıdır?",
+      "options": [
+        { "id": "A", "text": "Sentetik sonucu doğrulanmış talep kabul edip lansmanı hızlandırmak" },
+        { "id": "B", "text": "Gerçek görüşmeleri geçersiz sayıp sentetik örneklemi genişletmek" },
+        { "id": "C", "text": "İki kaynağın soru ve segment farklarını incelemeden sonuçları birleştirmek" },
+        { "id": "D", "text": "Farkı araştırma sorusu yapıp gerçek kullanıcılarla yeniden sınamak" }
+      ],
+      "correctOptionIds": ["D"],
+      "rationale": "Sentetik bulgu, gerçek kullanıcı araştırmasının yerine kesin kanıt olarak konmamalıdır. Kaynaklar arasındaki fark yeni bir test sorusu olarak ele alınmalıdır.",
+      "objectiveTag": "R2 Sentetik araştırma sınırlarını doğrulama",
+      "difficulty": "Orta",
+      "remediation": { "lessonId": "3.2", "lessonTitle": "Running a Synthetic Qualitative Study" },
+      "internal": { "evidenceStatus": "ONAYLANDI: MAC Kurgu v3 ve ders kapsamıyla doğrulandı" }
+    },
+    {
+      "id": "F-U3-Q03",
+      "unit": 3,
+      "unitLabel": "Ünite 3 - Müşteriyi Tanı (Experience)",
+      "currentLessonId": "3.4",
+      "lessonTitle": "AI, Recommendations and Frictionless Discovery",
+      "type": "Scenario-based single-select",
+      "question": "Bir pazar yeri filtreleri gizleyerek ürüne ulaşma süresini kısaltıyor, ancak geri dönüşler artıyor ve kullanıcılar öneri ölçütlerini değiştiremiyor. Tasarım ekibi bu sonucu nasıl yorumlamalıdır?",
+      "options": [
+        { "id": "A", "text": "Geri dönüş artışı kataloğa daha fazla ürün eklenmesini gerektirir" },
+        { "id": "B", "text": "Filtrelerin gizlenmesi önerilerin artık daha ilgili olduğunu gösterir" },
+        { "id": "C", "text": "Hız kazanımı kontrolü korumamıştır, ayarlanabilir ölçütler geri gelmelidir" },
+        { "id": "D", "text": "Akışın hızlanması kullanıcı kontrolünü ölçmeyi gereksiz hale getirir" }
+      ],
+      "correctOptionIds": ["C"],
+      "rationale": "Ürüne daha hızlı ulaşmak sürtünmeyi azaltabilir, ancak kullanıcı öneri ölçütlerini etkileyemiyorsa keşif üzerindeki kontrol korunmuş sayılmaz.",
+      "objectiveTag": "R4 Keşif ve kullanıcı kontrolü ayrımı",
+      "difficulty": "Orta",
+      "remediation": { "lessonId": "3.4", "lessonTitle": "AI, Recommendations and Frictionless Discovery" },
+      "internal": { "evidenceStatus": "ONAYLANDI: MAC Kurgu v3 ve ders kapsamıyla doğrulandı" }
+    },
+    {
+      "id": "F-U3-Q04",
+      "unit": 3,
+      "unitLabel": "Ünite 3 - Müşteriyi Tanı (Experience)",
+      "currentLessonId": "3.5",
+      "lessonTitle": "Real-Time Personalization That Converts",
+      "type": "Multi-select — choose 2",
+      "question": "Bir restoran uygulaması, yakındaki kullanıcılara konuma dayalı menü önerileri gönderecek. Kişiselleştirmeyi kullanıcı güveniyle birlikte tasarlamak için hangi İKİ kontrol kurulmalıdır?",
+      "options": [
+        { "id": "A", "text": "Konum kullanımını açma, durdurma ve tercih değiştirme seçeneği sunmak" },
+        { "id": "B", "text": "Bildirimi kapatan kullanıcılara aynı öneriyi farklı kanaldan göndermek" },
+        { "id": "C", "text": "Yanıt geçmişine göre temas sıklığını ve zamanlamasını sınırlamak" },
+        { "id": "D", "text": "Önerinin neden gösterildiğini kullanıcıdan tamamen gizlemek" }
+      ],
+      "correctOptionIds": ["A", "C"],
+      "rationale": "Gerçek zamanlı kişiselleştirme izin, kontrol, sıklık ve zamanlama birlikte tasarlandığında kullanıcı deneyimi ve güvenle uyumlu hale gelir.",
+      "objectiveTag": "R5 İzin frekans güven dengesi",
+      "difficulty": "Zor",
+      "remediation": { "lessonId": "3.5", "lessonTitle": "Real-Time Personalization That Converts" },
+      "internal": { "evidenceStatus": "ONAYLANDI: MAC Kurgu v3 ve ders kapsamıyla doğrulandı" }
+    },
+    {
+      "id": "F-U4-Q01",
+      "unit": 4,
+      "unitLabel": "Ünite 4 - Büyümeyi Hızlandır (Growth)",
+      "currentLessonId": "4.1",
+      "lessonTitle": "Growth Across Uneven Markets",
+      "type": "Scenario-based single-select",
+      "question": "Bir hizmet iki pazara açılıyor. Birinde dijital ödeme yaygınken diğerinde nakit kullanımı ve parçalı dağıtım öne çıkıyor. Bölgesel ekip ortak büyüme amacını nasıl uygulamalıdır?",
+      "options": [
+        { "id": "A", "text": "Kanal ve teklifi yerel olgunluğa uyarlayıp ortak amacı korumak" },
+        { "id": "B", "text": "Coğrafi farkı ayırmak için aynı kanal ve teklifi kullanmak" },
+        { "id": "C", "text": "İkinci pazarı davranışlar diğer pazara benzeyene kadar ertelemek" },
+        { "id": "D", "text": "Yerel deneme yapmadan bütçeyi yalnızca olgun pazara aktarmak" }
+      ],
+      "correctOptionIds": ["A"],
+      "rationale": "Ortak büyüme amacı korunabilir, ancak kanal ve teklif pazarın ödeme davranışı, dağıtım yapısı ve olgunluk düzeyine göre uyarlanmalıdır.",
+      "objectiveTag": "R1 Pazar olgunluğuna göre büyüme planı",
+      "difficulty": "Orta",
+      "remediation": { "lessonId": "4.1", "lessonTitle": "Growth Across Uneven Markets" },
+      "internal": { "evidenceStatus": "ONAYLANDI: MAC Kurgu v3 ve ders kapsamıyla doğrulandı" }
+    },
+    {
+      "id": "F-U4-Q02",
+      "unit": 4,
+      "unitLabel": "Ünite 4 - Büyümeyi Hızlandır (Growth)",
+      "currentLessonId": "4.7",
+      "lessonTitle": "Scaling Growth Through AI and Experimentation",
+      "type": "Scenario-based single-select",
+      "question": "Bir büyüme ekibi AI ile üç teklif varyasyonu hazırlıyor. Kampanya başladıktan sonra başarı metriğini en çok yükselen göstergeye göre seçmeyi planlıyor. Deneyi güvenilir kılmak için ne yapmalıdır?",
+      "options": [
+        { "id": "A", "text": "Kampanya sürerken olumlu görünen her göstergeyi başarı ölçütü saymak" },
+        { "id": "B", "text": "Varyasyonları farklı dönemlerde karşılaştırıp mevsimselliği göz ardı etmek" },
+        { "id": "C", "text": "Başarı metriğini ve karşılaştırma yöntemini uygulamadan önce tanımlamak" },
+        { "id": "D", "text": "Sonuçları yalnızca en yüksek dönüşüm veren varyasyon için raporlamak" }
+      ],
+      "correctOptionIds": ["C"],
+      "rationale": "Güvenilir deney tasarımı, başarı metriğinin ve karşılaştırma yaklaşımının sonuçlar görülmeden önce tanımlanmasını gerektirir.",
+      "objectiveTag": "R6 Güvenilir deney tasarımı ve doğrulama",
+      "difficulty": "Orta",
+      "remediation": { "lessonId": "4.7", "lessonTitle": "Scaling Growth Through AI and Experimentation" },
+      "internal": { "evidenceStatus": "ONAYLANDI: MAC Kurgu v3 ve ders kapsamıyla doğrulandı" }
+    },
+    {
+      "id": "F-U4-Q03",
+      "unit": 4,
+      "unitLabel": "Ünite 4 - Büyümeyi Hızlandır (Growth)",
+      "currentLessonId": "4.5",
+      "lessonTitle": "Operationalizing AI Across Teams and Processes",
+      "type": "Scenario-based single-select",
+      "question": "Üç ekip aynı müşteri talebini farklı AI iş akışlarıyla işliyor, çelişkili çıktılar üretiyor ve son kararın sahibi belirlenemiyor. Operasyon lideri hangi adımı atmalıdır?",
+      "options": [
+        { "id": "A", "text": "Her ekibin bağımsız aracını koruyup çıktı sayısını artırmak" },
+        { "id": "B", "text": "Çelişkili sonuçları yalnızca aylık sunumlarda yan yana göstermek" },
+        { "id": "C", "text": "Karar sahipliğini kaldırıp bütün çıktıları otomatik kabul etmek" },
+        { "id": "D", "text": "Ortak iş akışı, karar sahibi ve devir ölçütleri tanımlamak" }
+      ],
+      "correctOptionIds": ["D"],
+      "rationale": "AI kullanımını operasyonelleştirmek ortak süreçlerin, devir noktalarının ve karar sorumluluğunun tanımlanmasını gerektirir.",
+      "objectiveTag": "R5 Deney öğrenimlerini operasyonelleştirme",
+      "difficulty": "Orta",
+      "remediation": { "lessonId": "4.5", "lessonTitle": "Operationalizing AI Across Teams and Processes" },
+      "internal": { "evidenceStatus": "ONAYLANDI: MAC Kurgu v3 ve ders kapsamıyla doğrulandı" }
+    },
+    {
+      "id": "F-U4-Q04",
+      "unit": 4,
+      "unitLabel": "Ünite 4 - Büyümeyi Hızlandır (Growth)",
+      "currentLessonId": "4.6",
+      "lessonTitle": "From Automation to Community-Led Growth",
+      "type": "Multi-select — choose 2",
+      "question": "Bir üyelik platformunda otomatik mesajlar erişimi artırıyor, ancak üyeler yalnızca içerik tüketiyor ve birbirleriyle etkileşmiyor. Hangi İKİ uygulama topluluk öncülüğündeki büyümeyi destekler?",
+      "options": [
+        { "id": "A", "text": "Tek yönlü otomatik mesajların sıklığını bütün üyelere artırmak" },
+        { "id": "B", "text": "Üyelerin yönettiği düzenli bilgi ve deneyim paylaşımı oturumları kurmak" },
+        { "id": "C", "text": "Topluluk desteğini kaldırıp katılımı yalnızca indirimlerle ölçmek" },
+        { "id": "D", "text": "Üyelere içerik katkısı ve akran geri bildirimi için roller vermek" }
+      ],
+      "correctOptionIds": ["B", "D"],
+      "rationale": "Topluluk öncülüğündeki büyüme, üyelerin yalnızca mesaj almasına değil birbirleriyle değer üretmesine dayanır. Üye liderliğindeki etkileşim ve katkı rolleri bu mekanizmayı kurar.",
+      "objectiveTag": "R7 Topluluk öncülüğünde büyümeye geçiş",
+      "difficulty": "Zor",
+      "remediation": { "lessonId": "4.6", "lessonTitle": "From Automation to Community-Led Growth" },
+      "internal": { "evidenceStatus": "ONAYLANDI: MAC Kurgu v3 ve ders kapsamıyla doğrulandı" }
+    },
+    {
+      "id": "F-U5-Q01",
+      "unit": 5,
+      "unitLabel": "Ünite 5 - Gücünü Birleştir (Alliance)",
+      "currentLessonId": "5.1",
+      "lessonTitle": "Building a Retail Super App Through Internal Alliances",
+      "type": "Scenario-based single-select",
+      "question": "Bir perakende grubu, uygulamasındaki ödeme, teslimat ve destek sorunlarını farklı ekiplerin ayrı ayrı ele aldığını görüyor. İç ittifakın operasyon boyutunu güçlendirmek için hangi düzenleme yapılmalıdır?",
+      "options": [
+        { "id": "A", "text": "Ortak olaylar için ekipler arası karar ve sorumluluk akışı tanımlamak" },
+        { "id": "B", "text": "Her ekibin müşteri taleplerini yalnızca kendi hedefleriyle çözmesini sürdürmek" },
+        { "id": "C", "text": "Hizmet sorunlarını yalnızca dönem sonu marka raporunda değerlendirmek" },
+        { "id": "D", "text": "Bütün talepleri ekiplerin ortak kampanyasında duyurmak" }
+      ],
+      "correctOptionIds": ["A"],
+      "rationale": "İç ittifak, hizmetlerin aynı yüzeyde görünmesinin ötesinde, ortak müşteri ihtiyacına yanıt veren karar, veri ve operasyon koordinasyonu gerektirir.",
+      "objectiveTag": "R1 İç ittifak tasarımı",
+      "difficulty": "Orta",
+      "remediation": { "lessonId": "5.1", "lessonTitle": "Building a Retail Super App Through Internal Alliances" },
+      "internal": { "evidenceStatus": "ONAYLANDI: MAC Kurgu v3 ve ders kapsamıyla doğrulandı" }
+    },
+    {
+      "id": "F-U5-Q02",
+      "unit": 5,
+      "unitLabel": "Ünite 5 - Gücünü Birleştir (Alliance)",
+      "currentLessonId": "5.3",
+      "lessonTitle": "Why Mobile Fragmentation Demands Direct Partnerships",
+      "type": "Scenario-based single-select",
+      "question": "Bir seyahat markası, kampanya bağlantılarının farklı mobil işletim sistemleri ve cihaz hizmetlerinde farklı biçimde çalıştığını fark ediyor. Erişim deneyimini bu parçalı yapıda yönetmek için hangi yaklaşım uygundur?",
+      "options": [
+        { "id": "A", "text": "Bütün cihazlarda aynı akışı kullanıp uyarlamayı kullanıcılara bırakmak" },
+        { "id": "B", "text": "İlgili platformlarla erişim, uygulama ve ölçüm koşullarını birlikte tasarlamak" },
+        { "id": "C", "text": "Mobil deneyimi durdurup iletişimi yalnızca masaüstüne yönlendirmek" },
+        { "id": "D", "text": "Tek bir reklam ağına bütçe ayırıp teknik farkları ikinci plana almak" }
+      ],
+      "correctOptionIds": ["B"],
+      "rationale": "Mobil parçalanma, platformların çalışma biçimini hesaba katan doğrudan işbirliği ve koordinasyon ihtiyacını ortaya çıkarır.",
+      "objectiveTag": "R3 Parçalanmaya karşı doğrudan ortaklık",
+      "difficulty": "Orta",
+      "remediation": { "lessonId": "5.3", "lessonTitle": "Why Mobile Fragmentation Demands Direct Partnerships" },
+      "internal": { "evidenceStatus": "ONAYLANDI: MAC Kurgu v3 ve ders kapsamıyla doğrulandı" }
+    },
+    {
+      "id": "F-U5-Q03",
+      "unit": 5,
+      "unitLabel": "Ünite 5 - Gücünü Birleştir (Alliance)",
+      "currentLessonId": "5.4",
+      "lessonTitle": "Using Alliance Data to Find Audiences and Prove Value",
+      "type": "Scenario-based single-select",
+      "question": "Bir market zinciri ve ulaşım uygulaması ortak müşterilerin yolculuğunu anlamak için veri analizi başlatıyor. Erişim yetkileri, kullanım amacı ve sonuçların nasıl değerlendirileceği henüz yazılı değil. Önce hangi adım atılmalıdır?",
+      "options": [
+        { "id": "A", "text": "Her tarafın bütün müşteri verilerine süresiz erişim vermesi" },
+        { "id": "B", "text": "İlk raporu yayımlayıp kullanım ilkelerini sonraki dönemde belirlemek" },
+        { "id": "C", "text": "Kullanım amacı, yetki, ölçüm sorumluluğu ve karar sahipliğini tanımlamak" },
+        { "id": "D", "text": "Analizi daha yüksek erişim sağlayan tarafın kararlarına bırakmak" }
+      ],
+      "correctOptionIds": ["C"],
+      "rationale": "Ortak veriden değer üretmek, veri kullanım sınırlarının, ölçüm yönteminin ve tarafların hesap verebilirliğinin açıkça tanımlanmasını gerektirir.",
+      "objectiveTag": "R4 Veri paylaşımında hesap verebilirlik",
+      "difficulty": "Zor",
+      "remediation": { "lessonId": "5.4", "lessonTitle": "Using Alliance Data to Find Audiences and Prove Value" },
+      "internal": { "evidenceStatus": "ONAYLANDI: MAC Kurgu v3 ve ders kapsamıyla doğrulandı" }
+    },
+    {
+      "id": "F-U5-Q04",
+      "unit": 5,
+      "unitLabel": "Ünite 5 - Gücünü Birleştir (Alliance)",
+      "currentLessonId": "5.5",
+      "lessonTitle": "Unlikely and Collective Alliances",
+      "type": "Multi-select — choose 2",
+      "question": "Bir mahalle yenileme girişiminde yerel işletmeler, kültür kurumları ve topluluk grupları birlikte çalışıyor. Kolektif katkının ölçek etkisi oluşturması için hangi İKİ düzenleme gereklidir?",
+      "options": [
+        { "id": "A", "text": "Her katılımcının katkısını ortak sonuca bağlayan çalışma düzeni kurmak" },
+        { "id": "B", "text": "Katılımcıların faaliyetlerini ortak ihtiyaçtan bağımsız yürütmek" },
+        { "id": "C", "text": "Girişimin görünürlüğünü tek bir ortağın iletişimiyle sınırlamak" },
+        { "id": "D", "text": "Katkıların nasıl birleştiğini gösteren ortak takip yöntemi belirlemek" }
+      ],
+      "correctOptionIds": ["A", "D"],
+      "rationale": "Kolektif ittifaklarda ölçek etkisi, farklı katkıların ortak sonuca nasıl bağlandığının ve bu ilişkinin nasıl takip edildiğinin görünür olmasına dayanır.",
+      "objectiveTag": "R5 Kolektif katkı ve ölçek etkisi",
+      "difficulty": "Orta",
+      "remediation": { "lessonId": "5.5", "lessonTitle": "Unlikely and Collective Alliances" },
+      "internal": { "evidenceStatus": "ONAYLANDI: MAC Kurgu v3 ve ders kapsamıyla doğrulandı" }
+    },
+    {
+      "id": "F-U6-Q01",
+      "unit": 6,
+      "unitLabel": "Ünite 6 - Güveni Kazan (Trust)",
+      "currentLessonId": "6.1",
+      "lessonTitle": "Responsible AI: From Principles to Societal Impact",
+      "type": "Scenario-based single-select",
+      "question": "Bir müşteri hizmetleri ekibi, AI destekli yanıt sisteminin erişilebilirlik taleplerinde düşük güven sinyali verdiğini görüyor. Sorumlu AI ilkesini günlük karara dönüştürmek için hangi kontrol uygulanmalıdır?",
+      "options": [
+        { "id": "A", "text": "Belirli eşikte yanıtı durdurup insan incelemesi işletmek" },
+        { "id": "B", "text": "Düşük güven sinyalini rapora ekleyip yanıtı otomatik göndermek" },
+        { "id": "C", "text": "Yanıtları yalnızca kampanya dönemi sonunda örneklemle incelemek" },
+        { "id": "D", "text": "Erişilebilirlik taleplerini kapsam dışında sayıp otomasyonu sürdürmek" }
+      ],
+      "correctOptionIds": ["A"],
+      "rationale": "Sorumlu AI ilkeleri, hangi durumda insan müdahalesi gerektiğini ve kararın nasıl kayda alınacağını belirleyen kontrol noktalarına dönüştürülmelidir.",
+      "objectiveTag": "R1 Sorumlu AI ilkelerini operasyonel hale getirme",
+      "difficulty": "Orta",
+      "remediation": { "lessonId": "6.1", "lessonTitle": "Responsible AI: From Principles to Societal Impact" },
+      "internal": { "evidenceStatus": "ONAYLANDI: MAC Kurgu v3 ve ders kapsamıyla doğrulandı" }
+    },
+    {
+      "id": "F-U6-Q02",
+      "unit": 6,
+      "unitLabel": "Ünite 6 - Güveni Kazan (Trust)",
+      "currentLessonId": "6.2",
+      "lessonTitle": "Regulation, Transparency and Human Oversight",
+      "type": "Scenario-based single-select",
+      "question": "Bir kredi ön değerlendirme sistemi bazı başvuruları insan incelemesine yönlendiriyor, ancak incelemecilerin kararı değiştirme yetkisi ve gerekçe kaydı tanımlı değil. İnsan gözetimi nasıl güçlendirilmelidir?",
+      "options": [
+        { "id": "A", "text": "İncelemeyi yalnızca sistem kararını onaylayan sembolik bir adıma çevirmek" },
+        { "id": "B", "text": "Yetki, müdahale ölçütü ve gerekçe kaydını açık biçimde tanımlamak" },
+        { "id": "C", "text": "Başvuruları incelemeciye gönderip karar sürecini belgesiz bırakmak" },
+        { "id": "D", "text": "İnsan incelemesini yalnızca yıllık performans kontrolünde kullanmak" }
+      ],
+      "correctOptionIds": ["B"],
+      "rationale": "İnsan gözetimi, yalnızca bir kişinin süreçte bulunması değildir. Müdahale yetkisi, karar ölçütleri ve gerekçe kaydı açıkça tasarlanmalıdır.",
+      "objectiveTag": "R2 Şeffaflık ve gözetim mekanizmalarını ayırt etme",
+      "difficulty": "Orta",
+      "remediation": { "lessonId": "6.2", "lessonTitle": "Regulation, Transparency and Human Oversight" },
+      "internal": { "evidenceStatus": "ONAYLANDI: MAC Kurgu v3 ve ders kapsamıyla doğrulandı" }
+    },
+    {
+      "id": "F-U6-Q03",
+      "unit": 6,
+      "unitLabel": "Ünite 6 - Güveni Kazan (Trust)",
+      "currentLessonId": "6.4",
+      "lessonTitle": "From Brand Safety to Brand Suitability",
+      "type": "Scenario-based single-select",
+      "question": "Bir aile odaklı marka, güvenlik denetiminden geçen bir haber içeriğinin yanında görünmeyi değerlendiriyor. İçerik zararlı sayılmıyor, ancak acil bir toplumsal olayın duygusal etkisini taşıyor. Marka uygunluğu neyi incelemelidir?",
+      "options": [
+        { "id": "A", "text": "Güvenlik denetimi geçtiği için yerleşimi ek değerlendirme olmadan onaylamayı" },
+        { "id": "B", "text": "Yalnızca erişim hacmine bakıp görünürlüğü bu ölçüte göre belirlemeyi" },
+        { "id": "C", "text": "İçerik bağlamını, hedef kitleyi ve marka değerleriyle ilişkisini incelemeyi" },
+        { "id": "D", "text": "Bütün haber içeriklerini aynı risk düzeyinde kabul etmeyi" }
+      ],
+      "correctOptionIds": ["C"],
+      "rationale": "Marka güvenliği zararlı içerikten kaçınmayı ele alırken marka uygunluğu, bağlamın belirli marka ve hedef kitle açısından taşıdığı anlamı değerlendirir.",
+      "objectiveTag": "R4 Marka güvenliği ile uygunluk ayrımı",
+      "difficulty": "Zor",
+      "remediation": { "lessonId": "6.4", "lessonTitle": "From Brand Safety to Brand Suitability" },
+      "internal": { "evidenceStatus": "ONAYLANDI: MAC Kurgu v3 ve ders kapsamıyla doğrulandı" }
+    },
+    {
+      "id": "F-U6-Q04",
+      "unit": 6,
+      "unitLabel": "Ünite 6 - Güveni Kazan (Trust)",
+      "currentLessonId": "6.5",
+      "lessonTitle": "Measuring and Governing Content Safety",
+      "type": "Multi-select — choose 2",
+      "question": "Bir sosyal ticaret platformu, içerik güvenliği sorunlarının tekrarını azaltmak için aylık yönetişim toplantıları başlatıyor. Ölçümün karar ve eyleme bağlanması için hangi İKİ unsur gereklidir?",
+      "options": [
+        { "id": "A", "text": "İhlal verilerini yalnızca iletişim ekibinin yıllık sunumunda toplamak" },
+        { "id": "B", "text": "Eşik aşan göstergeler için sorumlu kişi ve müdahale kararı tanımlamak" },
+        { "id": "C", "text": "Tekrarlayan sorunun nedenini, alınan önlemi ve sonucu birlikte izlemek" },
+        { "id": "D", "text": "Göstergeleri ürün ve politika değişikliklerinden bağımsız yorumlamak" }
+      ],
+      "correctOptionIds": ["B", "C"],
+      "rationale": "İçerik güvenliği yönetişimi, eşiklerin sorumlu kişilere ve müdahalelere bağlanmasını, tekrar eden sorunlardan öğrenmenin izlenmesini gerektirir.",
+      "objectiveTag": "R5 İçerik güvenliği ölçüm çerçevesi",
+      "difficulty": "Orta",
+      "remediation": { "lessonId": "6.5", "lessonTitle": "Measuring and Governing Content Safety" },
+      "internal": { "evidenceStatus": "ONAYLANDI: MAC Kurgu v3 ve ders kapsamıyla doğrulandı" }
+    }
+  ]
+}

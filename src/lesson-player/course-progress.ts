@@ -118,6 +118,7 @@ function sanitizeAttempt(input: unknown, unit: number): StoredAssessmentAttempt 
     optionOrder: value.optionOrder,
     answers,
     submittedQuestionIds: [...new Set(submittedQuestionIds)],
+    revealedCorrectOptionIds: Object.fromEntries(Object.entries(value.revealedCorrectOptionIds ?? {}).filter(([questionId, ids]) => value.questionIds!.includes(questionId) && Array.isArray(ids)).map(([questionId, ids]) => [questionId, ids.filter((id): id is StableOptionId => validOptionIds.has(id as StableOptionId))])),
     currentQuestionIndex,
     startedAt: typeof value.startedAt === "string" ? value.startedAt : new Date(0).toISOString(),
     ...(typeof value.submittedAt === "string" ? { submittedAt: value.submittedAt } : {}),
@@ -157,7 +158,7 @@ function sanitizeFinalAttempt(input: unknown): StoredFinalAssessmentAttempt | nu
     ...(submittedAt ? { submittedAt } : {}),
     ...(submittedAt && typeof value.score === "number" ? { score: value.score } : {}),
     ...(submittedAt && typeof value.passed === "boolean" ? { passed: value.passed } : {}),
-    ...(submittedAt ? { weakAreas: analyzeWeakAreas(attemptQuestions, answers) } : {}),
+    ...(submittedAt ? { weakAreas: Array.isArray(value.weakAreas) ? value.weakAreas as FinalWeakArea[] : analyzeWeakAreas(attemptQuestions, answers) } : {}),
   };
 }
 
@@ -273,6 +274,16 @@ function beginAssessmentAttempt(unit: number): StoredAssessmentAttempt {
   return attempt;
 }
 
+function beginTrustedAssessmentAttempt(unit: number, input: { id: string; questionIds: string[]; optionOrder: Record<string, StableOptionId[]>; startedAt: string; attemptNumber: number }): StoredAssessmentAttempt {
+  const state = readLearnerState();
+  const previous = getUnitAssessmentProgress(unit, state);
+  const attempt: StoredAssessmentAttempt = { id: input.id, unit, questionIds: input.questionIds, optionOrder: input.optionOrder, answers: {}, submittedQuestionIds: [], revealedCorrectOptionIds: {}, currentQuestionIndex: 0, startedAt: input.startedAt };
+  if (materializeAttempt(attempt).length !== 8) throw new Error("Trusted unit attempt is invalid.");
+  state.assessments[String(unit)] = { ...previous, attemptCount: Math.max(previous.attemptCount + 1, input.attemptNumber), latestStatus: "in-progress", currentAttempt: attempt };
+  persist(state);
+  return attempt;
+}
+
 function updateAssessmentAttempt(unit: number, updates: { answers?: Record<string, StableOptionId[]>; currentQuestionIndex?: number }): StoredAssessmentAttempt | null {
   const state = readLearnerState();
   const progress = getUnitAssessmentProgress(unit, state);
@@ -305,6 +316,16 @@ function submitAssessmentQuestion(unit: number, questionId: string): StoredAsses
   return attempt;
 }
 
+function recordTrustedAssessmentQuestion(unit: number, questionId: string, correctOptionIds: StableOptionId[]): StoredAssessmentAttempt {
+  const attempt = submitAssessmentQuestion(unit, questionId);
+  const state = readLearnerState();
+  const progress = getUnitAssessmentProgress(unit, state);
+  progress.currentAttempt = { ...attempt, revealedCorrectOptionIds: { ...(attempt.revealedCorrectOptionIds ?? {}), [questionId]: [...correctOptionIds] } };
+  state.assessments[String(unit)] = progress;
+  persist(state);
+  return progress.currentAttempt;
+}
+
 function submitAssessmentAttempt(unit: number, score: number, options: { allowIncomplete?: boolean } = {}): UnitAssessmentProgress {
   const state = readLearnerState();
   const progress = getUnitAssessmentProgress(unit, state);
@@ -321,6 +342,12 @@ function submitAssessmentAttempt(unit: number, score: number, options: { allowIn
   state.assessments[String(unit)] = progress;
   persist(state);
   return progress;
+}
+
+function recordTrustedAssessmentResult(unit: number, result: { score: number; passed: boolean }): UnitAssessmentProgress {
+  const progress = getUnitAssessmentProgress(unit);
+  if (result.passed !== (result.score >= 6)) throw new Error("Trusted unit result is inconsistent.");
+  return submitAssessmentAttempt(unit, result.score);
 }
 
 function forceAssessmentResult(unit: number, score: number) {
@@ -389,6 +416,17 @@ function beginFinalAssessmentAttempt(options: { allowLocked?: boolean } = {}): S
   return attempt;
 }
 
+function beginTrustedFinalAssessmentAttempt(input: { id: string; cycle: number; attemptInCycle: number; questionIds: string[]; optionOrder: Record<string, StableOptionId[]>; startedAt: string }): StoredFinalAssessmentAttempt {
+  const state = readLearnerState();
+  const previous = getFinalAssessmentProgress(state);
+  const attempt: StoredFinalAssessmentAttempt = { id: input.id, cycle: input.cycle, attemptInCycle: input.attemptInCycle, questionIds: input.questionIds, optionOrder: input.optionOrder, answers: {}, currentQuestionIndex: 0, startedAt: input.startedAt };
+  if (materializeAttempt(attempt).length !== FINAL_ASSESSMENT_SIZE) throw new Error("Trusted final attempt is invalid.");
+  state.finalAssessment = { ...previous, cycle: input.cycle, attemptsInCycle: input.attemptInCycle, totalAttemptCount: Math.max(previous.totalAttemptCount + 1, (input.cycle - 1) * 2 + input.attemptInCycle), latestStatus: "in-progress", currentAttempt: attempt };
+  delete state.finalAssessment.remediation;
+  persist(state);
+  return attempt;
+}
+
 function updateFinalAssessmentAttempt(updates: { answers?: Record<string, StableOptionId[]>; currentQuestionIndex?: number }): StoredFinalAssessmentAttempt | null {
   const state = readLearnerState();
   const progress = getFinalAssessmentProgress(state);
@@ -428,6 +466,24 @@ function submitFinalAssessmentAttempt(): FinalAssessmentProgress {
       startedAt: new Date().toISOString(),
     };
   }
+  state.finalAssessment = progress;
+  persist(state);
+  return progress;
+}
+
+function recordTrustedFinalAssessmentResult(result: { score: number; passed: boolean; weakAreas: FinalWeakArea[]; status: "passed" | "failed" | "remediation-required" }): FinalAssessmentProgress {
+  const state = readLearnerState();
+  const progress = getFinalAssessmentProgress(state);
+  const attempt = progress.currentAttempt;
+  if (!attempt || attempt.submittedAt || result.passed !== (result.score >= FINAL_PASSING_SCORE)) throw new Error("Trusted final result is inconsistent.");
+  progress.currentAttempt = { ...attempt, submittedAt: new Date().toISOString(), score: result.score, passed: result.passed, weakAreas: result.weakAreas };
+  progress.latestScore = result.score;
+  progress.highestScore = Math.max(progress.highestScore ?? 0, result.score);
+  progress.passed = progress.passed || result.passed;
+  progress.weakAreas = result.weakAreas;
+  progress.latestStatus = result.status;
+  if (result.status === "remediation-required") progress.remediation = { requiredLessonsByUnit: Object.fromEntries(result.weakAreas.map((area) => [String(area.unit), area.recommendedLessons.map((lesson) => lesson.lessonId)])), visitedLessonIds: [], startedAt: new Date().toISOString() };
+  else delete progress.remediation;
   state.finalAssessment = progress;
   persist(state);
   return progress;
@@ -510,9 +566,12 @@ return {
   writeCompletion,
   getUnitAssessmentProgress,
   beginAssessmentAttempt,
+  beginTrustedAssessmentAttempt,
   updateAssessmentAttempt,
   submitAssessmentQuestion,
+  recordTrustedAssessmentQuestion,
   submitAssessmentAttempt,
+  recordTrustedAssessmentResult,
   forceAssessmentResult,
   resetUnitAssessment,
   getFinalAssessmentProgress,
@@ -520,8 +579,10 @@ return {
   isFinalAssessmentUnlocked,
   isFinalRemediationComplete,
   beginFinalAssessmentAttempt,
+  beginTrustedFinalAssessmentAttempt,
   updateFinalAssessmentAttempt,
   submitFinalAssessmentAttempt,
+  recordTrustedFinalAssessmentResult,
   recordFinalRemediationVisit,
   resetFinalAssessment,
   forceFinalAssessmentResult,

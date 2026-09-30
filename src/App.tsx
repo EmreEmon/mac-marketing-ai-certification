@@ -17,6 +17,7 @@ import { useLearnerProfile } from "./auth/LearnerProfileProvider";
 import ProfileCompletion from "./auth/ProfileCompletion";
 import PasswordReset from "./auth/PasswordReset";
 import { clearRegistrationDraft } from "./auth/registration-draft";
+import { certificationApi } from "./certification/certification-api";
 
 const DevTools = import.meta.env.DEV ? lazy(() => import("./dev/DevTools")) : null;
 
@@ -294,7 +295,7 @@ function CourseHome({ registration, godMode }: { registration: Registration; god
     <section className="progress-promise"><div><span>ŞU AN</span><strong>Ünite {currentUnit} / 6</strong></div><div><span>DERS İLERLEMESİ</span><strong>{counts.units.find((item) => item.unit === currentUnit)?.completed || 0} / {counts.units.find((item) => item.unit === currentUnit)?.total || 0}</strong></div><div><span>PROGRAM GENELİ</span><strong>{counts.programCompleted} / {counts.programTotal} ders</strong></div></section>
     <section className="program-map"><span className="entry-eyebrow">ÜNİTELER</span>{units.map((unit) => { const unitCount = counts.units.find((item) => item.unit === unit.unit); const unlocked = godMode || isUnitUnlocked(unit.unit); const content = contentForUnit(unit.unit); return <button disabled={!unlocked} className={unlocked ? "" : "is-locked"} key={unit.unit} onClick={() => unlocked && go(`/unit/${unit.unit}`)}><span>{String(unit.unit).padStart(2, "0")}</span><strong>{unit.name}</strong><small>{unlocked ? `${content.actionLabelTr} · ${unitCount?.completed || 0}/${unit.lessonCount} ders · ${unitCount?.assessment.passed ? "değerlendirme geçildi" : "değerlendirme bekliyor"}` : "Önceki üniteyi tamamla"}</small><p>{content.taglineTr}</p><b>{unlocked ? "Üniteyi aç →" : "Kilitli"}</b></button>; })}</section>
     <section className={`assessment-unit-card final-entry-card ${finalUnlocked ? "is-ready" : "is-locked"}`} aria-labelledby="final-entry-title" aria-describedby="final-entry-description"><div><span>FİNAL DEĞERLENDİRMESİ</span><h2 id="final-entry-title">24 soru · geçme puanı 18 / 24</h2><p id="final-entry-description">{finalProgress.passed ? "Final değerlendirmesi geçildi. Sertifika uygunluğun tamamlandı." : finalUnlocked ? finalProgress.latestStatus === "remediation-required" ? "Önerilen ders ziyaretlerini tamamlayarak yeni deneme döngüsünü aç." : "Altı ünite değerlendirmesini geçtin. Final değerlendirmesi hazır." : `6 ünite değerlendirmesinden ${passedUnitAssessments} tanesini geçtin. Finali açmak için kalan ${remainingUnitAssessments} değerlendirmeyi tamamla.`}</p></div>{finalUnlocked ? <button className="entry-primary" onClick={() => go("/final-assessment")}>{finalProgress.passed ? "Final sonucunu görüntüle" : finalProgress.latestStatus === "in-progress" ? "Finale devam et" : "Final değerlendirmesini aç"}</button> : <span className="final-locked-status" role="status" aria-disabled="true">Final değerlendirmesi kilitli</span>}</section>
-    {counts.certificateEligible && <section className="completion-return-card" aria-labelledby="completion-return-title"><div className="completion-return-mark" aria-hidden="true">✓</div><div><span className="entry-eyebrow">MAC TAMAMLANDI</span><h2 id="completion-return-title">Sertifika almaya uygunsun</h2><p>Altı ünite ve final değerlendirmesi tamamlandı. Sertifika düzenleme süreci daha sonra Certopus üzerinden bağlanacak.</p></div><button type="button" className="entry-primary" onClick={() => go("/completion")}>Tamamlama durumunu görüntüle →</button></section>}
+    {counts.certificateEligible && <section className="completion-return-card" aria-labelledby="completion-return-title"><div className="completion-return-mark" aria-hidden="true">✓</div><div><span className="entry-eyebrow">MAC TAMAMLANDI</span><h2 id="completion-return-title">Sertifika almaya uygunsun</h2><p>Altı ünite ve final değerlendirmesi tamamlandı. Güvenilir kayıtların doğrulandıktan sonra sertifika isteğin Certopus iş akışına gönderilebilir.</p></div><button type="button" className="entry-primary" onClick={() => go("/completion")}>Tamamlama durumunu görüntüle →</button></section>}
     {resume.type !== "complete" && <button className="complete-button start-primary" onClick={() => go(resumePath(resume))}>Kaldığın yerden devam et →</button>}
   </>;
 }
@@ -482,8 +483,11 @@ function LearnerApp({ route, registration }: { route: string; registration: Regi
   const [godMode, setGodMode] = useState(readDevGodMode);
   const [devRevision, setDevRevision] = useState(0);
   const [, setProgressRevision] = useState(0);
-  const handleLessonComplete = useCallback(() => setProgressRevision((value) => value + 1), []);
   const godModeActive = import.meta.env.DEV && godMode;
+  const handleLessonComplete = useCallback((completedLessonId: string) => {
+    setProgressRevision((value) => value + 1);
+    if (!godModeActive) void certificationApi.recordLessonCompletion(completedLessonId).catch(() => undefined);
+  }, [godModeActive]);
   const progress = readProgress();
   const unitNumber = route.startsWith("/unit/") || route.startsWith("/assessment/") ? Number(route.split("/")[2]) : null;
   const lessonId = route.startsWith("/lesson/") ? route.split("/")[2] : null;
@@ -500,15 +504,20 @@ function LearnerApp({ route, registration }: { route: string; registration: Regi
     : academicLocked || (route === "/completion" && !readLearnerState().certificateEligible) ? "/course" : route;
   useEffect(() => { if (cache.active && effectiveRoute !== route) go(effectiveRoute); }, [cache, effectiveRoute, route]);
   useEffect(() => {
-    if (cache.active && effectiveRoute === route && effectiveRoute.startsWith("/lesson/")) recordFinalRemediationVisit(effectiveRoute.split("/")[2]);
-  }, [cache, effectiveRoute, recordFinalRemediationVisit, route]);
+    if (cache.active && effectiveRoute === route && effectiveRoute.startsWith("/lesson/")) {
+      const visitedLessonId = effectiveRoute.split("/")[2];
+      const needsTrustedRemediationVisit = readLearnerState().finalAssessment.latestStatus === "remediation-required";
+      recordFinalRemediationVisit(visitedLessonId);
+      if (!godModeActive && needsTrustedRemediationVisit) void certificationApi.recordRemediationVisit(visitedLessonId).catch(() => undefined);
+    }
+  }, [cache, effectiveRoute, godModeActive, readLearnerState, recordFinalRemediationVisit, route]);
   if (effectiveRoute === "/introduction") return <ProgramIntroduction registration={registration} />;
   const displayRoute = effectiveRoute;
   let content: ReactNode = <CourseHome registration={registration} godMode={godModeActive} />;
   if (displayRoute.startsWith("/unit/")) { const unit = units.find((item) => item.unit === Number(displayRoute.split("/")[2])); if (unit && (godModeActive || isUnitUnlocked(unit.unit))) content = <UnitPage key={unit.unit} unit={unit} godMode={godModeActive} />; }
   else if (displayRoute.startsWith("/lesson/")) { const lesson = allLessons.find((item) => item.id === (displayRoute.split("/")[2] || "")); if (lesson && (godModeActive || isLessonUnlocked(lesson.id, progress))) content = <LessonPage key={lesson.id} lesson={lesson} godMode={godModeActive} onComplete={handleLessonComplete} />; }
-  else if (displayRoute.startsWith("/assessment/")) { const unit = units.find((item) => item.unit === Number(displayRoute.split("/")[2])); if (unit && (godModeActive || (isUnitUnlocked(unit.unit) && areUnitLessonsComplete(unit.unit, progress)))) content = <UnitAssessment key={unit.unit} unit={unit.unit} unitName={unit.name} onExit={() => go(`/unit/${unit.unit}`)} onPassed={() => go(unit.unit < 6 ? `/unit/${unit.unit + 1}` : "/final-assessment")} onProgress={() => setProgressRevision((value) => value + 1)} />; }
-  else if (displayRoute === "/final-assessment" && (godModeActive || isFinalAssessmentUnlocked())) content = <FinalAssessment onExit={() => go("/course")} onPassed={() => go("/completion")} onProgress={() => setProgressRevision((value) => value + 1)} />;
-  else if (displayRoute === "/completion") { const state = readLearnerState(); if (state.certificateEligible) content = <CompletionPage learnerName={registration.firstName} finalScore={state.finalAssessment.latestScore} units={units.map((unit) => ({ unit: unit.unit, name: unit.name }))} onViewCourse={() => go("/course")} onViewFinalResult={() => go("/final-assessment")} />; }
+  else if (displayRoute.startsWith("/assessment/")) { const unit = units.find((item) => item.unit === Number(displayRoute.split("/")[2])); if (unit && (godModeActive || (isUnitUnlocked(unit.unit) && areUnitLessonsComplete(unit.unit, progress)))) content = <UnitAssessment key={unit.unit} unit={unit.unit} unitName={unit.name} onExit={() => go(`/unit/${unit.unit}`)} onPassed={() => go(unit.unit < 6 ? `/unit/${unit.unit + 1}` : "/final-assessment")} onProgress={() => setProgressRevision((value) => value + 1)} certification={godModeActive ? undefined : certificationApi} />; }
+  else if (displayRoute === "/final-assessment" && (godModeActive || isFinalAssessmentUnlocked())) content = <FinalAssessment onExit={() => go("/course")} onPassed={() => go("/completion")} onProgress={() => setProgressRevision((value) => value + 1)} certification={godModeActive ? undefined : certificationApi} />;
+  else if (displayRoute === "/completion") { const state = readLearnerState(); if (state.certificateEligible) content = <CompletionPage learnerName={registration.firstName} finalScore={state.finalAssessment.latestScore} units={units.map((unit) => ({ unit: unit.unit, name: unit.name }))} onViewCourse={() => go("/course")} onViewFinalResult={() => go("/final-assessment")} certification={certificationApi} />; }
   return <AcademyLayout key={devRevision} registration={registration} route={displayRoute} godMode={godModeActive} onGodModeChange={setGodMode} onDevMutation={() => setDevRevision((value) => value + 1)}>{content}</AcademyLayout>;
 }
