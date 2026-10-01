@@ -26,3 +26,28 @@ Without them, the UI falls back to Helvetica Neue / sans-serif and all QA functi
 - QA verdicts: `ainm:v1:phase-d-qa`
 
 Both are browser-local by design.
+
+## Trusted certificate boundary
+
+The learner experience remains local-first, but local progress is never sufficient to issue a certificate. The additive Supabase migrations under `supabase/migrations/` provide catalog-backed lesson evidence, server-owned assessment attempts, derived eligibility, and a unique learner/course issuance record. `supabase/functions/certification/` owns assessment scoring and sends trusted issuance requests to a server-only Zapier webhook; Zapier owns the existing Certopus connection. Its private question-bank copies are not imported by the Vite application. Production builds also remove `correctOptionIds` from the browser question payloads.
+
+Apply and verify migrations in an isolated Supabase project before considering the linked shared project. This repository does not auto-deploy or mutate the linked project.
+
+The browser requires only:
+
+- `VITE_SUPABASE_URL`
+- `VITE_SUPABASE_PUBLISHABLE_KEY`
+
+The Zapier Catch Hook URL belongs in Supabase Function secrets, never `.env.local` or any `VITE_*` variable. See `supabase/functions/README.md` for the exact secret name and controlled-test guidance.
+
+Useful checks:
+
+```bash
+npm test
+npm run build
+npm run verify:certification-banks
+npm run verify:bundle-security
+deno test supabase/functions/certification/core_test.ts
+```
+
+Database tests live in `supabase/tests/database/` and require a local or isolated Supabase/Postgres test runtime with pgTAP. They must not be run by applying experimental migrations to the shared linked project.

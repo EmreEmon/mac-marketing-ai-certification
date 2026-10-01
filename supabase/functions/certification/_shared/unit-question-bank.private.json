@@ -1,0 +1,2809 @@
+{
+  "schemaVersion": "1.0",
+  "generatedFrom": "MAC_Question_Bank_v3.xlsx",
+  "workbookSha256": "ea00838df92c3cec75a11d22c87a7f47cb9acbe1023c9e2df3b37d910d97ca79",
+  "questions": [
+    {
+      "id": "U1-Q01",
+      "unit": 1,
+      "unitLabel": "Ünite 1 — Hazır Ol (Readiness)",
+      "currentLessonId": "1.1",
+      "lessonTitle": "Where Enterprise AI Transformation Begins",
+      "type": "Scenario-based single-select",
+      "question": "Bir şirket AI dönüşümünü başlatmak için platform seçmeyi değerlendiriyor; çözülmek istenen iş sorunu henüz net değil. Ekip sonraki adımda ne yapmalı?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Önce somut iş problemini tanımlayıp başarı ölçütlerini belirlemek"
+        },
+        {
+          "id": "B",
+          "text": "Platformu tüm departmanlarda eşzamanlı kullanıma açmak"
+        },
+        {
+          "id": "C",
+          "text": "Araçları yalnızca teknik özellikleri üzerinden karşılaştırmak"
+        },
+        {
+          "id": "D",
+          "text": "Sorumluluğu iş birimlerinden bağımsız biçimde BT’ye bırakmak"
+        }
+      ],
+      "correctOptionIds": [
+        "A"
+      ],
+      "rationale": "Dönüşüm teknoloji seçimiyle değil, tanımlı ve ölçülebilir bir iş problemiyle başlar; araç bu tanımdan sonra gelir.",
+      "objectiveTag": "R1 Problem tanımı disiplini",
+      "difficulty": "Orta",
+      "remediation": {
+        "lessonId": "1.1",
+        "lessonTitle": "Where Enterprise AI Transformation Begins"
+      },
+      "internal": {
+        "evidenceStatus": "ONAYLANDI — editöryal düzeltme uygulandı"
+      }
+    },
+    {
+      "id": "U1-Q02",
+      "unit": 1,
+      "unitLabel": "Ünite 1 — Hazır Ol (Readiness)",
+      "currentLessonId": "1.2",
+      "lessonTitle": "Measuring Value and Leading Change",
+      "type": "Multi-select — choose 2",
+      "question": "Bir ekip AI yatırımının değerini ölçmek ve değişimi yönetmek istiyor. Bu ekip İKİ hangi uygulamayı birlikte benimsemelidir?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Yatırımı iş sonucuna bağlayan somut metrikler tanımlamak"
+        },
+        {
+          "id": "B",
+          "text": "Sadece araç kullanım oranını izleyip başka veri toplamamak"
+        },
+        {
+          "id": "C",
+          "text": "Sonuçları yıl sonuna kadar hiçbir paydaşla paylaşmamak"
+        },
+        {
+          "id": "D",
+          "text": "Değişimi yönetmek için etkilenen ekiplerle düzenli iletişim kurmak"
+        }
+      ],
+      "correctOptionIds": [
+        "A",
+        "D"
+      ],
+      "rationale": "Değer ölçümü iş sonucuna bağlı metrik gerektirir; değişim yönetimi ise etkilenen ekiplerle sürekli iletişimi gerektirir.",
+      "objectiveTag": "R2 Değer ölçümü ve değişim yönetimi",
+      "difficulty": "Orta",
+      "remediation": {
+        "lessonId": "1.2",
+        "lessonTitle": "Measuring Value and Leading Change"
+      },
+      "internal": {
+        "evidenceStatus": "ONAYLANDI — kaynak destekli"
+      }
+    },
+    {
+      "id": "U1-Q03",
+      "unit": 1,
+      "unitLabel": "Ünite 1 — Hazır Ol (Readiness)",
+      "currentLessonId": "1.3",
+      "lessonTitle": "Leadership, Skills and the Readiness Gap",
+      "type": "Single-select",
+      "question": "Bir organizasyonda AI girişimi için liderlik desteği sınırlı ve ekiplerin temel becerileri yetersiz. Hazırlık nasıl değerlendirilmelidir?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Bütçe büyüklüğünü tek başına hazır olma ölçütü kabul etmek"
+        },
+        {
+          "id": "B",
+          "text": "Teknolojinin yeniliğini tek başına hazır olma ölçütü kabul etmek"
+        },
+        {
+          "id": "C",
+          "text": "Liderlik desteği ile beceri düzeyini birlikte değerlendirmek"
+        },
+        {
+          "id": "D",
+          "text": "Pazarlama ekibinin istekliliğini tek başına ölçüt kabul etmek"
+        }
+      ],
+      "correctOptionIds": [
+        "C"
+      ],
+      "rationale": "Hazırlık, teknoloji veya bütçeden değil, liderlik sahipliği ile organizasyonel beceri düzeyinin birlikte incelenmesinden anlaşılır.",
+      "objectiveTag": "R3 Liderlik ve beceri açığı",
+      "difficulty": "Kolay",
+      "remediation": {
+        "lessonId": "1.3",
+        "lessonTitle": "Leadership, Skills and the Readiness Gap"
+      },
+      "internal": {
+        "evidenceStatus": "ONAYLANDI — editöryal düzeltme uygulandı"
+      }
+    },
+    {
+      "id": "U1-Q04",
+      "unit": 1,
+      "unitLabel": "Ünite 1 — Hazır Ol (Readiness)",
+      "currentLessonId": "1.4",
+      "lessonTitle": "Data + Intuition: The Human-Machine Decision Equation",
+      "type": "True/false",
+      "question": "Bir AI pilotunun veriye dayalı kanıt göstermesi, insan muhakemesi ve bağlamsal yorum olmadan tek başına yeterli bir karar temeli oluşturur.",
+      "options": [
+        {
+          "id": "A",
+          "text": "Doğru"
+        },
+        {
+          "id": "B",
+          "text": "Yanlış"
+        }
+      ],
+      "correctOptionIds": [
+        "B"
+      ],
+      "rationale": "Veri kanıtı bağlamdan ayrı değerlendirildiğinde yanıltıcı sonuçlara yol açabilir; insan muhakemesi bağlamı tamamlar.",
+      "objectiveTag": "R4 Veri ve muhakemenin bütünleşmesi",
+      "difficulty": "Orta",
+      "remediation": {
+        "lessonId": "1.4",
+        "lessonTitle": "Data + Intuition: The Human-Machine Decision Equation"
+      },
+      "internal": {
+        "evidenceStatus": "ONAYLANDI — kaynak destekli"
+      }
+    },
+    {
+      "id": "U1-Q05",
+      "unit": 1,
+      "unitLabel": "Ünite 1 — Hazır Ol (Readiness)",
+      "currentLessonId": "1.6",
+      "lessonTitle": "Build the Data Foundation Before Scaling AI",
+      "type": "Scenario-based single-select",
+      "question": "Bir kurum, AI kullanımını ölçeklendirmek için veri altyapısını kuruyor. Hangi yaklaşım dersteki uygulamayla uyumludur?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Önce modelleri kurup veri altyapısını sonuçlara göre düzenlemek"
+        },
+        {
+          "id": "B",
+          "text": "Veri altyapısını kurup modelleri ve yetkinlikleri bunun üzerine geliştirmek"
+        },
+        {
+          "id": "C",
+          "text": "Kullanım vakalarını ortak veri yapısından bağımsız yürütmek"
+        },
+        {
+          "id": "D",
+          "text": "Ölçeklenebilir yapı yerine tekil denemelere odaklanmak"
+        }
+      ],
+      "correctOptionIds": [
+        "B"
+      ],
+      "rationale": "Korunan 04:30–05:01 aralığında konuşmacı önce verinin nerede ve nasıl saklanacağını tasarladıklarını, altyapıyı ve data lake'i hazırladıklarını; modelleri ve yetkinlikleri bunun üzerine kurduklarını anlatır.",
+      "objectiveTag": "R5 Veri temeli kurma",
+      "difficulty": "Orta",
+      "remediation": {
+        "lessonId": "1.6",
+        "lessonTitle": "Build the Data Foundation Before Scaling AI"
+      },
+      "internal": {
+        "evidenceStatus": "ONAYLANDI — retained transcript"
+      }
+    },
+    {
+      "id": "U1-Q06",
+      "unit": 1,
+      "unitLabel": "Ünite 1 — Hazır Ol (Readiness)",
+      "currentLessonId": "1.5",
+      "lessonTitle": "Why AI Pilots Fail to Scale",
+      "type": "Multi-select — choose 2",
+      "question": "Birden fazla AI pilotu iyi sonuç veriyor, fakat ölçeklenemiyor. İKİ hangi kök nedeni incelemek gerekir?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Sunum tasarımının kurumsal yazı tipiyle uyumu"
+        },
+        {
+          "id": "B",
+          "text": "Süreç sahipliğinin açıkça atanıp atanmadığı"
+        },
+        {
+          "id": "C",
+          "text": "Bulut sağlayıcısının marka bilinirliği"
+        },
+        {
+          "id": "D",
+          "text": "Sonuç ölçümü ve ekip benimsemesinin izlenmesi"
+        }
+      ],
+      "correctOptionIds": [
+        "B",
+        "D"
+      ],
+      "rationale": "Ölçeklenme genellikle süreç sahipliğinin belirsizliği ile ölçüm ve benimseme zayıflığından engellenir.",
+      "objectiveTag": "R6 Pilottan ölçeğe geçiş engelleri",
+      "difficulty": "Zor",
+      "remediation": {
+        "lessonId": "1.5",
+        "lessonTitle": "Why AI Pilots Fail to Scale"
+      },
+      "internal": {
+        "evidenceStatus": "ONAYLANDI — editöryal düzeltme uygulandı"
+      }
+    },
+    {
+      "id": "U1-Q07",
+      "unit": 1,
+      "unitLabel": "Ünite 1 — Hazır Ol (Readiness)",
+      "currentLessonId": "1.7",
+      "lessonTitle": "From Customer Data to AI-Powered Experiences",
+      "type": "Single-select",
+      "question": "Müşteri verisini AI destekli deneyime dönüştürmek isteyen marka hangi yaklaşımı benimsemeli?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Veriyi deneyim tasarımıyla ilişkilendirip somut kullanım senaryosu seçmek"
+        },
+        {
+          "id": "B",
+          "text": "Veriyi hedef belirtmeden merkezi depoda biriktirmek"
+        },
+        {
+          "id": "C",
+          "text": "Deneyim tasarımını müşteri verisinden ayrı yürütmek"
+        },
+        {
+          "id": "D",
+          "text": "Veriyi yalnızca yıllık raporlama için saklamak"
+        }
+      ],
+      "correctOptionIds": [
+        "A"
+      ],
+      "rationale": "Veriyi deneyime dönüştürmek, verinin somut bir kullanım senaryosuyla anlamlı biçimde ilişkilendirilmesini gerektirir.",
+      "objectiveTag": "R7 Veriden deneyime dönüşüm",
+      "difficulty": "Orta",
+      "remediation": {
+        "lessonId": "1.7",
+        "lessonTitle": "From Customer Data to AI-Powered Experiences"
+      },
+      "internal": {
+        "evidenceStatus": "ONAYLANDI — editöryal düzeltme uygulandı"
+      }
+    },
+    {
+      "id": "U1-Q08",
+      "unit": 1,
+      "unitLabel": "Ünite 1 — Hazır Ol (Readiness)",
+      "currentLessonId": "1.1",
+      "lessonTitle": "Where Enterprise AI Transformation Begins",
+      "type": "Scenario-based single-select",
+      "question": "Bir yönetici AI dönüşümünü başlatırken önce en yeni aracı satın almak istiyor. Ekip bu yaklaşıma nasıl yanıt vermelidir?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Aracı hemen satın almasını desteklemelidir"
+        },
+        {
+          "id": "B",
+          "text": "Kararı ertelemeden aracı tüm birimlere dağıtmalıdır"
+        },
+        {
+          "id": "C",
+          "text": "Aracı sadece fiyatına göre değerlendirmelidir"
+        },
+        {
+          "id": "D",
+          "text": "Önce hangi iş probleminin çözüleceğini tanımlamasını önermelidir"
+        }
+      ],
+      "correctOptionIds": [
+        "D"
+      ],
+      "rationale": "Doğru başlangıç noktası araç seçimi değil, çözülecek iş probleminin tanımıdır; bu adım atlanırsa yatırımın yönü belirsiz kalır.",
+      "objectiveTag": "R1 Problem tanımı disiplini",
+      "difficulty": "Kolay",
+      "remediation": {
+        "lessonId": "1.1",
+        "lessonTitle": "Where Enterprise AI Transformation Begins"
+      },
+      "internal": {
+        "evidenceStatus": "ONAYLANDI — kaynak destekli"
+      }
+    },
+    {
+      "id": "U1-Q09",
+      "unit": 1,
+      "unitLabel": "Ünite 1 — Hazır Ol (Readiness)",
+      "currentLessonId": "1.2",
+      "lessonTitle": "Measuring Value and Leading Change",
+      "type": "Single-select",
+      "question": "Bir AI yatırımının değerini ölçerken hangi uygulama savunulabilir?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Yatırımı yalnızca kullanıcı sayısıyla değerlendirmek"
+        },
+        {
+          "id": "B",
+          "text": "Yatırımı önceden tanımlanmış iş sonucu metrikleriyle ilişkilendirmek"
+        },
+        {
+          "id": "C",
+          "text": "Değeri sadece proje ekibinin öznel görüşüyle belirlemek"
+        },
+        {
+          "id": "D",
+          "text": "Ölçümü proje bittikten uzun süre sonra yapmak"
+        }
+      ],
+      "correctOptionIds": [
+        "B"
+      ],
+      "rationale": "Değer ölçümü, iş sonucuna bağlı, önceden tanımlanmış metriklerle güvenilir hale gelir.",
+      "objectiveTag": "R2 Değer ölçümü ve değişim yönetimi",
+      "difficulty": "Orta",
+      "remediation": {
+        "lessonId": "1.2",
+        "lessonTitle": "Measuring Value and Leading Change"
+      },
+      "internal": {
+        "evidenceStatus": "ONAYLANDI — kaynak destekli"
+      }
+    },
+    {
+      "id": "U1-Q10",
+      "unit": 1,
+      "unitLabel": "Ünite 1 — Hazır Ol (Readiness)",
+      "currentLessonId": "1.3",
+      "lessonTitle": "Leadership, Skills and the Readiness Gap",
+      "type": "True/false",
+      "question": "Liderlik sahipliği eksik olduğunda, teknik beceri düzeyi yüksek olsa bile organizasyonel hazırlık zayıf kalabilir.",
+      "options": [
+        {
+          "id": "A",
+          "text": "Doğru"
+        },
+        {
+          "id": "B",
+          "text": "Yanlış"
+        }
+      ],
+      "correctOptionIds": [
+        "A"
+      ],
+      "rationale": "Hazırlık hem liderlik sahipliğine hem beceriye bağlıdır; biri eksikse diğeri tek başına yetmez.",
+      "objectiveTag": "R3 Liderlik ve beceri açığı",
+      "difficulty": "Kolay",
+      "remediation": {
+        "lessonId": "1.3",
+        "lessonTitle": "Leadership, Skills and the Readiness Gap"
+      },
+      "internal": {
+        "evidenceStatus": "ONAYLANDI — kaynak destekli"
+      }
+    },
+    {
+      "id": "U1-Q11",
+      "unit": 1,
+      "unitLabel": "Ünite 1 — Hazır Ol (Readiness)",
+      "currentLessonId": "1.4",
+      "lessonTitle": "Data + Intuition: The Human-Machine Decision Equation",
+      "type": "Scenario-based single-select",
+      "question": "Model çıktısı verilerle destekleniyor, ancak saha deneyimiyle uyuşmuyor. Ekip ne yapmalı?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Veri çıktısını ek inceleme yapmadan uygulamak"
+        },
+        {
+          "id": "B",
+          "text": "Saha deneyimini karar sürecinden çıkarmak"
+        },
+        {
+          "id": "C",
+          "text": "Veri kanıtını saha bağlamıyla inceleyip çelişkiyi araştırmak"
+        },
+        {
+          "id": "D",
+          "text": "Veriyi bırakıp kararı yalnızca sezgiye dayandırmak"
+        }
+      ],
+      "correctOptionIds": [
+        "C"
+      ],
+      "rationale": "Veri ve insan muhakemesi birbirini tamamlar; çelişki, bağlamın gözden kaçırılmış olabileceğinin işaretidir.",
+      "objectiveTag": "R4 Veri ve muhakemenin bütünleşmesi",
+      "difficulty": "Zor",
+      "remediation": {
+        "lessonId": "1.4",
+        "lessonTitle": "Data + Intuition: The Human-Machine Decision Equation"
+      },
+      "internal": {
+        "evidenceStatus": "ONAYLANDI — editöryal düzeltme uygulandı"
+      }
+    },
+    {
+      "id": "U1-Q12",
+      "unit": 1,
+      "unitLabel": "Ünite 1 — Hazır Ol (Readiness)",
+      "currentLessonId": "1.6",
+      "lessonTitle": "Build the Data Foundation Before Scaling AI",
+      "type": "Multi-select — choose 2",
+      "question": "Veri temelinin kurulmasıyla ilgili derste hangi İKİ adım öne çıkıyor?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Verinin nerede ve nasıl saklanacağını tasarlamak"
+        },
+        {
+          "id": "B",
+          "text": "Veri altyapısını kurup modelleri bunun üzerine geliştirmek"
+        },
+        {
+          "id": "C",
+          "text": "Sunum şablonunu ve raporlama biçimini önceden belirlemek"
+        },
+        {
+          "id": "D",
+          "text": "Kullanım vakalarını ortak veri yapısından bağımsız yürütmek"
+        }
+      ],
+      "correctOptionIds": [
+        "A",
+        "B"
+      ],
+      "rationale": "Korunan 04:30–05:01 aralığı, verinin nerede ve nasıl saklanacağının tasarlanmasını ve modellerin hazırlanan veri altyapısı üzerine kurulmasını açıkça anlatır.",
+      "objectiveTag": "R5 Veri temeli kurma",
+      "difficulty": "Orta",
+      "remediation": {
+        "lessonId": "1.6",
+        "lessonTitle": "Build the Data Foundation Before Scaling AI"
+      },
+      "internal": {
+        "evidenceStatus": "ONAYLANDI — retained transcript"
+      }
+    },
+    {
+      "id": "U2-Q01",
+      "unit": 2,
+      "unitLabel": "Ünite 2 — Fark Yarat (Creativity)",
+      "currentLessonId": "2.1",
+      "lessonTitle": "Creativity, Emotion and Personal Relevance",
+      "type": "Scenario-based single-select",
+      "question": "Bir marka aynı ürün için özellik odaklı ve kişisel bağ kuran iki reklam taslağı hazırlıyor. Hangi yaklaşım savunulabilir?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Özellik listesini duygusal bağdan bağımsız tercih etmek"
+        },
+        {
+          "id": "B",
+          "text": "Taslakların etkisini aynı kabul ederek seçimi önemsiz görmek"
+        },
+        {
+          "id": "C",
+          "text": "Kişisel bağ kuran sahneyi izleyici katılımı için değerlendirmek"
+        },
+        {
+          "id": "D",
+          "text": "Özellik listesini ölçülebilir olduğu için tercih etmek"
+        }
+      ],
+      "correctOptionIds": [
+        "C"
+      ],
+      "rationale": "Kişisel alaka taşıyan içerik, izleyicide duygusal katılım yarattığı için mesajın hatırlanabilirliğini güçlendirir.",
+      "objectiveTag": "R1 Duygusal alaka ile mesaj etkisi ilişkisi",
+      "difficulty": "Kolay",
+      "remediation": {
+        "lessonId": "2.1",
+        "lessonTitle": "Creativity, Emotion and Personal Relevance"
+      },
+      "internal": {
+        "evidenceStatus": "ONAYLANDI — editöryal düzeltme uygulandı"
+      }
+    },
+    {
+      "id": "U2-Q02",
+      "unit": 2,
+      "unitLabel": "Ünite 2 — Fark Yarat (Creativity)",
+      "currentLessonId": "2.2",
+      "lessonTitle": "Authenticity, AI Slop and Creative Evolution",
+      "type": "Multi-select — choose 2",
+      "question": "Derste AI slop ile yaratıcı AI kullanımı arasındaki farkı açıklayan İKİ ifade hangileridir?",
+      "options": [
+        {
+          "id": "A",
+          "text": "AI kullanımı yaratıcı standardı her durumda kaçınılmaz biçimde düşürür"
+        },
+        {
+          "id": "B",
+          "text": "İlk AI çıktısını değerlendirmeden yayımlamak yaratıcı kaliteyi garanti eder"
+        },
+        {
+          "id": "C",
+          "text": "AI'dan yalnızca hızlı çıktı beklemek dijital kalabalık üretebilir"
+        },
+        {
+          "id": "D",
+          "text": "Yaratıcı süreç, teknolojiye meydan okuyup onu nasıl kullanacağını bilmeyi içerir"
+        }
+      ],
+      "correctOptionIds": [
+        "C",
+        "D"
+      ],
+      "rationale": "Korunan 04:33–05:14 aralığı, AI'dan yalnızca hızlı ve iyi bir çıktı beklemenin hayal kırıklığı ve 'digital clutter/AI slop' üretebileceğini; 06:20–06:28 aralığı ise yaratıcılığın teknolojiye meydan okumayı ve onu nasıl kullanacağını bilmeyi içerdiğini söyler.",
+      "objectiveTag": "R2 AI slop riskini insan müdahalesiyle azaltma",
+      "difficulty": "Orta",
+      "remediation": {
+        "lessonId": "2.2",
+        "lessonTitle": "Authenticity, AI Slop and Creative Evolution"
+      },
+      "internal": {
+        "evidenceStatus": "ONAYLANDI — audio-derived transcript"
+      }
+    },
+    {
+      "id": "U2-Q03",
+      "unit": 2,
+      "unitLabel": "Ünite 2 — Fark Yarat (Creativity)",
+      "currentLessonId": "2.3",
+      "lessonTitle": "Human Judgment, Emotion and Imperfection",
+      "type": "Single-select",
+      "question": "AI aynı anda daha fazla üretim olanağı sağladığında yaratıcı ekip hangi insan katkısını öne çıkarmalıdır?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Kararı yalnızca üretim hızına ve çıktı sayısına bağlamak"
+        },
+        {
+          "id": "B",
+          "text": "İlk çıktıyı araç sunduğu için değiştirmeden kabul etmek"
+        },
+        {
+          "id": "C",
+          "text": "Yaratıcı yönü modelin varsayılan seçimlerine bırakmak"
+        },
+        {
+          "id": "D",
+          "text": "Anlamlı düşünme, yön seçimi ve kişisel yargıya zaman ayırmak"
+        }
+      ],
+      "correctOptionIds": [
+        "D"
+      ],
+      "rationale": "Korunan 14:27–15:03 aralığı, kazanılan zamanı anlamlı çalışma ve insan düşüncesine ayırmayı; veriyi süzüp odaklanarak anlatılacak hikâyeye karar vermeyi vurgular. 17:45–18:25 aralığı da yön seçimi ve kişisel yargıyı insanın ayırt edici katkıları arasında sayar.",
+      "objectiveTag": "R3 Kusur ve insan yargısının yaratıcı katkısı",
+      "difficulty": "Zor",
+      "remediation": {
+        "lessonId": "2.3",
+        "lessonTitle": "Human Judgment, Emotion and Imperfection"
+      },
+      "internal": {
+        "evidenceStatus": "ONAYLANDI — audio-derived transcript"
+      }
+    },
+    {
+      "id": "U2-Q04",
+      "unit": 2,
+      "unitLabel": "Ünite 2 — Fark Yarat (Creativity)",
+      "currentLessonId": "2.4",
+      "lessonTitle": "Platform-Native Creative",
+      "type": "True/false",
+      "question": "Platforma özgü (platform-native) yaratıcı içerik üretiminde, aynı reklam filminin tüm platformlara değişiklik yapılmadan aktarılması önerilen bir yaklaşımdır.",
+      "options": [
+        {
+          "id": "A",
+          "text": "Doğru"
+        },
+        {
+          "id": "B",
+          "text": "Yanlış"
+        }
+      ],
+      "correctOptionIds": [
+        "B"
+      ],
+      "rationale": "Platform-native yaklaşım, içeriğin her platformun davranış ve format alışkanlıklarına göre yeniden tasarlanmasını gerektirir.",
+      "objectiveTag": "R4 Platforma özgü içerik uyarlaması",
+      "difficulty": "Kolay",
+      "remediation": {
+        "lessonId": "2.4",
+        "lessonTitle": "Platform-Native Creative"
+      },
+      "internal": {
+        "evidenceStatus": "ONAYLANDI — kaynak destekli"
+      }
+    },
+    {
+      "id": "U2-Q05",
+      "unit": 2,
+      "unitLabel": "Ünite 2 — Fark Yarat (Creativity)",
+      "currentLessonId": "2.5",
+      "lessonTitle": "TikTok One, Content Suite and Generative Creative",
+      "type": "Scenario-based single-select",
+      "question": "Sosyal ekip TikTok One ve Content Suite ile çok sayıda varyasyon üretiyor. Araçlar nasıl konumlandırılmalı?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Nihai yaratıcı kararları tek başına veren sistemler"
+        },
+        {
+          "id": "B",
+          "text": "Varyasyon üretimini hızlandıran, insan seçimine açık destek araçları"
+        },
+        {
+          "id": "C",
+          "text": "Yalnızca kampanya raporlamasında kullanılan sistemler"
+        },
+        {
+          "id": "D",
+          "text": "Yalnızca bütçe dağılımını düzenleyen araçlar"
+        }
+      ],
+      "correctOptionIds": [
+        "B"
+      ],
+      "rationale": "Üretken yaratıcı araçlar varyasyon hacmini artırır, ancak hangi varyasyonun kullanılacağına dair seçim insan değerlendirmesinde kalır.",
+      "objectiveTag": "R5 Üretken araçların insan denetimiyle kullanımı",
+      "difficulty": "Orta",
+      "remediation": {
+        "lessonId": "2.5",
+        "lessonTitle": "TikTok One, Content Suite and Generative Creative"
+      },
+      "internal": {
+        "evidenceStatus": "ONAYLANDI — editöryal düzeltme uygulandı"
+      }
+    },
+    {
+      "id": "U2-Q06",
+      "unit": 2,
+      "unitLabel": "Ünite 2 — Fark Yarat (Creativity)",
+      "currentLessonId": "2.6",
+      "lessonTitle": "Vision of Sakıp Sabancı AI Voice and Podcast",
+      "type": "Multi-select — choose 2",
+      "question": "Geçmişte yaşamış bir kişinin yapay sesini kullanan bir proje hazırlanıyor. Kaynaktaki vaka ışığında İKİ hangi hazırlık sorumlu bir başlangıç sağlar?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Yalnızca ses benzerliğini teknik başarı ölçütleriyle değerlendirmek"
+        },
+        {
+          "id": "B",
+          "text": "İlgili aile ve kurumlarla kullanım kapsamını ve yetkiyi netleştirmek"
+        },
+        {
+          "id": "C",
+          "text": "Modelde kullanılan arşiv, yayın, kitap ve günlüklerin kaynağını kayıt altına almak"
+        },
+        {
+          "id": "D",
+          "text": "Yayın kararını yalnızca teknik ekibin değerlendirmesine bırakmak"
+        }
+      ],
+      "correctOptionIds": [
+        "B",
+        "C"
+      ],
+      "rationale": "Korunan 09:56–12:44 aralığında proje briefinin aile, Holding ve Üniversiteyle birlikte verildiği; toplantı arşivleri, yayınlar, kitaplar ve günlüklerden veri kaynağı kurulduğu anlatılır. Bu nedenle kullanım kapsamı/yetkisi ile kaynak kökenini proje başında netleştirmek vakaya dayalı sorumlu hazırlıktır; soru evrensel bir hukuk kuralı ileri sürmez.",
+      "objectiveTag": "R6 Sentetik medyada izin ve şeffaflık",
+      "difficulty": "Orta",
+      "remediation": {
+        "lessonId": "2.6",
+        "lessonTitle": "Vision of Sakıp Sabancı AI Voice and Podcast"
+      },
+      "internal": {
+        "evidenceStatus": "ONAYLANDI — retained transcript"
+      }
+    },
+    {
+      "id": "U2-Q07",
+      "unit": 2,
+      "unitLabel": "Ünite 2 — Fark Yarat (Creativity)",
+      "currentLessonId": "2.1",
+      "lessonTitle": "Creativity, Emotion and Personal Relevance",
+      "type": "Single-select",
+      "question": "Reklamda mesajın izleyiciye kişisel olarak ait hissettirmesine hangi unsur katkı sağlar?",
+      "options": [
+        {
+          "id": "A",
+          "text": "İzleyici deneyimiyle örtüşen duygusal bağlam"
+        },
+        {
+          "id": "B",
+          "text": "Mesajı yalnızca teknik verilerle desteklemek"
+        },
+        {
+          "id": "C",
+          "text": "Mesajı olabildiğince kısa tutmak"
+        },
+        {
+          "id": "D",
+          "text": "Mesajı yüksek bütçeyle üretmek"
+        }
+      ],
+      "correctOptionIds": [
+        "A"
+      ],
+      "rationale": "Kişisel alaka, izleyicinin kendi deneyimiyle örtüşen duygusal bağlamdan doğar.",
+      "objectiveTag": "R1 Duygusal alaka ile mesaj etkisi ilişkisi",
+      "difficulty": "Kolay",
+      "remediation": {
+        "lessonId": "2.1",
+        "lessonTitle": "Creativity, Emotion and Personal Relevance"
+      },
+      "internal": {
+        "evidenceStatus": "ONAYLANDI — editöryal düzeltme uygulandı"
+      }
+    },
+    {
+      "id": "U2-Q08",
+      "unit": 2,
+      "unitLabel": "Ünite 2 — Fark Yarat (Creativity)",
+      "currentLessonId": "2.2",
+      "lessonTitle": "Authenticity, AI Slop and Creative Evolution",
+      "type": "Scenario-based single-select",
+      "question": "Bir ekip AI aracına tek bir komut verip ilk çıktının iyi olacağını varsayıyor. Derste bu yaklaşımın hangi riski vurgulanır?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Hayal kırıklığı yaratan dijital kalabalık veya AI slop üretmesi"
+        },
+        {
+          "id": "B",
+          "text": "Üretim süresini insan çalışmasından daha fazla uzatması"
+        },
+        {
+          "id": "C",
+          "text": "İçeriğin platform tarafından kendiliğinden reddedilmesi"
+        },
+        {
+          "id": "D",
+          "text": "İçeriğin telif koruma süresini otomatik olarak sona erdirmesi"
+        }
+      ],
+      "correctOptionIds": [
+        "A"
+      ],
+      "rationale": "Korunan 04:33–05:14 aralığında konuşmacı, AI'ya bir şey atıp iyi sonuç beklemeyi mikrodalga yemeğe benzetir; bu yaklaşımın hayal kırıklığı ve 'digital clutter/AI slop' üretebileceğini açıkça belirtir.",
+      "objectiveTag": "R2 AI slop riskini insan müdahalesiyle azaltma",
+      "difficulty": "Orta",
+      "remediation": {
+        "lessonId": "2.2",
+        "lessonTitle": "Authenticity, AI Slop and Creative Evolution"
+      },
+      "internal": {
+        "evidenceStatus": "ONAYLANDI — audio-derived transcript"
+      }
+    },
+    {
+      "id": "U2-Q09",
+      "unit": 2,
+      "unitLabel": "Ünite 2 — Fark Yarat (Creativity)",
+      "currentLessonId": "2.3",
+      "lessonTitle": "Human Judgment, Emotion and Imperfection",
+      "type": "Single-select",
+      "question": "Konuşmacının 'AI her şeyi kusursuz yapmaya çalışır; insanlar kusursuz değildir' ayrımı hangi fikri destekler?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Kusursuzluk yaratıcı işte her durumda tek başarı ölçütüdür"
+        },
+        {
+          "id": "B",
+          "text": "İnsan katkısı üretim hızı arttıkça gereksiz hale gelir"
+        },
+        {
+          "id": "C",
+          "text": "Yaratıcı yön modelin varsayılan tercihlerine bırakılmalıdır"
+        },
+        {
+          "id": "D",
+          "text": "İnsan kusurluluğu yaratıcı benzersizliğin bir parçası olabilir"
+        }
+      ],
+      "correctOptionIds": [
+        "D"
+      ],
+      "rationale": "Korunan 18:45–19:09 aralığı, AI'ın her şeyi kusursuzlaştırmaya çalıştığını; insanların kusursuz olmadığını ve bu özelliğin insanı benzersiz kıldığı için korunması gerektiğini söyler.",
+      "objectiveTag": "R3 Kusur ve insan yargısının yaratıcı katkısı",
+      "difficulty": "Zor",
+      "remediation": {
+        "lessonId": "2.3",
+        "lessonTitle": "Human Judgment, Emotion and Imperfection"
+      },
+      "internal": {
+        "evidenceStatus": "ONAYLANDI — audio-derived transcript"
+      }
+    },
+    {
+      "id": "U2-Q10",
+      "unit": 2,
+      "unitLabel": "Ünite 2 — Fark Yarat (Creativity)",
+      "currentLessonId": "2.4",
+      "lessonTitle": "Platform-Native Creative",
+      "type": "True/false",
+      "question": "Platform-native yaratıcı yaklaşım, içeriğin sadece boyutunu değil, aynı zamanda platformun tipik kullanıcı davranışını ve format alışkanlıklarını da dikkate almayı gerektirir.",
+      "options": [
+        {
+          "id": "A",
+          "text": "Doğru"
+        },
+        {
+          "id": "B",
+          "text": "Yanlış"
+        }
+      ],
+      "correctOptionIds": [
+        "A"
+      ],
+      "rationale": "Platform-native tasarım, format boyutunun yanında kullanıcı davranış kalıplarının da dikkate alınmasını gerektirir.",
+      "objectiveTag": "R4 Platforma özgü içerik uyarlaması",
+      "difficulty": "Kolay",
+      "remediation": {
+        "lessonId": "2.4",
+        "lessonTitle": "Platform-Native Creative"
+      },
+      "internal": {
+        "evidenceStatus": "ONAYLANDI — kaynak destekli"
+      }
+    },
+    {
+      "id": "U2-Q11",
+      "unit": 2,
+      "unitLabel": "Ünite 2 — Fark Yarat (Creativity)",
+      "currentLessonId": "2.5",
+      "lessonTitle": "TikTok One, Content Suite and Generative Creative",
+      "type": "Scenario-based single-select",
+      "question": "Ekip TikTok One ile üretilen yüzlerce varyasyondan seçim yapamıyor. İlk ne yapmalı?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Varyasyonların tamamını aynı anda yayımlamak"
+        },
+        {
+          "id": "B",
+          "text": "Varyasyonları marka sesi ve hedefe göre insanla seçmek"
+        },
+        {
+          "id": "C",
+          "text": "Aracı devre dışı bırakıp varyasyonları silmek"
+        },
+        {
+          "id": "D",
+          "text": "Seçimi aracın sıralamasına tamamen bırakmak"
+        }
+      ],
+      "correctOptionIds": [
+        "B"
+      ],
+      "rationale": "Üretken araçlarla elde edilen çok sayıda varyasyon, marka ve kampanya hedefine göre insan değerlendirmesi gerektirir.",
+      "objectiveTag": "R5 Üretken araçların insan denetimiyle kullanımı",
+      "difficulty": "Orta",
+      "remediation": {
+        "lessonId": "2.5",
+        "lessonTitle": "TikTok One, Content Suite and Generative Creative"
+      },
+      "internal": {
+        "evidenceStatus": "ONAYLANDI — editöryal düzeltme uygulandı"
+      }
+    },
+    {
+      "id": "U2-Q12",
+      "unit": 2,
+      "unitLabel": "Ünite 2 — Fark Yarat (Creativity)",
+      "currentLessonId": "2.6",
+      "lessonTitle": "Vision of Sakıp Sabancı AI Voice and Podcast",
+      "type": "Multi-select — choose 2",
+      "question": "Geçmişte yaşamış bir kişinin yapay sesiyle hazırlanan içerik kamuya sunulmadan önce İKİ hangi konu planlanmalıdır?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Yapay üretimin izleyiciye hangi bağlamda sunulacağını açıkça belirlemek"
+        },
+        {
+          "id": "B",
+          "text": "Teknik benzerlik sağlandığında paydaş değerlendirmesini sona erdirmek"
+        },
+        {
+          "id": "C",
+          "text": "İlk karşılaşmanın duygusal ve itibari etkilerini paydaşlarla değerlendirmek"
+        },
+        {
+          "id": "D",
+          "text": "Yayın tarihini yalnızca model çıktısının hızına göre belirlemek"
+        }
+      ],
+      "correctOptionIds": [
+        "A",
+        "C"
+      ],
+      "rationale": "Korunan 10:58–11:20 ve 13:31–14:42 aralıkları kamusal sahneyi, kişiyi yapay veya sahte gösterme riskini, ilk tepkinin önemini ve duygusal karşılaşmayı anlatır. Bu nedenle sunum bağlamını ve olası duygusal/itibari etkiyi yayın öncesi planlamak kaynakla desteklenir; klip tek başına belirli bir hukuki yükümlülük kurmaz.",
+      "objectiveTag": "R6 Sentetik medyada izin ve şeffaflık",
+      "difficulty": "Zor",
+      "remediation": {
+        "lessonId": "2.6",
+        "lessonTitle": "Vision of Sakıp Sabancı AI Voice and Podcast"
+      },
+      "internal": {
+        "evidenceStatus": "ONAYLANDI — retained transcript"
+      }
+    },
+    {
+      "id": "U3-Q01",
+      "unit": 3,
+      "unitLabel": "Ünite 3 — Müşteriyi Tanı (Experience)",
+      "currentLessonId": "3.1",
+      "lessonTitle": "From Behavioral Data to Living Personas",
+      "type": "Scenario-based single-select",
+      "question": "Tıklama ve satın alma günlüklerinden segmentleri etkileşimli persona yapmak isteyen ekip hangi adımı öncelemeli?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Segmentleri davranışla sınanabilir hipotezlere dönüştürmek"
+        },
+        {
+          "id": "B",
+          "text": "Segmentleri sezgisel varsayımlarla adlandırmak"
+        },
+        {
+          "id": "C",
+          "text": "Tüm segmentleri tek ortalama profilde birleştirmek"
+        },
+        {
+          "id": "D",
+          "text": "Davranış verisi yerine yalnızca demografiye odaklanmak"
+        }
+      ],
+      "correctOptionIds": [
+        "A"
+      ],
+      "rationale": "Test edilebilirlik, personayı statik bir tanımdan çok gözlemlenebilir davranış varsayımına dönüştürür; bu da doğrulama ve güncelleme imkanı sağlar.",
+      "objectiveTag": "R1 Davranış verisinden persona üretimi",
+      "difficulty": "Orta",
+      "remediation": {
+        "lessonId": "3.1",
+        "lessonTitle": "From Behavioral Data to Living Personas"
+      },
+      "internal": {
+        "evidenceStatus": "ONAYLANDI — editöryal düzeltme uygulandı"
+      }
+    },
+    {
+      "id": "U3-Q02",
+      "unit": 3,
+      "unitLabel": "Ünite 3 — Müşteriyi Tanı (Experience)",
+      "currentLessonId": "3.2",
+      "lessonTitle": "Running a Synthetic Qualitative Study",
+      "type": "Multi-select — choose 2",
+      "question": "Sentetik nitel araştırma çalışmasını çerçevelerken İKİ hangi unsur açıkça tanımlanmalıdır?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Araştırmanın toplam maliyeti ve tamamlanma süresi"
+        },
+        {
+          "id": "B",
+          "text": "Kullanılan yazılımın sürümü ve rapor sunum biçimi"
+        },
+        {
+          "id": "C",
+          "text": "Anlaşılmak istenen hedef kitle ve uygun segmentler"
+        },
+        {
+          "id": "D",
+          "text": "Araştırma amacı ve bu amaca uygun sorular"
+        }
+      ],
+      "correctOptionIds": [
+        "C",
+        "D"
+      ],
+      "rationale": "Korunan 13:14–14:08 ve 15:44–16:16 aralıklarında çalışma hedef kitle ve uygun segmentler ile araştırma amacı ve sorular üzerinden çerçevelenir; araştırmacı segmentleri ve soruları simülasyondan önce değiştirebilir.",
+      "objectiveTag": "R2 Sentetik araştırma sınırlarını doğrulama",
+      "difficulty": "Zor",
+      "remediation": {
+        "lessonId": "3.2",
+        "lessonTitle": "Running a Synthetic Qualitative Study"
+      },
+      "internal": {
+        "evidenceStatus": "ONAYLANDI — retained transcript"
+      }
+    },
+    {
+      "id": "U3-Q03",
+      "unit": 3,
+      "unitLabel": "Ünite 3 — Müşteriyi Tanı (Experience)",
+      "currentLessonId": "3.3",
+      "lessonTitle": "Amazon's AI Shopping and Assistant Use Cases",
+      "type": "Single-select",
+      "question": "AI alışveriş asistanında niyet, uygunluk ve şeffaflık dengesine hangi yaklaşım uyar?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Önerilen her ürünü otomatik sepete eklemek"
+        },
+        {
+          "id": "B",
+          "text": "Öneri gerekçesini kullanıcıya anlaşılır biçimde sunmak"
+        },
+        {
+          "id": "C",
+          "text": "Niyeti sormadan geçmiş alımlarla tahmin yürütmek"
+        },
+        {
+          "id": "D",
+          "text": "Ürünleri yalnızca fiyat sırasına koymak"
+        }
+      ],
+      "correctOptionIds": [
+        "B"
+      ],
+      "rationale": "Gerekçeyi görünür kılmak, kullanıcının önerinin kendi niyetiyle uyumlu olup olmadığını değerlendirmesine imkan tanır ve şeffaflığı somutlaştırır.",
+      "objectiveTag": "R3 Niyet uygunluk şeffaflık dengesi",
+      "difficulty": "Kolay",
+      "remediation": {
+        "lessonId": "3.3",
+        "lessonTitle": "Amazon's AI Shopping and Assistant Use Cases"
+      },
+      "internal": {
+        "evidenceStatus": "ONAYLANDI — editöryal düzeltme uygulandı"
+      }
+    },
+    {
+      "id": "U3-Q04",
+      "unit": 3,
+      "unitLabel": "Ünite 3 — Müşteriyi Tanı (Experience)",
+      "currentLessonId": "3.4",
+      "lessonTitle": "AI, Recommendations and Frictionless Discovery",
+      "type": "True/false",
+      "question": "Öneri sistemlerinde sürtünmesiz keşif sağlamak, kullanıcının öneri mantığı üzerindeki kontrolünü artırmakla aynı şeydir.",
+      "options": [
+        {
+          "id": "A",
+          "text": "Doğru"
+        },
+        {
+          "id": "B",
+          "text": "Yanlış"
+        }
+      ],
+      "correctOptionIds": [
+        "B"
+      ],
+      "rationale": "Sürtünmenin azaltılması akışı hızlandırır, ancak kullanıcıya öneri kriterlerini ayarlama imkanı vermediği sürece kontrol artmaz; bunlar ayrı tasarım hedefleridir.",
+      "objectiveTag": "R4 Keşif ve kullanıcı kontrolü ayrımı",
+      "difficulty": "Orta",
+      "remediation": {
+        "lessonId": "3.4",
+        "lessonTitle": "AI, Recommendations and Frictionless Discovery"
+      },
+      "internal": {
+        "evidenceStatus": "ONAYLANDI — kaynak destekli"
+      }
+    },
+    {
+      "id": "U3-Q05",
+      "unit": 3,
+      "unitLabel": "Ünite 3 — Müşteriyi Tanı (Experience)",
+      "currentLessonId": "3.5",
+      "lessonTitle": "Real-Time Personalization That Converts",
+      "type": "Scenario-based single-select",
+      "question": "Bir marka, kişiselleştirme mesajlarını farklı kanallarda daha sık gösterdikten sonra kullanıcıların deneyimi baskılayıcı bulduğunu görüyor. Hangi unsurlar birlikte incelenmelidir?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Algoritmanın işlem hızı, yanıt süresi ve bütçe dağılımı"
+        },
+        {
+          "id": "B",
+          "text": "Mesajların renkleri ve başlıkları, kullanıcı akışından bağımsız olarak"
+        },
+        {
+          "id": "C",
+          "text": "Mesaj sıklığı, zamanlama ve deneyimi kesmeyen içerik-format uyumu"
+        },
+        {
+          "id": "D",
+          "text": "Daha fazla veri, daha çok mesaj ve daha geniş kişiselleştirme"
+        }
+      ],
+      "correctOptionIds": [
+        "C"
+      ],
+      "rationale": "Korunan 13:51–14:45, 15:46–16:03 ve 17:24–17:39 aralıkları tekrarlı temasın deneyimi baskılayabileceğini; sıklık, zamanlama, format, içerik ve deneyimi kesmeme kararlarının birlikte değerlendirilmesini destekler. Kaynak açık izin veya sabit bir hukuk/güven eşiği öğretmez.",
+      "objectiveTag": "R5 İzin frekans güven dengesi",
+      "difficulty": "Orta",
+      "remediation": {
+        "lessonId": "3.5",
+        "lessonTitle": "Real-Time Personalization That Converts"
+      },
+      "internal": {
+        "evidenceStatus": "ONAYLANDI — retained captions"
+      }
+    },
+    {
+      "id": "U3-Q06",
+      "unit": 3,
+      "unitLabel": "Ünite 3 — Müşteriyi Tanı (Experience)",
+      "currentLessonId": "3.1",
+      "lessonTitle": "From Behavioral Data to Living Personas",
+      "type": "Multi-select — choose 2",
+      "question": "Davranışsal veriden canlı persona geçerken ekip İKİ hangi riski yönetmeli?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Persona görselinin marka kimliğiyle uyumu"
+        },
+        {
+          "id": "B",
+          "text": "Verinin zamanla güncelliğini kaybetmesi"
+        },
+        {
+          "id": "C",
+          "text": "Örneklemin genel kitleyi temsil etmemesi"
+        },
+        {
+          "id": "D",
+          "text": "Persona dokümanının sayfa sayısı"
+        }
+      ],
+      "correctOptionIds": [
+        "B",
+        "C"
+      ],
+      "rationale": "Davranışsal veri zamana bağlıdır ve örneklem çoğunlukla en aktif kullanıcılara yoğunlaşır; her iki durum da personanın temsil gücünü zayıflatabilir.",
+      "objectiveTag": "R1 Davranış verisinden persona üretimi",
+      "difficulty": "Zor",
+      "remediation": {
+        "lessonId": "3.1",
+        "lessonTitle": "From Behavioral Data to Living Personas"
+      },
+      "internal": {
+        "evidenceStatus": "ONAYLANDI — editöryal düzeltme uygulandı"
+      }
+    },
+    {
+      "id": "U3-Q07",
+      "unit": 3,
+      "unitLabel": "Ünite 3 — Müşteriyi Tanı (Experience)",
+      "currentLessonId": "3.2",
+      "lessonTitle": "Running a Synthetic Qualitative Study",
+      "type": "Single-select",
+      "question": "Sentetik nitel araştırmada gerçek saha verisine dayalı segmentlerin işlevi nedir?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Araştırma raporunun görsel sunumunu standartlaştırmak"
+        },
+        {
+          "id": "B",
+          "text": "Modelin yanıt üretme hızını ve işlem süresini ölçmek"
+        },
+        {
+          "id": "C",
+          "text": "Sentetik katılımcı sayısını her çalışmada artırmak"
+        },
+        {
+          "id": "D",
+          "text": "Sentetik personalara saha verisine dayalı bağlam sağlamak"
+        }
+      ],
+      "correctOptionIds": [
+        "D"
+      ],
+      "rationale": "Korunan 10:16–10:35 ve 13:05–13:39 aralıkları, yaşayan personaların gerçek saha verisinden güç aldığını ve hedef kitle için uygun segmentlerin seçildiğini anlatır; gerçek görüşmeyle zorunlu karşılaştırma öğretmez.",
+      "objectiveTag": "R2 Sentetik araştırma sınırlarını doğrulama",
+      "difficulty": "Orta",
+      "remediation": {
+        "lessonId": "3.2",
+        "lessonTitle": "Running a Synthetic Qualitative Study"
+      },
+      "internal": {
+        "evidenceStatus": "ONAYLANDI — retained transcript"
+      }
+    },
+    {
+      "id": "U3-Q08",
+      "unit": 3,
+      "unitLabel": "Ünite 3 — Müşteriyi Tanı (Experience)",
+      "currentLessonId": "3.3",
+      "lessonTitle": "Amazon's AI Shopping and Assistant Use Cases",
+      "type": "Scenario-based single-select",
+      "question": "Bir kullanıcı, AI alışveriş asistanından belirli bir bütçe ve kullanım amacı belirterek öneri istiyor, ancak asistan bütçe dışı ürünler öneriyor. Bu durum hangi tasarım açığına işaret eder?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Belirtilen niyetin öneri mantığına yeterince yansıtılmaması"
+        },
+        {
+          "id": "B",
+          "text": "Asistanın arayüz renklerinin kullanıcı beklentisiyle uyuşmaması"
+        },
+        {
+          "id": "C",
+          "text": "Ürün kataloğunun yetersiz çeşitlilikte olması"
+        },
+        {
+          "id": "D",
+          "text": "Kullanıcının asistanla önceden etkileşime girmemiş olması"
+        }
+      ],
+      "correctOptionIds": [
+        "A"
+      ],
+      "rationale": "Kullanıcının açıkça belirttiği niyet öneri motoruna işlenmediğinde, uygunluk zedelenir ve önerinin güvenilirliği düşer.",
+      "objectiveTag": "R3 Niyet uygunluk şeffaflık dengesi",
+      "difficulty": "Kolay",
+      "remediation": {
+        "lessonId": "3.3",
+        "lessonTitle": "Amazon's AI Shopping and Assistant Use Cases"
+      },
+      "internal": {
+        "evidenceStatus": "ONAYLANDI — kaynak destekli"
+      }
+    },
+    {
+      "id": "U3-Q09",
+      "unit": 3,
+      "unitLabel": "Ünite 3 — Müşteriyi Tanı (Experience)",
+      "currentLessonId": "3.4",
+      "lessonTitle": "AI, Recommendations and Frictionless Discovery",
+      "type": "Single-select",
+      "question": "Öneri kriterlerini kullanıcıya ayarlatma imkânı ne sağlar?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Sunucu maliyetini azaltmak"
+        },
+        {
+          "id": "B",
+          "text": "Liste görünümünü sadeleştirmek"
+        },
+        {
+          "id": "C",
+          "text": "Model eğitimini hızlandırmak"
+        },
+        {
+          "id": "D",
+          "text": "Keşif hızını korurken kullanıcı etkisini sürdürmek"
+        }
+      ],
+      "correctOptionIds": [
+        "D"
+      ],
+      "rationale": "Ayarlanabilir kriterler, sürtünmesiz keşfin getirdiği hız kazancını kullanıcı özerkliğinden feragat etmeden sürdürmeyi sağlar.",
+      "objectiveTag": "R4 Keşif ve kullanıcı kontrolü ayrımı",
+      "difficulty": "Kolay",
+      "remediation": {
+        "lessonId": "3.4",
+        "lessonTitle": "AI, Recommendations and Frictionless Discovery"
+      },
+      "internal": {
+        "evidenceStatus": "ONAYLANDI — editöryal düzeltme uygulandı"
+      }
+    },
+    {
+      "id": "U3-Q10",
+      "unit": 3,
+      "unitLabel": "Ünite 3 — Müşteriyi Tanı (Experience)",
+      "currentLessonId": "3.5",
+      "lessonTitle": "Real-Time Personalization That Converts",
+      "type": "True/false",
+      "question": "Gerçek zamanlı kişiselleştirmede mesajın sıklığı, zamanlaması ve formatı, kullanıcı deneyimini ve markayla kurulan bağı etkileyebilir.",
+      "options": [
+        {
+          "id": "A",
+          "text": "Doğru"
+        },
+        {
+          "id": "B",
+          "text": "Yanlış"
+        }
+      ],
+      "correctOptionIds": [
+        "A"
+      ],
+      "rationale": "Korunan 14:13–14:45 ve 15:27–17:39 aralıkları, tekrarlı mesajların deneyimi baskılayabileceğini; doğru zaman, format ve anlamlı deneyimin marka-tüketici bağını etkilediğini anlatır. Önceki açık izin önermesi kaldırılmıştır.",
+      "objectiveTag": "R5 İzin frekans güven dengesi",
+      "difficulty": "Kolay",
+      "remediation": {
+        "lessonId": "3.5",
+        "lessonTitle": "Real-Time Personalization That Converts"
+      },
+      "internal": {
+        "evidenceStatus": "ONAYLANDI — retained captions"
+      }
+    },
+    {
+      "id": "U3-Q11",
+      "unit": 3,
+      "unitLabel": "Ünite 3 — Müşteriyi Tanı (Experience)",
+      "currentLessonId": "3.1",
+      "lessonTitle": "From Behavioral Data to Living Personas",
+      "type": "Scenario-based single-select",
+      "question": "Personaların zamanla güncelliğini yitirmesini önlemek için hangi uygulama uygundur?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Personaları oluşturup sabit doküman olarak arşivlemek"
+        },
+        {
+          "id": "B",
+          "text": "Güncellemeleri yalnızca yıllık takvime bağlamak"
+        },
+        {
+          "id": "C",
+          "text": "Davranış verisini düzenli işleyip personayı güncellemek"
+        },
+        {
+          "id": "D",
+          "text": "Güncellemeyi yalnızca kampanya öncesi yapmak"
+        }
+      ],
+      "correctOptionIds": [
+        "C"
+      ],
+      "rationale": "Davranış örüntüleri değiştiği için personanın canlı kalması, verinin düzenli yeniden işlenmesine ve temsilin buna göre ayarlanmasına bağlıdır.",
+      "objectiveTag": "R1 Davranış verisinden persona üretimi",
+      "difficulty": "Orta",
+      "remediation": {
+        "lessonId": "3.1",
+        "lessonTitle": "From Behavioral Data to Living Personas"
+      },
+      "internal": {
+        "evidenceStatus": "ONAYLANDI — editöryal düzeltme uygulandı"
+      }
+    },
+    {
+      "id": "U3-Q12",
+      "unit": 3,
+      "unitLabel": "Ünite 3 — Müşteriyi Tanı (Experience)",
+      "currentLessonId": "3.2",
+      "lessonTitle": "Running a Synthetic Qualitative Study",
+      "type": "Multi-select — choose 2",
+      "question": "Sentetik nitel araştırma çalışması yürütülürken İKİ hangi unsur açıkça tanımlanmalıdır?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Araştırmanın toplam maliyeti ve satın alma süreci"
+        },
+        {
+          "id": "B",
+          "text": "Ele alınan hedef kitle ve seçilen segmentler"
+        },
+        {
+          "id": "C",
+          "text": "Kullanılan yazılımın sürümü ve rapor şablonu"
+        },
+        {
+          "id": "D",
+          "text": "Araştırma amacı ve yöneltilecek sorular"
+        }
+      ],
+      "correctOptionIds": [
+        "B",
+        "D"
+      ],
+      "rationale": "Korunan 13:14–14:08 ve 15:44–16:16 aralıkları, hedef kitle ve uygun segmentlerin yanı sıra araştırma amacı ve soruların tanımlandığını; araştırmacının bunları simülasyondan önce değiştirebildiğini gösterir.",
+      "objectiveTag": "R2 Sentetik araştırma sınırlarını doğrulama",
+      "difficulty": "Zor",
+      "remediation": {
+        "lessonId": "3.2",
+        "lessonTitle": "Running a Synthetic Qualitative Study"
+      },
+      "internal": {
+        "evidenceStatus": "ONAYLANDI — retained transcript"
+      }
+    },
+    {
+      "id": "U4-Q01",
+      "unit": 4,
+      "unitLabel": "Ünite 4 — Büyümeyi Hızlandır (Growth)",
+      "currentLessonId": "4.1",
+      "lessonTitle": "Growth Across Uneven Markets",
+      "type": "Scenario-based single-select",
+      "question": "Bölgesel pazarlama ekibi, olgun ve gelişmekte olan pazarlar için tek bir global büyüme şablonu uyguluyor; tüketici davranışı ve altyapı farklarını hesaba katmıyor. Bu kararın sonucu hangi seçenekte açıklanır?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Ortak ölçütler, yerel farklılıkların raporlama üzerindeki etkisini azaltır."
+        },
+        {
+          "id": "B",
+          "text": "Tek şablon, farklı pazarlardaki harcama verimliliğini birbirine yaklaştırır."
+        },
+        {
+          "id": "C",
+          "text": "Aynı mesaj, farklı pazarlarda marka tutarlılığını ve performansı korur."
+        },
+        {
+          "id": "D",
+          "text": "Olgun pazar taktikleri, gelişmekte olan pazarlarda beklenen etkiyi yaratmayabilir."
+        }
+      ],
+      "correctOptionIds": [
+        "D"
+      ],
+      "rationale": "Farklı olgunluk düzeyindeki pazarlarda tek bir şablon, yerel tüketici davranışı ve altyapı farklarını hesaba katmadığı için taktiklerin etkisi pazardan pazara değişir.",
+      "objectiveTag": "R1 Pazar olgunluğuna göre büyüme planı",
+      "difficulty": "Orta",
+      "remediation": {
+        "lessonId": "4.1",
+        "lessonTitle": "Growth Across Uneven Markets"
+      },
+      "internal": {
+        "evidenceStatus": "ONAYLANDI — editöryal düzeltme uygulandı"
+      }
+    },
+    {
+      "id": "U4-Q02",
+      "unit": 4,
+      "unitLabel": "Ünite 4 — Büyümeyi Hızlandır (Growth)",
+      "currentLessonId": "4.2",
+      "lessonTitle": "Data, Super Apps and Creator-Led Growth",
+      "type": "Multi-select — choose 2",
+      "question": "Süper uygulamaların yaygın olduğu pazarlarda yaratıcı öncülüğünde büyümeyi desteklemek için hangi İKİ unsur temel alınmalıdır?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Kampanya performansını sadece geleneksel banner reklam metrikleriyle değerlendirmek"
+        },
+        {
+          "id": "B",
+          "text": "Süper uygulama içindeki davranışsal veriyi hedefleme ve içerik kararlarına entegre etmek"
+        },
+        {
+          "id": "C",
+          "text": "Yaratıcı içerik üretimini tamamen merkezi ajans ekibine bırakmak"
+        },
+        {
+          "id": "D",
+          "text": "Yerel yaratıcıların topluluklarıyla kurduğu güveni büyüme kanalı olarak kullanmak"
+        }
+      ],
+      "correctOptionIds": [
+        "B",
+        "D"
+      ],
+      "rationale": "Süper uygulama verisi hedeflemeyi güçlendirirken, yerel yaratıcıların topluluk güveni mesajın kabulünü artırır; ikisi birbirini tamamlayan farklı mekanizmalardır.",
+      "objectiveTag": "R2 Veri ve yaratıcı öncülüğünde büyüme",
+      "difficulty": "Orta",
+      "remediation": {
+        "lessonId": "4.2",
+        "lessonTitle": "Data, Super Apps and Creator-Led Growth"
+      },
+      "internal": {
+        "evidenceStatus": "ONAYLANDI — kaynak destekli"
+      }
+    },
+    {
+      "id": "U4-Q03",
+      "unit": 4,
+      "unitLabel": "Ünite 4 — Büyümeyi Hızlandır (Growth)",
+      "currentLessonId": "4.3",
+      "lessonTitle": "Designing for Gen Z Attention and Retention",
+      "type": "Single-select",
+      "question": "Platform-native anlatım stratejisi tasarlarken tanımlanan hedefe hangi yaklaşım hizmet eder?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Tek bir format hazırlayıp tüm platformlarda aynı içerik akışını kullanmak."
+        },
+        {
+          "id": "B",
+          "text": "Uzun videoları bütün platformlarda aynı sırayla ve süreyle yayımlamak."
+        },
+        {
+          "id": "C",
+          "text": "Anlatımı her platformun içerik dili ve tüketim alışkanlığına göre uyarlamak."
+        },
+        {
+          "id": "D",
+          "text": "İçerik sıklığını azaltıp bütçeyi tek kampanya döneminde yoğunlaştırmak."
+        }
+      ],
+      "correctOptionIds": [
+        "C"
+      ],
+      "rationale": "Platform-native anlatım, her platformun kendine özgü içerik dilini ve izleyici alışkanlığını yansıtan uyarlamayı gerektirir.",
+      "objectiveTag": "R3 Platform-native Gen Z anlatımı",
+      "difficulty": "Orta",
+      "remediation": {
+        "lessonId": "4.3",
+        "lessonTitle": "Designing for Gen Z Attention and Retention"
+      },
+      "internal": {
+        "evidenceStatus": "ONAYLANDI — editöryal düzeltme uygulandı"
+      }
+    },
+    {
+      "id": "U4-Q04",
+      "unit": 4,
+      "unitLabel": "Ünite 4 — Büyümeyi Hızlandır (Growth)",
+      "currentLessonId": "4.4",
+      "lessonTitle": "Building an AI-Native Company With a Lean Team",
+      "type": "True/false",
+      "question": "AI-native bir şirket olmak, yalnızca yeni araçlar edinmekten çok, çalışma süreçlerinin ve karar verme kültürünün yeniden şekillenmesini gerektirir.",
+      "options": [
+        {
+          "id": "A",
+          "text": "Doğru"
+        },
+        {
+          "id": "B",
+          "text": "Yanlış"
+        }
+      ],
+      "correctOptionIds": [
+        "A"
+      ],
+      "rationale": "AI-native olmak araç sayısıyla değil, süreçlerin ve karar kültürünün yapay zekaya göre yeniden tasarlanmasıyla ölçülür.",
+      "objectiveTag": "R4 AI-native operasyon kültürü",
+      "difficulty": "Kolay",
+      "remediation": {
+        "lessonId": "4.4",
+        "lessonTitle": "Building an AI-Native Company With a Lean Team"
+      },
+      "internal": {
+        "evidenceStatus": "ONAYLANDI — kaynak destekli"
+      }
+    },
+    {
+      "id": "U4-Q05",
+      "unit": 4,
+      "unitLabel": "Ünite 4 — Büyümeyi Hızlandır (Growth)",
+      "currentLessonId": "4.5",
+      "lessonTitle": "Operationalizing AI Across Teams and Processes",
+      "type": "Scenario-based single-select",
+      "question": "Bir ekip, deneylerden çıkan sonuçları yalnızca sunumlarda paylaşıp süreç dokümantasyonuna işlemiyor. Bu uygulamanın olası etkisi nedir?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Deney hızı artar çünkü ekipler geçmiş sonuçları tekrar tartışmak zorunda kalmaz"
+        },
+        {
+          "id": "B",
+          "text": "Öğrenilenler kurumsal hafızaya geçmediği için benzer denemeler tekrar tekrar yapılır"
+        },
+        {
+          "id": "C",
+          "text": "Sunum odaklı paylaşım, paydaşların deneyleri daha hızlı onaylamasını sağlar"
+        },
+        {
+          "id": "D",
+          "text": "Dokümantasyon eksikliği, yalnızca yasal uyum süreçlerini etkiler"
+        }
+      ],
+      "correctOptionIds": [
+        "B"
+      ],
+      "rationale": "Öğrenilenler operasyonel sürece kaydedilmediğinde kurumsal hafıza oluşmaz ve ekipler aynı denemeleri tekrarlar.",
+      "objectiveTag": "R5 Deney öğrenimlerini operasyonelleştirme",
+      "difficulty": "Zor",
+      "remediation": {
+        "lessonId": "4.5",
+        "lessonTitle": "Operationalizing AI Across Teams and Processes"
+      },
+      "internal": {
+        "evidenceStatus": "ONAYLANDI — kaynak destekli"
+      }
+    },
+    {
+      "id": "U4-Q06",
+      "unit": 4,
+      "unitLabel": "Ünite 4 — Büyümeyi Hızlandır (Growth)",
+      "currentLessonId": "4.7",
+      "lessonTitle": "Scaling Growth Through AI and Experimentation",
+      "type": "Multi-select — choose 2",
+      "question": "Bir AI ürünü için büyüme uygulaması hazırlanırken hangi İKİ adım konuşmacının yaklaşımıyla uyumludur?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Yalnızca teknolojiye odaklanıp kullanıcı ihtiyacını sonraya bırakmak"
+        },
+        {
+          "id": "B",
+          "text": "Lansman öncesi gerçek kullanıcı ihtiyaçlarını ve geri bildirimini kullanmak"
+        },
+        {
+          "id": "C",
+          "text": "Başarı hedefini ölçek ve birim maliyet bağlamıyla önceden netleştirmek"
+        },
+        {
+          "id": "D",
+          "text": "Sonuçları değerlendirmeden her pazarda aynı uygulamayı sürdürmek"
+        }
+      ],
+      "correctOptionIds": [
+        "B",
+        "C"
+      ],
+      "rationale": "Korunan 06:36–07:10 aralığı ürünün gerçek kullanıcı geri bildirimiyle geliştirildiğini; 07:44–08:20 aralığı ise hedefin ölçek ve birim maliyet bağlamında önceden tanımlanıp sonucun izlendiğini anlatır. İstatistiksel güven eşiği öğretmez.",
+      "objectiveTag": "R6 Güvenilir deney tasarımı ve doğrulama",
+      "difficulty": "Orta",
+      "remediation": {
+        "lessonId": "4.7",
+        "lessonTitle": "Scaling Growth Through AI and Experimentation"
+      },
+      "internal": {
+        "evidenceStatus": "ONAYLANDI — retained captions"
+      }
+    },
+    {
+      "id": "U4-Q07",
+      "unit": 4,
+      "unitLabel": "Ünite 4 — Büyümeyi Hızlandır (Growth)",
+      "currentLessonId": "4.6",
+      "lessonTitle": "From Automation to Community-Led Growth",
+      "type": "Single-select",
+      "question": "Otomasyon odaklı büyümeden topluluk öncülüğündeki büyümeye geçiş hangi değişimi ifade eder?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Büyüme, otomatik kampanyaların yanında üyeler arası organik etkileşimden de beslenir."
+        },
+        {
+          "id": "B",
+          "text": "Otomasyon araçları kaldırılır ve büyüme süreçleri tamamen manuel yürütülür."
+        },
+        {
+          "id": "C",
+          "text": "Topluluk yönetimi pazarlama bütçesinden ayrı, bağımsız bir faaliyet olarak yürütülür."
+        },
+        {
+          "id": "D",
+          "text": "Otomasyon sistemleri topluluk üyeleri tarafından doğrudan işletilir ve denetlenir."
+        }
+      ],
+      "correctOptionIds": [
+        "A"
+      ],
+      "rationale": "Topluluk öncülüğünde büyüme, büyüme kaynağının otomasyondan üyeler arası organik etkileşime kaymasıyla tanımlanır.",
+      "objectiveTag": "R7 Topluluk öncülüğünde büyümeye geçiş",
+      "difficulty": "Kolay",
+      "remediation": {
+        "lessonId": "4.6",
+        "lessonTitle": "From Automation to Community-Led Growth"
+      },
+      "internal": {
+        "evidenceStatus": "ONAYLANDI — editöryal düzeltme uygulandı"
+      }
+    },
+    {
+      "id": "U4-Q08",
+      "unit": 4,
+      "unitLabel": "Ünite 4 — Büyümeyi Hızlandır (Growth)",
+      "currentLessonId": "4.1",
+      "lessonTitle": "Growth Across Uneven Markets",
+      "type": "Scenario-based single-select",
+      "question": "Bir marka, gelişmekte olan bir pazarda olgun pazarlarda başarılı olmuş bir fiyatlandırma stratejisini doğrudan uyguluyor; yerel satın alma gücü ve dağıtım altyapısını hesaba katmıyor. Bu kararın pazar uyumuna etkisi hangi seçenekte açıklanır?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Fiyatlandırma, yerel rekabet ve satın alma koşullarına kolayca uyarlanır."
+        },
+        {
+          "id": "B",
+          "text": "Strateji, yerel satın alma gücü ve dağıtım koşullarıyla uyumsuz kalabilir."
+        },
+        {
+          "id": "C",
+          "text": "Global tutarlılık, yerel fiyat algısını ve marka tercihlerini güçlendirir."
+        },
+        {
+          "id": "D",
+          "text": "Daha önce test edilen strateji, dağıtım maliyetlerini ve erişim sorunlarını azaltır."
+        }
+      ],
+      "correctOptionIds": [
+        "B"
+      ],
+      "rationale": "Farklı olgunluktaki bir pazara doğrudan taşınan strateji, yerel satın alma gücü ve altyapı farkları nedeniyle beklenen benimsenmeyi sağlamaz.",
+      "objectiveTag": "R1 Pazar olgunluğuna göre büyüme planı",
+      "difficulty": "Zor",
+      "remediation": {
+        "lessonId": "4.1",
+        "lessonTitle": "Growth Across Uneven Markets"
+      },
+      "internal": {
+        "evidenceStatus": "ONAYLANDI — editöryal düzeltme uygulandı"
+      }
+    },
+    {
+      "id": "U4-Q09",
+      "unit": 4,
+      "unitLabel": "Ünite 4 — Büyümeyi Hızlandır (Growth)",
+      "currentLessonId": "4.2",
+      "lessonTitle": "Data, Super Apps and Creator-Led Growth",
+      "type": "Single-select",
+      "question": "Süper uygulama ekosistemlerinde veri ve yaratıcı öncülüğündeki büyüme yaklaşımlarını karşılaştırırken hangi ifade doğrudur?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Veri odaklı hedefleme, yaratıcı içerik olmadan tek başına yeterli büyüme sağlar"
+        },
+        {
+          "id": "B",
+          "text": "Yaratıcı içerik, veri sinyalleriyle desteklenmediğinde her zaman daha yüksek dönüşüm getirir"
+        },
+        {
+          "id": "C",
+          "text": "Veri sinyalleri ve yaratıcı içerik birlikte kullanıldığında hedefleme ve mesaj uyumu güçlenir"
+        },
+        {
+          "id": "D",
+          "text": "Süper uygulamalarda yaratıcı işbirlikleri yalnızca marka bilinirliği için kullanılabilir, satışa etkisi yoktur"
+        }
+      ],
+      "correctOptionIds": [
+        "C"
+      ],
+      "rationale": "Veri sinyalleri ile yaratıcı içerik birlikte kullanıldığında hedefleme doğruluğu ve mesaj uyumu birbirini güçlendirir.",
+      "objectiveTag": "R2 Veri ve yaratıcı öncülüğünde büyüme",
+      "difficulty": "Kolay",
+      "remediation": {
+        "lessonId": "4.2",
+        "lessonTitle": "Data, Super Apps and Creator-Led Growth"
+      },
+      "internal": {
+        "evidenceStatus": "ONAYLANDI — kaynak destekli"
+      }
+    },
+    {
+      "id": "U4-Q10",
+      "unit": 4,
+      "unitLabel": "Ünite 4 — Büyümeyi Hızlandır (Growth)",
+      "currentLessonId": "4.3",
+      "lessonTitle": "Designing for Gen Z Attention and Retention",
+      "type": "True/false",
+      "question": "Gen Z dikkatini kazanmak için en etkili yöntem, tüm platformlarda aynı uzun biçimli içeriği yayınlamaktır.",
+      "options": [
+        {
+          "id": "A",
+          "text": "Doğru"
+        },
+        {
+          "id": "B",
+          "text": "Yanlış"
+        }
+      ],
+      "correctOptionIds": [
+        "B"
+      ],
+      "rationale": "Platform-native yaklaşım, her kanalın kendi içerik diline uyarlanmasını gerektirir; aynı uzun biçimli içeriğin her yerde tekrarı bu ilkeyle çelişir.",
+      "objectiveTag": "R3 Platform-native Gen Z anlatımı",
+      "difficulty": "Kolay",
+      "remediation": {
+        "lessonId": "4.3",
+        "lessonTitle": "Designing for Gen Z Attention and Retention"
+      },
+      "internal": {
+        "evidenceStatus": "ONAYLANDI — kaynak destekli"
+      }
+    },
+    {
+      "id": "U4-Q11",
+      "unit": 4,
+      "unitLabel": "Ünite 4 — Büyümeyi Hızlandır (Growth)",
+      "currentLessonId": "4.4",
+      "lessonTitle": "Building an AI-Native Company With a Lean Team",
+      "type": "Scenario-based single-select",
+      "question": "Bir şirket, üretken yapay zeka araçlarını tüm departmanlarda satın alıp dağıtıyor, fakat karar alma süreçleri ve ekip yapıları değişmiyor. Bu durumda beklenen sonuç nedir?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Araç sayısındaki artış, doğrudan karar verme hızını artırır"
+        },
+        {
+          "id": "B",
+          "text": "Şirket otomatik olarak AI-native bir yapıya geçer çünkü araçlar zaten en kritik unsurdur"
+        },
+        {
+          "id": "C",
+          "text": "Departmanlar arası koordinasyon, araç çeşitliliği sayesinde kendiliğinden iyileşir"
+        },
+        {
+          "id": "D",
+          "text": "Süreçler ve karar kültürü değişmediği için araçların sağladığı potansiyel fayda sınırlı kalır"
+        }
+      ],
+      "correctOptionIds": [
+        "D"
+      ],
+      "rationale": "Araç edinimi tek başına yeterli değildir; süreç ve karar kültürü değişmediğinde araçların yaratabileceği etki sınırlı kalır.",
+      "objectiveTag": "R4 AI-native operasyon kültürü",
+      "difficulty": "Zor",
+      "remediation": {
+        "lessonId": "4.4",
+        "lessonTitle": "Building an AI-Native Company With a Lean Team"
+      },
+      "internal": {
+        "evidenceStatus": "ONAYLANDI — kaynak destekli"
+      }
+    },
+    {
+      "id": "U4-Q12",
+      "unit": 4,
+      "unitLabel": "Ünite 4 — Büyümeyi Hızlandır (Growth)",
+      "currentLessonId": "4.5",
+      "lessonTitle": "Operationalizing AI Across Teams and Processes",
+      "type": "Multi-select — choose 2",
+      "question": "Deney sonuçlarını ve öğrenilenleri operasyonel sürece kaydederken hangi İKİ uygulama etkinliği artırır?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Deney sonuçlarını erişilebilir ve aranabilir bir bilgi tabanına sistematik olarak işlemek"
+        },
+        {
+          "id": "B",
+          "text": "Her deneyin sonucunu yalnızca deneyi yürüten kişinin notlarında tutmak"
+        },
+        {
+          "id": "C",
+          "text": "Başarısız denemeleri kayıt dışı bırakıp yalnızca başarılı sonuçları paylaşmak"
+        },
+        {
+          "id": "D",
+          "text": "Öğrenilenleri sonraki deney tasarımlarına girdi olarak kullanacak bir geri bildirim döngüsü kurmak"
+        }
+      ],
+      "correctOptionIds": [
+        "A",
+        "D"
+      ],
+      "rationale": "Erişilebilir bir bilgi tabanı ve geri bildirim döngüsü, öğrenilenlerin kaybolmadan sonraki deneylere aktarılmasını sağlayan tamamlayıcı mekanizmalardır.",
+      "objectiveTag": "R5 Deney öğrenimlerini operasyonelleştirme",
+      "difficulty": "Orta",
+      "remediation": {
+        "lessonId": "4.5",
+        "lessonTitle": "Operationalizing AI Across Teams and Processes"
+      },
+      "internal": {
+        "evidenceStatus": "ONAYLANDI — kaynak destekli"
+      }
+    },
+    {
+      "id": "U5-Q01",
+      "unit": 5,
+      "unitLabel": "Ünite 5 — Gücünü Birleştir (Alliance)",
+      "currentLessonId": "5.1",
+      "lessonTitle": "Building a Retail Super App Through Internal Alliances",
+      "type": "Scenario-based single-select",
+      "question": "Bir perakende şirketi, farklı iç birimlerinin (ödeme, teslimat, sadakat) ayrı ayrı yönetildiği için müşteri deneyiminin parçalı kaldığını fark ediyor. Süper uygulama stratejisine geçerken bu birimleri hangi ilke etrafında birleştirmelidir?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Ortak müşteri ihtiyacı etrafında hizmetleri tek deneyimde birleştirmek"
+        },
+        {
+          "id": "B",
+          "text": "Her birimin bütçesini merkezi finans ekibine devretmek"
+        },
+        {
+          "id": "C",
+          "text": "Birimler arası rekabeti artırarak performansı yükseltmek"
+        },
+        {
+          "id": "D",
+          "text": "Hizmetleri ayrı uygulamalarda tutup marka tutarlılığını korumak"
+        }
+      ],
+      "correctOptionIds": [
+        "A"
+      ],
+      "rationale": "Süper uygulama mantığı, farklı hizmetleri ortak bir müşteri ihtiyacı çevresinde tek deneyimde toplamayı gerektirir; bütçe merkezileştirme veya birimler arası rekabet bu bütünleşmeyi sağlamaz.",
+      "objectiveTag": "R1 İç ittifak tasarımı",
+      "difficulty": "Orta",
+      "remediation": {
+        "lessonId": "5.1",
+        "lessonTitle": "Building a Retail Super App Through Internal Alliances"
+      },
+      "internal": {
+        "evidenceStatus": "ONAYLANDI — kaynak destekli"
+      }
+    },
+    {
+      "id": "U5-Q02",
+      "unit": 5,
+      "unitLabel": "Ünite 5 — Gücünü Birleştir (Alliance)",
+      "currentLessonId": "5.2",
+      "lessonTitle": "From Ecosystem Partners to Loyalty",
+      "type": "Multi-select — choose 2",
+      "question": "Bir ekosistem ortaklığının sadakat programına dönüşebilmesi için hangi İKİ koşul gereklidir?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Ortaklar arasında karşılıklı değer akışının sürdürülebilir olması"
+        },
+        {
+          "id": "B",
+          "text": "Ortaklık sözleşmesinin süresiz ve değiştirilemez olması"
+        },
+        {
+          "id": "C",
+          "text": "Marka isminin tüm ortaklardan gizli tutulması"
+        },
+        {
+          "id": "D",
+          "text": "Müşteri için ortaklık faydasının somut ve tekrarlanabilir olması"
+        }
+      ],
+      "correctOptionIds": [
+        "A",
+        "D"
+      ],
+      "rationale": "Sadakate dönüşüm, ortaklar arası sürdürülebilir değer akışı ile müşterinin tekrar tekrar hissettiği somut fayda gerektirir.",
+      "objectiveTag": "R2 Ortaklıktan sadakate geçiş",
+      "difficulty": "Kolay",
+      "remediation": {
+        "lessonId": "5.2",
+        "lessonTitle": "From Ecosystem Partners to Loyalty"
+      },
+      "internal": {
+        "evidenceStatus": "ONAYLANDI — kaynak destekli"
+      }
+    },
+    {
+      "id": "U5-Q03",
+      "unit": 5,
+      "unitLabel": "Ünite 5 — Gücünü Birleştir (Alliance)",
+      "currentLessonId": "5.3",
+      "lessonTitle": "Why Mobile Fragmentation Demands Direct Partnerships",
+      "type": "Single-select",
+      "question": "Mobil ekosistem işletim sistemleri, mağazalar ve cihazlar arasında parçalı olduğunda marka erişimini korumak için hangi yaklaşım uygundur?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Yatırımı tek bir mobil platformda yoğunlaştırıp ana erişim kanalını büyütmek."
+        },
+        {
+          "id": "B",
+          "text": "Reklam bütçesini masaüstü kanallara kaydırıp mobil erişimi sınırlamak."
+        },
+        {
+          "id": "C",
+          "text": "Platform sahipleriyle doğrudan ortaklıklar kurarak erişimi çeşitlendirmek."
+        },
+        {
+          "id": "D",
+          "text": "Parçalı yapıyı dikkate almadan tek kreatif formatı bütün kanallarda kullanmak."
+        }
+      ],
+      "correctOptionIds": [
+        "C"
+      ],
+      "rationale": "Parçalanmış bir ekosistemde erişimi korumak için platform sahipleriyle doğrudan ortaklık kurmak gerekir.",
+      "objectiveTag": "R3 Parçalanmaya karşı doğrudan ortaklık",
+      "difficulty": "Zor",
+      "remediation": {
+        "lessonId": "5.3",
+        "lessonTitle": "Why Mobile Fragmentation Demands Direct Partnerships"
+      },
+      "internal": {
+        "evidenceStatus": "ONAYLANDI — editöryal düzeltme uygulandı"
+      }
+    },
+    {
+      "id": "U5-Q04",
+      "unit": 5,
+      "unitLabel": "Ünite 5 — Gücünü Birleştir (Alliance)",
+      "currentLessonId": "5.4",
+      "lessonTitle": "Using Alliance Data to Find Audiences and Prove Value",
+      "type": "True/false",
+      "question": "Ortaklık verisiyle kitle bulma ve değeri kanıtlama sürecinde, veri paylaşımının hesap verebilirliği taraflar arasında ayrıca tanımlanmasına gerek yoktur; veri paylaşıldığı anda hesap verebilirlik otomatik olarak oluşur.",
+      "options": [
+        {
+          "id": "A",
+          "text": "Doğru"
+        },
+        {
+          "id": "B",
+          "text": "Yanlış"
+        }
+      ],
+      "correctOptionIds": [
+        "B"
+      ],
+      "rationale": "Hesap verebilirlik otomatik oluşmaz; taraflar arasında veri kullanımı ve ölçüm sorumluluğunun açıkça tanımlanması gerekir.",
+      "objectiveTag": "R4 Veri paylaşımında hesap verebilirlik",
+      "difficulty": "Orta",
+      "remediation": {
+        "lessonId": "5.4",
+        "lessonTitle": "Using Alliance Data to Find Audiences and Prove Value"
+      },
+      "internal": {
+        "evidenceStatus": "ONAYLANDI — kaynak destekli"
+      }
+    },
+    {
+      "id": "U5-Q05",
+      "unit": 5,
+      "unitLabel": "Ünite 5 — Gücünü Birleştir (Alliance)",
+      "currentLessonId": "5.5",
+      "lessonTitle": "Unlikely and Collective Alliances",
+      "type": "Scenario-based single-select",
+      "question": "İki farklı sektörden marka, ortak kitleye ulaşmak için beklenmedik bir ortaklık kuruyor. Ölçek etkisini değerlendirirken hangi unsur öne çıkar?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Ortakların aynı sektörde ve benzer müşteri gruplarında faaliyet göstermesi."
+        },
+        {
+          "id": "B",
+          "text": "Kampanyanın tek bir kanalda, aynı mesaj ve bütçeyle yürütülmesi."
+        },
+        {
+          "id": "C",
+          "text": "Ortaklardan birinin pazar lideri olması ve ana mesajı belirlemesi."
+        },
+        {
+          "id": "D",
+          "text": "Katılımcıların farklı katkılarının ortak etki yaratacak biçimde birleştirilmesi."
+        }
+      ],
+      "correctOptionIds": [
+        "D"
+      ],
+      "rationale": "Beklenmedik ortaklıklarda ölçek etkisi, sektörel benzerlikten değil katılımcıların kolektif katkısının nasıl bir araya geldiğinden doğar.",
+      "objectiveTag": "R5 Kolektif katkı ve ölçek etkisi",
+      "difficulty": "Orta",
+      "remediation": {
+        "lessonId": "5.5",
+        "lessonTitle": "Unlikely and Collective Alliances"
+      },
+      "internal": {
+        "evidenceStatus": "ONAYLANDI — editöryal düzeltme uygulandı"
+      }
+    },
+    {
+      "id": "U5-Q06",
+      "unit": 5,
+      "unitLabel": "Ünite 5 — Gücünü Birleştir (Alliance)",
+      "currentLessonId": "5.1",
+      "lessonTitle": "Building a Retail Super App Through Internal Alliances",
+      "type": "Multi-select — choose 2",
+      "question": "Süper uygulama stratejisinde iç ittifakların başarılı sayılması için hangi İKİ unsur birlikte bulunmalıdır?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Farklı hizmetlerin ortak bir müşteri yolculuğunda buluşması"
+        },
+        {
+          "id": "B",
+          "text": "Her hizmetin ayrı bir marka kimliğiyle tamamen bağımsız kalması"
+        },
+        {
+          "id": "C",
+          "text": "Birimler arasında veri ve operasyon düzeyinde gerçek koordinasyon"
+        },
+        {
+          "id": "D",
+          "text": "Hizmetlerin sadece pazarlama materyallerinde birlikte anılması"
+        }
+      ],
+      "correctOptionIds": [
+        "A",
+        "C"
+      ],
+      "rationale": "Gerçek iç ittifak, ortak müşteri yolculuğu tasarımı ile birimler arası fiili koordinasyonu birlikte gerektirir.",
+      "objectiveTag": "R1 İç ittifak tasarımı",
+      "difficulty": "Kolay",
+      "remediation": {
+        "lessonId": "5.1",
+        "lessonTitle": "Building a Retail Super App Through Internal Alliances"
+      },
+      "internal": {
+        "evidenceStatus": "ONAYLANDI — kaynak destekli"
+      }
+    },
+    {
+      "id": "U5-Q07",
+      "unit": 5,
+      "unitLabel": "Ünite 5 — Gücünü Birleştir (Alliance)",
+      "currentLessonId": "5.2",
+      "lessonTitle": "From Ecosystem Partners to Loyalty",
+      "type": "Single-select",
+      "question": "Bir ekosistem ortaklığı tek seferlik kampanya olarak kalıyor ve sadakate dönüşmüyor. Bu durumu açıklayan eksik unsur hangisidir?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Ortaklığın duyurusunun basın ve sosyal medya kanallarında tekrarlanması."
+        },
+        {
+          "id": "B",
+          "text": "Ortaklıkta yer alan marka ve hizmet sayısının belirli bir düzeyde tutulması."
+        },
+        {
+          "id": "C",
+          "text": "Müşterinin faydayı düzenli, öngörülebilir ve tekrar edilebilir biçimde yaşaması."
+        },
+        {
+          "id": "D",
+          "text": "Ortaklık logosunun kampanya tasarımıyla ve marka kimliğiyle uyumlu hazırlanması."
+        }
+      ],
+      "correctOptionIds": [
+        "C"
+      ],
+      "rationale": "Sadakat, müşterinin faydayı tekrar tekrar ve öngörülebilir şekilde deneyimlemesine bağlıdır.",
+      "objectiveTag": "R2 Ortaklıktan sadakate geçiş",
+      "difficulty": "Orta",
+      "remediation": {
+        "lessonId": "5.2",
+        "lessonTitle": "From Ecosystem Partners to Loyalty"
+      },
+      "internal": {
+        "evidenceStatus": "ONAYLANDI — editöryal düzeltme uygulandı"
+      }
+    },
+    {
+      "id": "U5-Q08",
+      "unit": 5,
+      "unitLabel": "Ünite 5 — Gücünü Birleştir (Alliance)",
+      "currentLessonId": "5.3",
+      "lessonTitle": "Why Mobile Fragmentation Demands Direct Partnerships",
+      "type": "Scenario-based single-select",
+      "question": "Bir marka, kullanıcılarının farklı işletim sistemleri ve uygulama mağazaları arasında dağılmış olduğunu görüyor; tek bir reklam ağına bağımlılığın erişimini sınırladığını fark ediyor. Erişimi çeşitlendirmek için hangi adım uygundur?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Bütçeyi en büyük platforma aktararak tek kanaldaki hacmi artırmak."
+        },
+        {
+          "id": "B",
+          "text": "Platform sahipleriyle doğrudan ortaklıklar kurarak erişim kanallarını çeşitlendirmek."
+        },
+        {
+          "id": "C",
+          "text": "Mobil yatırımı azaltıp erişimi yalnızca diğer medya kanallarına taşımak."
+        },
+        {
+          "id": "D",
+          "text": "Reklam ağının sunduğu hedefleme ayarlarını karşılaştırmadan kullanmak."
+        }
+      ],
+      "correctOptionIds": [
+        "B"
+      ],
+      "rationale": "Parçalanmış bir mobil ortamda sürdürülebilir erişim, platform sahipleriyle doğrudan ortaklıklar kurarak kanal çeşitliliği sağlamaktan geçer.",
+      "objectiveTag": "R3 Parçalanmaya karşı doğrudan ortaklık",
+      "difficulty": "Kolay",
+      "remediation": {
+        "lessonId": "5.3",
+        "lessonTitle": "Why Mobile Fragmentation Demands Direct Partnerships"
+      },
+      "internal": {
+        "evidenceStatus": "ONAYLANDI — editöryal düzeltme uygulandı"
+      }
+    },
+    {
+      "id": "U5-Q09",
+      "unit": 5,
+      "unitLabel": "Ünite 5 — Gücünü Birleştir (Alliance)",
+      "currentLessonId": "5.4",
+      "lessonTitle": "Using Alliance Data to Find Audiences and Prove Value",
+      "type": "Single-select",
+      "question": "Ortaklık verisi, kitle bulma ve değer kanıtlama çalışmalarına hangi katkıyı sağlar?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Paylaşılan veriden kitle içgörüleri ve yeni fırsatlar görünür kılmak"
+        },
+        {
+          "id": "B",
+          "text": "Kampanya bütçesini ölçümden önce artırarak erişimi genişletmek"
+        },
+        {
+          "id": "C",
+          "text": "Veri sahipliğini tek tarafa devrederek ortak kararı daraltmak"
+        },
+        {
+          "id": "D",
+          "text": "Ölçüm sonuçlarını yalnızca dönem sonunda inceleyip karşılaştırmak"
+        }
+      ],
+      "correctOptionIds": [
+        "A"
+      ],
+      "rationale": "Korunan 13:40–15:19 aralığı, ortaklıklardan gelen verinin kitle içgörüleri, yeni kitle profilleri, ilgili uygulamalar ve bağlamsal hedefleme sağladığını anlatır; zorunlu bir 'ilk adım' sırası öğretmez.",
+      "objectiveTag": "R4 Veri paylaşımında hesap verebilirlik",
+      "difficulty": "Zor",
+      "remediation": {
+        "lessonId": "5.4",
+        "lessonTitle": "Using Alliance Data to Find Audiences and Prove Value"
+      },
+      "internal": {
+        "evidenceStatus": "ONAYLANDI — retained transcript"
+      }
+    },
+    {
+      "id": "U5-Q10",
+      "unit": 5,
+      "unitLabel": "Ünite 5 — Gücünü Birleştir (Alliance)",
+      "currentLessonId": "5.5",
+      "lessonTitle": "Unlikely and Collective Alliances",
+      "type": "True/false",
+      "question": "Beklenmedik ortaklıklarda ölçek etkisi, çoğunlukla tek bir büyük ortağın gücünden değil, çok sayıda katılımcının kolektif katkısının birleşmesinden doğar.",
+      "options": [
+        {
+          "id": "A",
+          "text": "Doğru"
+        },
+        {
+          "id": "B",
+          "text": "Yanlış"
+        }
+      ],
+      "correctOptionIds": [
+        "A"
+      ],
+      "rationale": "Kolektif ittifaklarda ölçek, dağınık katılımcıların katkılarının toplanmasıyla ortaya çıkar; bu, tek bir güçlü ortağa bağımlı bir mekanizma değildir.",
+      "objectiveTag": "R5 Kolektif katkı ve ölçek etkisi",
+      "difficulty": "Kolay",
+      "remediation": {
+        "lessonId": "5.5",
+        "lessonTitle": "Unlikely and Collective Alliances"
+      },
+      "internal": {
+        "evidenceStatus": "ONAYLANDI — kaynak destekli"
+      }
+    },
+    {
+      "id": "U5-Q11",
+      "unit": 5,
+      "unitLabel": "Ünite 5 — Gücünü Birleştir (Alliance)",
+      "currentLessonId": "5.1",
+      "lessonTitle": "Building a Retail Super App Through Internal Alliances",
+      "type": "Scenario-based single-select",
+      "question": "Bir şirket süper uygulama vizyonuyla ödeme, teslimat ve sadakat birimlerini birleştiriyor; ancak birimler arası veri paylaşımını sınırlı tutuyor. Bu kararın ortak müşteri yolculuğuna etkisi hangisidir?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Müşteri deneyimi, birimler arası veri akışından bağımsız biçimde aynı kalır."
+        },
+        {
+          "id": "B",
+          "text": "Ortak müşteri yolculuğu zayıflar; birimler koordinasyon için yeterli veriye erişemez."
+        },
+        {
+          "id": "C",
+          "text": "Sınırlı paylaşım, teslimat biriminin sonuçlarını diğer birimlerden bağımsız iyileştirir."
+        },
+        {
+          "id": "D",
+          "text": "Veri paylaşımının azalması sadakat programının büyümesini ve tekrar kullanımı hızlandırır."
+        }
+      ],
+      "correctOptionIds": [
+        "B"
+      ],
+      "rationale": "Sınırlı veri paylaşımı, birimler arası koordinasyonu zayıflatarak ortak müşteri yolculuğunun bütünlüğünü bozar.",
+      "objectiveTag": "R1 İç ittifak tasarımı",
+      "difficulty": "Orta",
+      "remediation": {
+        "lessonId": "5.1",
+        "lessonTitle": "Building a Retail Super App Through Internal Alliances"
+      },
+      "internal": {
+        "evidenceStatus": "ONAYLANDI — editöryal düzeltme uygulandı"
+      }
+    },
+    {
+      "id": "U5-Q12",
+      "unit": 5,
+      "unitLabel": "Ünite 5 — Gücünü Birleştir (Alliance)",
+      "currentLessonId": "5.2",
+      "lessonTitle": "From Ecosystem Partners to Loyalty",
+      "type": "Multi-select — choose 2",
+      "question": "Bir ekosistem ortaklığının uzun vadede sadakate dönüşmesi için hangi İKİ unsur gereklidir?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Ortaklar arasında karşılıklı ve sürdürülebilir değer akışı"
+        },
+        {
+          "id": "B",
+          "text": "Müşterinin faydayı düzenli ve öngörülebilir şekilde deneyimlemesi"
+        },
+        {
+          "id": "C",
+          "text": "Ortaklığın sadece tek seferlik promosyonlarla sınırlı kalması"
+        },
+        {
+          "id": "D",
+          "text": "Ortaklık koşullarının müşteriden tamamen gizlenmesi"
+        }
+      ],
+      "correctOptionIds": [
+        "A",
+        "B"
+      ],
+      "rationale": "Sadakate dönüşüm, sürdürülebilir karşılıklı değer akışı ile müşterinin düzenli ve öngörülebilir fayda deneyimini birlikte gerektirir.",
+      "objectiveTag": "R2 Ortaklıktan sadakate geçiş",
+      "difficulty": "Kolay",
+      "remediation": {
+        "lessonId": "5.2",
+        "lessonTitle": "From Ecosystem Partners to Loyalty"
+      },
+      "internal": {
+        "evidenceStatus": "ONAYLANDI — kaynak destekli"
+      }
+    },
+    {
+      "id": "U6-Q01",
+      "unit": 6,
+      "unitLabel": "Ünite 6 — Güveni Kazan (Trust)",
+      "currentLessonId": "6.1",
+      "lessonTitle": "Responsible AI: From Principles to Societal Impact",
+      "type": "Scenario-based single-select",
+      "question": "Bir marka ekibi, üretken yapay zekâyı kampanya üretiminde kullanıyor. Kaynakta sorumlu AI'ı uygulamaya taşımak için hangi yaklaşım desteklenir?",
+      "options": [
+        {
+          "id": "A",
+          "text": "İlkeleri hukuk onayında tutup kampanya kararlarını ekiplerden ayırmak"
+        },
+        {
+          "id": "B",
+          "text": "İlkeleri tek eğitimle tanıtıp sonraki uygulamayı ekiplerin seçimine bırakmak"
+        },
+        {
+          "id": "C",
+          "text": "Kapsayıcılık, açıklanabilirlik, gizlilik ve hesap verebilirliği uygulama rehberine taşımak"
+        },
+        {
+          "id": "D",
+          "text": "Toplumsal etkileri değerlendirmeden kampanya performansına odaklanmak"
+        }
+      ],
+      "correctOptionIds": [
+        "C"
+      ],
+      "rationale": "Korunan 08:03–10:35 aralığı, kapsayıcılık, açıklanabilirlik, veri gizliliği ve hesap verebilirlik etrafında şekillenen bir sorumlu AI uygulama rehberini anlatır; günlük kontrol noktası gibi ek bir süreç standardı varsaymaz.",
+      "objectiveTag": "R1 Sorumlu AI ilkelerini operasyonel hale getirme",
+      "difficulty": "Orta",
+      "remediation": {
+        "lessonId": "6.1",
+        "lessonTitle": "Responsible AI: From Principles to Societal Impact"
+      },
+      "internal": {
+        "evidenceStatus": "ONAYLANDI — retained transcript"
+      }
+    },
+    {
+      "id": "U6-Q02",
+      "unit": 6,
+      "unitLabel": "Ünite 6 — Güveni Kazan (Trust)",
+      "currentLessonId": "6.2",
+      "lessonTitle": "Regulation, Transparency and Human Oversight",
+      "type": "Multi-select — choose 2",
+      "question": "Bir kurum, AB AI Act kapsamında yüksek riskli bir AI sistemi için şeffaflık ve insan gözetimi hazırlıyor. Hangi İKİ uygulama bu iki amacı birlikte destekler?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Nihai denetimi bütünüyle algoritmaya bırakmak"
+        },
+        {
+          "id": "B",
+          "text": "Gözetimi yalnızca kriz anında devreye sokmak"
+        },
+        {
+          "id": "C",
+          "text": "Açık kullanım bilgilerinde amaç, kapasite, sınırlamalar, riskler ve gözetim tedbirlerini sunmak"
+        },
+        {
+          "id": "D",
+          "text": "Gözetim sorumlusuna somut durumda sistemi kullanmama veya çıktıyı geçersiz kılma yetkisi vermek"
+        }
+      ],
+      "correctOptionIds": [
+        "C",
+        "D"
+      ],
+      "rationale": "AI Act'in yüksek riskli sistem çerçevesinde şeffaflık, deployer'ın çıktıyı yorumlayıp sistemi uygun kullanmasını sağlayan açık bilgileri; insan gözetimi ise uygun ve orantılı olduğunda sistemi kullanmama veya çıktıyı geçersiz kılabilme imkânını kapsar. Bu kapsam bütün AI sistemlerine genellenmez.",
+      "objectiveTag": "R2 Şeffaflık ve gözetim mekanizmalarını ayırt etme",
+      "difficulty": "Zor",
+      "remediation": {
+        "lessonId": "6.2",
+        "lessonTitle": "Regulation, Transparency and Human Oversight"
+      },
+      "internal": {
+        "evidenceStatus": "ONAYLANDI — external official support"
+      }
+    },
+    {
+      "id": "U6-Q03",
+      "unit": 6,
+      "unitLabel": "Ünite 6 — Güveni Kazan (Trust)",
+      "currentLessonId": "6.3",
+      "lessonTitle": "Privacy, Data Maturity and Measurement",
+      "type": "Single-select",
+      "question": "Bir veri ekibi, müşteri verisi olgunluğu için yol haritası hazırlıyor. Kaynak panelin vurguladığı yaklaşım hangisidir?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Veri hacmini ve yeni kaynak sayısını temel olgunluk ölçütü saymak"
+        },
+        {
+          "id": "B",
+          "text": "Gizliliği iş stratejisi ve veri dönüşümüyle birlikte ele almak"
+        },
+        {
+          "id": "C",
+          "text": "Gizliliği veri stratejisinden ayırıp yalnızca uyum konusu olarak yönetmek"
+        },
+        {
+          "id": "D",
+          "text": "Saklama süresini kısaltmayı tek olgunluk göstergesi olarak kullanmak"
+        }
+      ],
+      "correctOptionIds": [
+        "B"
+      ],
+      "rationale": "Korunan 17:33–19:15 aralığı, gizliliğin iş stratejisine entegrasyonunu veri bütünlüğü, erişilebilirlik ve bütüncül veri ekosistemiyle birlikte tartışır; sabit bir zamanlama veya hukuki gereklilik ileri sürmez.",
+      "objectiveTag": "R3 Gizlilik ile veri olgunluğu ilişkisi",
+      "difficulty": "Orta",
+      "remediation": {
+        "lessonId": "6.3",
+        "lessonTitle": "Privacy, Data Maturity and Measurement"
+      },
+      "internal": {
+        "evidenceStatus": "ONAYLANDI — retained transcript"
+      }
+    },
+    {
+      "id": "U6-Q04",
+      "unit": 6,
+      "unitLabel": "Ünite 6 — Güveni Kazan (Trust)",
+      "currentLessonId": "6.4",
+      "lessonTitle": "From Brand Safety to Brand Suitability",
+      "type": "True/false",
+      "question": "Marka güvenliği ve marka uygunluğu aynı riskleri kapsayan, birbirinin yerine geçebilen iki eş anlamlı kavramdır.",
+      "options": [
+        {
+          "id": "A",
+          "text": "Doğru"
+        },
+        {
+          "id": "B",
+          "text": "Yanlış"
+        }
+      ],
+      "correctOptionIds": [
+        "B"
+      ],
+      "rationale": "Marka güvenliği genel olarak zararlı içerikten kaçınmayı hedefler; marka uygunluğu ise markanın kendi değerlerine ve hedef kitlesine özgü bağlamsal uyumu değerlendirir.",
+      "objectiveTag": "R4 Marka güvenliği ile uygunluk ayrımı",
+      "difficulty": "Kolay",
+      "remediation": {
+        "lessonId": "6.4",
+        "lessonTitle": "From Brand Safety to Brand Suitability"
+      },
+      "internal": {
+        "evidenceStatus": "ONAYLANDI — kaynak destekli"
+      }
+    },
+    {
+      "id": "U6-Q05",
+      "unit": 6,
+      "unitLabel": "Ünite 6 — Güveni Kazan (Trust)",
+      "currentLessonId": "6.5",
+      "lessonTitle": "Measuring and Governing Content Safety",
+      "type": "Scenario-based single-select",
+      "question": "Bir platform, içerik güvenliği performansını düzenli olarak raporlamak istiyor; yalnızca ihlal sayısını izlemenin yetersiz olduğunu görüyor. Yönetim çerçevesi hangi unsurları birlikte ele almalıdır?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Kaldırılan içerik sayısını ana başarı göstergesi olarak izlemek."
+        },
+        {
+          "id": "B",
+          "text": "Denetimi dış tedarikçilere bırakıp iç raporlamayı sınırlamak."
+        },
+        {
+          "id": "C",
+          "text": "Politikaları olaylardan sonra gözden geçirip güncellemek."
+        },
+        {
+          "id": "D",
+          "text": "İhlal oranı, tespit hızı ve yönetişim etkinliğini birlikte izlemek."
+        }
+      ],
+      "correctOptionIds": [
+        "D"
+      ],
+      "rationale": "İçerik güvenliği, tek bir sayısal göstergeyle değil; tespit hızı, ihlal oranı ve yönetişim etkinliğini birleştiren çok boyutlu bir ölçüm çerçevesiyle anlaşılır hale gelir.",
+      "objectiveTag": "R5 İçerik güvenliği ölçüm çerçevesi",
+      "difficulty": "Orta",
+      "remediation": {
+        "lessonId": "6.5",
+        "lessonTitle": "Measuring and Governing Content Safety"
+      },
+      "internal": {
+        "evidenceStatus": "ONAYLANDI — editöryal düzeltme uygulandı"
+      }
+    },
+    {
+      "id": "U6-Q06",
+      "unit": 6,
+      "unitLabel": "Ünite 6 — Güveni Kazan (Trust)",
+      "currentLessonId": "6.1",
+      "lessonTitle": "Responsible AI: From Principles to Societal Impact",
+      "type": "Multi-select — choose 2",
+      "question": "Bir kurum, sorumlu AI ilkelerinin toplumsal etkisini değerlendiriyor. Kaynakta hangi İKİ inceleme vurgulanır?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Farklı toplumsal gruplardaki dolaylı etkileri ve olası eşitsizlikleri incelemek"
+        },
+        {
+          "id": "B",
+          "text": "Teknik doğruluk ve hız göstergelerini toplumsal etki için yeterli kabul etmek"
+        },
+        {
+          "id": "C",
+          "text": "Veri setlerinin kimi dışarıda bırakıp gruplar arasında asimetri yaratıp yaratmadığını incelemek"
+        },
+        {
+          "id": "D",
+          "text": "İlkeleri yalnızca yıllık sürdürülebilirlik raporunda değerlendirmek"
+        }
+      ],
+      "correctOptionIds": [
+        "A",
+        "C"
+      ],
+      "rationale": "Korunan 31:21–32:26 ve 33:23–33:51 aralıkları, algoritmaların kimi dışarıda bıraktığını, veri eksiklerinin gruplar arasında asimetri yaratabileceğini ve toplumsal eşitsizlik riskini tartışır; dış paydaş geri bildirimini zorunlu yöntem olarak öğretmez.",
+      "objectiveTag": "R1 Sorumlu AI ilkelerini operasyonel hale getirme",
+      "difficulty": "Kolay",
+      "remediation": {
+        "lessonId": "6.1",
+        "lessonTitle": "Responsible AI: From Principles to Societal Impact"
+      },
+      "internal": {
+        "evidenceStatus": "ONAYLANDI — retained transcript"
+      }
+    },
+    {
+      "id": "U6-Q07",
+      "unit": 6,
+      "unitLabel": "Ünite 6 — Güveni Kazan (Trust)",
+      "currentLessonId": "6.2",
+      "lessonTitle": "Regulation, Transparency and Human Oversight",
+      "type": "Single-select",
+      "question": "Bir kurum, yüksek riskli olarak sınıflandırılmış bir AI sistemini kullanmayı değerlendiriyor. Sistemin çıktısını uygun biçimde yorumlayıp kullanmasına en doğrudan hangi bilgi yardımcı olur?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Amaçlanan kullanım, kapasite ve sınırlamalar, öngörülebilir riskler ve insan gözetimi tedbirlerini açıklayan kullanım talimatları"
+        },
+        {
+          "id": "B",
+          "text": "Sistemin kaynak kodunun bütün kullanıcı ve paydaşlarla paylaşılması"
+        },
+        {
+          "id": "C",
+          "text": "Bilgilerin yalnızca düzenleyici inceleme başladığında hazırlanması"
+        },
+        {
+          "id": "D",
+          "text": "Yalnızca sistemin varlığının kullanıcılara bildirilmesi"
+        }
+      ],
+      "correctOptionIds": [
+        "A"
+      ],
+      "rationale": "AI Act'in yüksek riskli sistem çerçevesinde amaç, deployer'ın çıktıyı yorumlayıp sistemi uygun kullanabilmesidir. Açık ve erişilebilir kullanım bilgisi; amaç, kapasite/sınırlamalar, riskler ve gözetim tedbirlerini kapsar. Bu gereklilik bütün AI sistemleri veya bütün taraflar için aynı değildir.",
+      "objectiveTag": "R2 Şeffaflık ve gözetim mekanizmalarını ayırt etme",
+      "difficulty": "Orta",
+      "remediation": {
+        "lessonId": "6.2",
+        "lessonTitle": "Regulation, Transparency and Human Oversight"
+      },
+      "internal": {
+        "evidenceStatus": "ONAYLANDI — external official support"
+      }
+    },
+    {
+      "id": "U6-Q08",
+      "unit": 6,
+      "unitLabel": "Ünite 6 — Güveni Kazan (Trust)",
+      "currentLessonId": "6.3",
+      "lessonTitle": "Privacy, Data Maturity and Measurement",
+      "type": "Scenario-based single-select",
+      "question": "Bir kurum, müşteri verisini AI destekli kararlarda kullanmaya hazırlanıyor. Kaynak panelle uyumlu öncelik hangisidir?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Yeni veri kaynağı sayısını artırıp diğer koşulları daha sonra ele almak"
+        },
+        {
+          "id": "B",
+          "text": "Yalnızca teknik altyapı yatırımını veri olgunluğunun göstergesi saymak"
+        },
+        {
+          "id": "C",
+          "text": "Veri bütünlüğü ve erişilebilirliği, iş stratejisi ve gizlilik bağlamıyla birlikte ele almak"
+        },
+        {
+          "id": "D",
+          "text": "Ölçümü tek bir yıllık rapora ve denetim sonucuna indirgemek"
+        }
+      ],
+      "correctOptionIds": [
+        "C"
+      ],
+      "rationale": "Korunan 18:22–19:15 ve 21:02–21:10 aralıkları, gizliliğin iş stratejisine entegrasyonunu, veri bütünlüğü ve erişilebilirliği, bütüncül veri ekosistemini ve veri vizyonunun iş stratejisiyle bağını birlikte ele alır.",
+      "objectiveTag": "R3 Gizlilik ile veri olgunluğu ilişkisi",
+      "difficulty": "Zor",
+      "remediation": {
+        "lessonId": "6.3",
+        "lessonTitle": "Privacy, Data Maturity and Measurement"
+      },
+      "internal": {
+        "evidenceStatus": "ONAYLANDI — retained transcript"
+      }
+    },
+    {
+      "id": "U6-Q09",
+      "unit": 6,
+      "unitLabel": "Ünite 6 — Güveni Kazan (Trust)",
+      "currentLessonId": "6.4",
+      "lessonTitle": "From Brand Safety to Brand Suitability",
+      "type": "Single-select",
+      "question": "Bir marka, reklamının yer alacağı içeriği brand suitability açısından değerlendiriyor. Hangi soruya odaklanmalıdır?",
+      "options": [
+        {
+          "id": "A",
+          "text": "İçerik genel güvenlik listesindeki sakıncalı bir kelimeyi içeriyor mu?"
+        },
+        {
+          "id": "B",
+          "text": "İçeriğin erişim ve popülerlik düzeyi kampanya hedefini karşılıyor mu?"
+        },
+        {
+          "id": "C",
+          "text": "Yayın platformunun genel itibarı marka için tek başına yeterli mi?"
+        },
+        {
+          "id": "D",
+          "text": "İçeriğin bağlamı ve verdiği his bu belirli marka için uygun mu?"
+        }
+      ],
+      "correctOptionIds": [
+        "D"
+      ],
+      "rationale": "Korunan 08:31–08:57 ve 11:35–12:33 aralıkları, brand suitability'yi kelime engellemenin ötesinde içeriğin bağlamını ve verdiği hissi okuyup belirli bir marka için uygunluğunu değerlendirmek olarak açıklar; slayt istatistiğine dayanmaz.",
+      "objectiveTag": "R4 Marka güvenliği ile uygunluk ayrımı",
+      "difficulty": "Orta",
+      "remediation": {
+        "lessonId": "6.4",
+        "lessonTitle": "From Brand Safety to Brand Suitability"
+      },
+      "internal": {
+        "evidenceStatus": "ONAYLANDI — retained captions"
+      }
+    },
+    {
+      "id": "U6-Q10",
+      "unit": 6,
+      "unitLabel": "Ünite 6 — Güveni Kazan (Trust)",
+      "currentLessonId": "6.5",
+      "lessonTitle": "Measuring and Governing Content Safety",
+      "type": "True/false",
+      "question": "İçerik güvenliği performansının etkin biçimde yönetilmesi, hem ölçüm göstergelerinin hem de yönetişim süreçlerinin birlikte tasarlanmasını gerektirir.",
+      "options": [
+        {
+          "id": "A",
+          "text": "Doğru"
+        },
+        {
+          "id": "B",
+          "text": "Yanlış"
+        }
+      ],
+      "correctOptionIds": [
+        "A"
+      ],
+      "rationale": "Ölçüm göstergeleri olmadan yönetişim kararları veriye dayanmaz; yönetişim süreci olmadan ise ölçüm sonuçları eyleme dönüşmez.",
+      "objectiveTag": "R5 İçerik güvenliği ölçüm çerçevesi",
+      "difficulty": "Kolay",
+      "remediation": {
+        "lessonId": "6.5",
+        "lessonTitle": "Measuring and Governing Content Safety"
+      },
+      "internal": {
+        "evidenceStatus": "ONAYLANDI — kaynak destekli"
+      }
+    },
+    {
+      "id": "U6-Q11",
+      "unit": 6,
+      "unitLabel": "Ünite 6 — Güveni Kazan (Trust)",
+      "currentLessonId": "6.1",
+      "lessonTitle": "Responsible AI: From Principles to Societal Impact",
+      "type": "Scenario-based single-select",
+      "question": "Bir kurum, AI kullanımının toplumsal etkisini değerlendiriyor. Konuşmadaki tartışmayla uyumlu soru hangisidir?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Sistemin işlem hızı ve optimizasyon düzeyi yeterince arttı mı?"
+        },
+        {
+          "id": "B",
+          "text": "Algoritma kimi göremiyor veya dışarıda bırakıyor; hangi gruplarda asimetri yaratıyor?"
+        },
+        {
+          "id": "C",
+          "text": "Teknoloji marka görünürlüğüne ve kampanya erişimine katkı sağladı mı?"
+        },
+        {
+          "id": "D",
+          "text": "Mevcut kullanıcıların işlemleri önceki sürece göre daha hızlı mı?"
+        }
+      ],
+      "correctOptionIds": [
+        "B"
+      ],
+      "rationale": "Korunan 31:21–32:26 ve 33:23–33:51 aralıkları, algoritmaların göremediği veya dışarıda bıraktığı insanları, gruplar arası asimetriyi ve AI destekli kararların toplumsal etkisini tartışır; dış paydaş katılımını zorunlu bir kontrol olarak ileri sürmez.",
+      "objectiveTag": "R1 Sorumlu AI ilkelerini operasyonel hale getirme",
+      "difficulty": "Zor",
+      "remediation": {
+        "lessonId": "6.1",
+        "lessonTitle": "Responsible AI: From Principles to Societal Impact"
+      },
+      "internal": {
+        "evidenceStatus": "ONAYLANDI — retained transcript"
+      }
+    },
+    {
+      "id": "U6-Q12",
+      "unit": 6,
+      "unitLabel": "Ünite 6 — Güveni Kazan (Trust)",
+      "currentLessonId": "6.2",
+      "lessonTitle": "Regulation, Transparency and Human Oversight",
+      "type": "Multi-select — choose 2",
+      "question": "Bir kurum, yüksek riskli olarak sınıflandırılmış bir AI sisteminde insan gözetimini işler kılmaya hazırlanıyor. Hangi İKİ uygulama gözetimin karar sürecine gerçek etkisini artırır?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Gözetim sorumlusuna sistemi kullanmama, çıktıyı geçersiz kılma veya tersine çevirme yetkisi vermek"
+        },
+        {
+          "id": "B",
+          "text": "Gözetim sorumlusunun sistemin kapasite ve sınırlamalarını anlayıp çıktıyı yorumlayabilmesini sağlamak"
+        },
+        {
+          "id": "C",
+          "text": "Gözetimi yalnızca sistem arızası veya olağan dışı durumda devreye almak"
+        },
+        {
+          "id": "D",
+          "text": "Gözetimi dış denetime bırakıp iç kullanım sorumluluğunu sınırlamak"
+        }
+      ],
+      "correctOptionIds": [
+        "A",
+        "B"
+      ],
+      "rationale": "AI Act'in yüksek riskli sistem çerçevesinde insan gözetimi, görevlendirilen kişinin sistemi ve çıktısını anlayabilmesini; uygun olduğunda sistemi kullanmama, çıktıyı geçersiz kılma veya tersine çevirme imkânını desteklemelidir. Tedbirler risk, özerklik düzeyi ve kullanım bağlamıyla orantılıdır.",
+      "objectiveTag": "R2 Şeffaflık ve gözetim mekanizmalarını ayırt etme",
+      "difficulty": "Zor",
+      "remediation": {
+        "lessonId": "6.2",
+        "lessonTitle": "Regulation, Transparency and Human Oversight"
+      },
+      "internal": {
+        "evidenceStatus": "ONAYLANDI — external official support"
+      }
+    }
+  ]
+}

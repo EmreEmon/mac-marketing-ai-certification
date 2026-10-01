@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { isAnswerComplete, isAnswerCorrect, materializeAttempt, scoreAttempt } from "./assessment-engine";
 import type { AssessmentQuestion, StableOptionId, StoredAssessmentAttempt } from "./types";
-import { beginAssessmentAttempt, getUnitAssessmentProgress, submitAssessmentAttempt, submitAssessmentQuestion, updateAssessmentAttempt } from "../lesson-player/course-progress";
+import { useLearningCache } from "../auth/LearningCacheProvider";
+import type { CertificationApi } from "../certification/certification-api";
 import "./assessment.css";
 
-type Props = { unit: number; unitName: string; onExit: () => void; onPassed: () => void; onProgress: () => void };
+type Props = { unit: number; unitName: string; onExit: () => void; onPassed: () => void; onProgress: () => void; certification?: CertificationApi };
+const isServerAttemptId = (value: string | undefined) => Boolean(value && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value));
 
 function useReducedMotion() {
   const [reduced, setReduced] = useState(() => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -17,20 +19,40 @@ function useReducedMotion() {
   return reduced;
 }
 
-export default function UnitAssessment({ unit, unitName, onExit, onPassed, onProgress }: Props) {
+export default function UnitAssessment({ unit, unitName, onExit, onPassed, onProgress, certification }: Props) {
+  const { progress: {
+    beginAssessmentAttempt,
+    beginTrustedAssessmentAttempt,
+    getUnitAssessmentProgress,
+    submitAssessmentAttempt,
+    submitAssessmentQuestion,
+    recordTrustedAssessmentQuestion,
+    recordTrustedAssessmentResult,
+    updateAssessmentAttempt,
+  } } = useLearningCache();
   const initialProgress = getUnitAssessmentProgress(unit);
-  const [attempt, setAttempt] = useState<StoredAssessmentAttempt | null>(() => initialProgress.currentAttempt ?? null);
-  const [screen, setScreen] = useState<"intro" | "questions" | "results">(() => initialProgress.currentAttempt?.submittedAt ? "results" : initialProgress.currentAttempt ? "questions" : "intro");
+  const initialAttempt = certification && !isServerAttemptId(initialProgress.currentAttempt?.id) ? null : initialProgress.currentAttempt ?? null;
+  const [attempt, setAttempt] = useState<StoredAssessmentAttempt | null>(initialAttempt);
+  const [screen, setScreen] = useState<"intro" | "questions" | "results">(() => initialAttempt?.submittedAt ? "results" : initialAttempt ? "questions" : "intro");
   const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
   const questionHeadingRef = useRef<HTMLHeadingElement>(null);
   const feedbackRef = useRef<HTMLDivElement>(null);
   const reducedMotion = useReducedMotion();
   const motionClass = reducedMotion ? " reduce-motion" : "";
   const questions = useMemo(() => attempt ? materializeAttempt(attempt) : [], [attempt]);
 
-  const start = () => {
-    const next = beginAssessmentAttempt(unit);
-    setAttempt(next); setScreen("questions"); setError(""); onProgress();
+  const start = async () => {
+    setBusy(true);
+    try {
+      let next: StoredAssessmentAttempt;
+      if (certification) {
+        const server = await certification.startUnit(unit);
+        next = beginTrustedAssessmentAttempt(unit, { id: server.attemptId, questionIds: server.questionIds, optionOrder: server.optionOrder, startedAt: server.startedAt, attemptNumber: server.attemptNumber });
+      } else next = beginAssessmentAttempt(unit);
+      setAttempt(next); setScreen("questions"); setError(""); onProgress();
+    } catch (reason) { setError(reason instanceof Error ? reason.message : "Değerlendirme başlatılamadı."); }
+    finally { setBusy(false); }
   };
 
   const saveDraft = (next: StoredAssessmentAttempt) => {
@@ -59,13 +81,14 @@ export default function UnitAssessment({ unit, unitName, onExit, onPassed, onPro
   if (screen === "intro" || !attempt) return <section className={`assessment-shell assessment-intro unit-assessment-intro${motionClass}`}>
     <div className="unit-assessment-brief"><div><span className="entry-eyebrow">ÜNİTE {unit} DEĞERLENDİRMESİ</span><h1>{unitName}</h1><p>Sekiz soruda bu ünitenin temel kararlarını uygulayacaksın. Her yanıtı kontrol ettiğinde sonucu ve açıklamayı hemen göreceksin.</p><ol><li><span>01</span>Yanıtını seç.</li><li><span>02</span>Yanıtı kontrol et ve geri bildirimi oku.</li><li><span>03</span>Sonraki soruya geç veya değerlendirmeyi yeniden dene.</li></ol></div><div className="assessment-facts"><div><strong>8 soru</strong><span>Dengeli soru seçimi</span></div><div><strong>6 / 8</strong><span>Geçme puanı</span></div><div><strong>Sınırsız</strong><span>Yeniden deneme hakkı</span></div></div></div>
     <p className="assessment-note">Kontrol edilen yanıt değiştirilemez. Değerlendirmeyi gerektiğinde yeniden başlatabilirsin.</p>
-    <div className="assessment-actions"><button type="button" className="text-button" onClick={onExit}>Üniteye dön</button><button type="button" className="entry-primary" onClick={start}>Değerlendirmeye başla →</button></div>
+    {error && <p className="assessment-error" role="alert">{error}</p>}
+    <div className="assessment-actions"><button type="button" className="text-button" onClick={onExit}>Üniteye dön</button><button type="button" className="entry-primary" onClick={start} disabled={busy}>Değerlendirmeye başla →</button></div>
   </section>;
 
   if (screen === "results" && attempt.score !== undefined) {
     const passedThisAttempt = attempt.passed === true;
     const progress = getUnitAssessmentProgress(unit);
-    const missedLessons = [...new Map(questions.filter((question) => !isAnswerCorrect(question, attempt.answers[question.id])).map((question) => [question.remediation.lessonId, question.remediation])).values()];
+    const missedLessons = [...new Map(questions.filter((question) => !isAnswerCorrect({ ...question, correctOptionIds: attempt.revealedCorrectOptionIds?.[question.id] ?? question.correctOptionIds ?? [] }, attempt.answers[question.id])).map((question) => [question.remediation.lessonId, question.remediation])).values()];
     return <section className={`assessment-shell assessment-results${motionClass}`}>
       <span className="entry-eyebrow">DEĞERLENDİRME SONUCU</span>
       <div className={`result-hero ${passedThisAttempt ? "is-passed" : "is-failed"}`}><strong>{attempt.score} / 8</strong><div><h1>{passedThisAttempt ? "Ünite tamamlandı" : "Bir kez daha deneyebilirsin"}</h1><p>{passedThisAttempt ? "Temel kavramları başarıyla tamamladın. Hazırsan öğrenme yolculuğuna devam et." : "Açıklamaları gözden geçirdin. İstersen önerilen derslere dönüp yeniden deneyebilirsin."}</p></div></div>
@@ -79,28 +102,40 @@ export default function UnitAssessment({ unit, unitName, onExit, onPassed, onPro
   const question = questions[index];
   const selected = attempt.answers[question.id] ?? [];
   const checked = attempt.submittedQuestionIds.includes(question.id);
-  const correct = checked && isAnswerCorrect(question, selected);
+  const revealedCorrectOptionIds = attempt.revealedCorrectOptionIds?.[question.id] ?? question.correctOptionIds ?? [];
+  const correct = checked && isAnswerCorrect({ ...question, correctOptionIds: revealedCorrectOptionIds }, selected);
 
-  const checkAnswer = () => {
+  const checkAnswer = async () => {
     if (!isAnswerComplete(question, selected)) {
       setError(question.type === "Multi-select — choose 2" ? "Cevabını kontrol etmek için tam olarak iki seçenek işaretle." : "Cevabını kontrol etmek için bir seçenek işaretle.");
       return;
     }
-    const stored = submitAssessmentQuestion(unit, question.id);
-    setAttempt({ ...stored }); setError(""); onProgress();
-    window.setTimeout(() => feedbackRef.current?.focus(), 0);
+    setBusy(true);
+    try {
+      const stored = certification
+        ? recordTrustedAssessmentQuestion(unit, question.id, (await certification.checkUnitAnswer(attempt.id, question.id, selected)).correctOptionIds)
+        : submitAssessmentQuestion(unit, question.id);
+      setAttempt({ ...stored }); setError(""); onProgress();
+      window.setTimeout(() => feedbackRef.current?.focus(), 0);
+    } catch (reason) { setError(reason instanceof Error ? reason.message : "Yanıt kontrol edilemedi."); }
+    finally { setBusy(false); }
   };
 
-  const continueAfterFeedback = () => {
+  const continueAfterFeedback = async () => {
     if (!checked) return;
     if (index === questions.length - 1) {
       if (!questions.every((item) => attempt.submittedQuestionIds.includes(item.id))) {
         setError("Sonucu görmek için tüm soruları sırayla kontrol et.");
         return;
       }
-      const score = scoreAttempt(questions, attempt.answers);
-      const progress = submitAssessmentAttempt(unit, score);
-      setAttempt(progress.currentAttempt ?? attempt); setScreen("results"); setError(""); onProgress();
+      setBusy(true);
+      try {
+        const progress = certification
+          ? recordTrustedAssessmentResult(unit, await certification.submitUnit(attempt.id))
+          : submitAssessmentAttempt(unit, scoreAttempt(questions, attempt.answers));
+        setAttempt(progress.currentAttempt ?? attempt); setScreen("results"); setError(""); onProgress();
+      } catch (reason) { setError(reason instanceof Error ? reason.message : "Sonuç doğrulanamadı."); }
+      finally { setBusy(false); }
       return;
     }
     const stored = updateAssessmentAttempt(unit, { currentQuestionIndex: index + 1 });
@@ -118,7 +153,7 @@ export default function UnitAssessment({ unit, unitName, onExit, onPassed, onPro
         <legend className="sr-only">{question.type === "Multi-select — choose 2" ? "Tam olarak iki yanıt seç" : "Bir yanıt seç"}</legend>
         {question.options.map((option, optionIndex) => {
           const isSelected = selected.includes(option.id);
-          const isCorrectOption = question.correctOptionIds.includes(option.id);
+          const isCorrectOption = revealedCorrectOptionIds.includes(option.id);
           const stateClass = checked ? isCorrectOption ? "is-correct" : isSelected ? "is-incorrect" : "is-locked" : isSelected ? "is-selected" : "";
           return <label key={option.id} className={stateClass} data-answer-state={checked ? isCorrectOption ? "correct" : isSelected ? "incorrect" : "locked" : isSelected ? "selected" : "default"}>
             <input type={question.type === "Multi-select — choose 2" ? "checkbox" : "radio"} name={question.id} checked={isSelected} disabled={checked} onChange={() => select(question, option.id)} />
@@ -131,6 +166,6 @@ export default function UnitAssessment({ unit, unitName, onExit, onPassed, onPro
       {error && <p className="assessment-error" role="alert">{error}</p>}
       {checked && <div id={`feedback-${question.id}`} ref={feedbackRef} className={`question-feedback ${correct ? "is-correct" : "is-incorrect"}`} role="status" aria-live="polite" aria-atomic="true" tabIndex={-1}><div className="feedback-title"><span aria-hidden="true">{correct ? "✓" : "↺"}</span><strong>{correct ? "Doğru" : "Tekrar düşünelim"}</strong></div><p>{question.rationale}</p></div>}
     </article>
-    <footer className="assessment-question-actions">{checked ? <button type="button" className="entry-primary" onClick={continueAfterFeedback}>{index === 7 ? "Sonucu gör →" : "Devam et →"}</button> : <button type="button" className="entry-primary" onClick={checkAnswer}>Cevabı kontrol et</button>}</footer>
+    <footer className="assessment-question-actions">{checked ? <button type="button" className="entry-primary" onClick={continueAfterFeedback} disabled={busy}>{index === 7 ? "Sonucu gör →" : "Devam et →"}</button> : <button type="button" className="entry-primary" onClick={checkAnswer} disabled={busy}>Cevabı kontrol et</button>}</footer>
   </section>;
 }

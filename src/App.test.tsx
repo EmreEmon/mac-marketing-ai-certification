@@ -1,8 +1,24 @@
-import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render as rtlRender, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import App from "./App";
+import type { ReactElement } from "react";
+import { testCache, LearningTestProvider, TEST_PROGRESS_KEY as PROGRESS_KEY, TEST_ORIENTATION_KEY as ORIENTATION_KEY, TEST_UNIT_INTRODUCTIONS_KEY as UNIT_INTRODUCTIONS_KEY, TEST_GOD_MODE_KEY as GOD_MODE_KEY } from "./test/learning-cache";
+const render = (ui: ReactElement) => rtlRender(ui, { wrapper: LearningTestProvider });
+const { forceAssessmentResult, forceFinalAssessmentResult, writeCompletion } = testCache.progress;
+import type { AuthContextValue } from "./auth/AuthProvider";
+import { createEntryFlow } from "./auth/auth-entry-state";
+const { useAuthMock, useProfileMock } = vi.hoisted(() => ({ useAuthMock: vi.fn(), useProfileMock: vi.fn() }));
+vi.mock("./auth/AuthProvider", () => ({ useAuth: useAuthMock }));
+vi.mock("./auth/LearnerProfileProvider", async importOriginal => ({ ...await importOriginal<typeof import("./auth/LearnerProfileProvider")>(), useLearnerProfile: useProfileMock }));
+function mockAuthenticatedLearner() {
+  useProfileMock.mockReturnValue({
+    status: "ready", profile: { first_name: "Test", last_name: "Learner", education_work_status: "working_professional", status_other: null, marketing_consent: false },
+    enrollment: {}, error: null, isSubmitting: false, retry: vi.fn(), signOut: vi.fn(), submit: vi.fn(),
+  });
+  const user = { id: "test-user", email: "test@example.com", user_metadata: { full_name: "Test Learner" } };
+  useAuthMock.mockReturnValue({ session: { user, access_token: "synthetic-test-token" }, user, isLoading: false, error: null, initializationStatus: "ready", callbackStatus: "none", recoveryStatus: "idle", restartAuthentication: vi.fn(), signOut: vi.fn().mockResolvedValue(true), entryFlow: createEntryFlow() } as unknown as AuthContextValue);
+}
 import lessonManifest from "./lesson-manifest.json";
-import { forceAssessmentResult, forceFinalAssessmentResult, PROGRESS_KEY, writeCompletion } from "./lesson-player/course-progress";
 
 type PlayerOptions = {
   events: { onReady: () => void; onStateChange: (event: { data: number }) => void };
@@ -25,9 +41,6 @@ class MockYouTubePlayer {
 }
 
 const REGISTRATION_KEY = "ainm:v1:registration";
-const ORIENTATION_KEY = "ainm:v1:orientation";
-const UNIT_INTRODUCTIONS_KEY = "ainm:v1:unit-introductions";
-const GOD_MODE_KEY = "ainm:dev:god-mode";
 
 function prepareLearner() {
   localStorage.setItem(REGISTRATION_KEY, JSON.stringify({
@@ -60,9 +73,45 @@ function completeEligibleLearner(finalScore = 20) {
 describe("application progression wiring", () => {
   beforeEach(() => {
     localStorage.clear();
+    mockAuthenticatedLearner();
     prepareLearner();
     installYouTubeMock();
     window.location.hash = "#/course";
+  });
+
+  it.each(["loading", "incomplete", "missing-enrollment", "error"])("denies learner mounting for profile state %s despite legacy registration and God Mode", (status) => {
+    useProfileMock.mockReturnValue({ ...useProfileMock(), status, error: status === "error" ? "Profil yüklenemedi." : null });
+    localStorage.setItem(GOD_MODE_KEY, "1");
+    window.location.hash = "#/lesson/1.1";
+    const write = vi.spyOn(Storage.prototype, "setItem");
+    render(<App />);
+    expect(document.querySelector(".academy-app")).toBeNull();
+    expect(MockYouTubePlayer.instances).toHaveLength(0);
+    expect(write).not.toHaveBeenCalled();
+  });
+
+  it.each(["/", "/help", "/credits"])("keeps public %s accessible during profile read failure", (route) => {
+    useProfileMock.mockReturnValue({ ...useProfileMock(), status: "error", error: "Profil yüklenemedi." });
+    window.location.hash = `#${route}`;
+    render(<App />);
+    expect(document.querySelector(".public-page")).not.toBeNull();
+    expect(document.querySelector(".auth-page")).toBeNull();
+  });
+
+  it("automatically resumes an enrolled callback learner, then leaves later home visits public", async () => {
+    useAuthMock.mockReturnValue({ ...useAuthMock(), callbackStatus: "succeeded" });
+    window.location.hash = "#/";
+    render(<App />);
+
+    await waitFor(() => expect(window.location.hash).toBe("#/lesson/1.1"));
+    expect(screen.getByRole("heading", { name: lessonManifest.units[0].lessons[0].title })).toBeInTheDocument();
+
+    act(() => {
+      window.location.hash = "#/";
+      window.dispatchEvent(new HashChangeEvent("hashchange"));
+    });
+    expect(await screen.findByRole("heading", { name: "AI çağında pazarlamanın geleceğine hazırlan." })).toBeInTheDocument();
+    expect(window.location.hash).toBe("#/");
   });
 
   it("unlocks only the next intended lesson under normal learner locks", () => {
@@ -243,7 +292,7 @@ describe("application progression wiring", () => {
     expect(screen.queryByRole("heading", { name: /Tebrikler/ })).not.toBeInTheDocument();
   });
 
-  it("presents completed requirements, final score, eligibility, and a distinct not-issued state", () => {
+  it("preserves local completion while refusing to treat it as trusted certificate eligibility", () => {
     completeEligibleLearner(20);
     window.location.hash = "#/completion";
     render(<App />);
@@ -251,9 +300,9 @@ describe("application progression wiring", () => {
     expect(screen.getByRole("heading", { name: "Tebrikler, Test." })).toBeInTheDocument();
     expect(screen.getByText("6 / 6")).toBeInTheDocument();
     expect(screen.getByText("20 / 24")).toBeInTheDocument();
-    expect(screen.getByText("Sertifika almaya uygunsun.")).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: /Sertifika henüz düzenlenmedi/ })).toBeInTheDocument();
-    expect(screen.getByText(/daha sonra Certopus üzerinden bağlanacak/)).toBeInTheDocument();
+    expect(screen.getByText("Yerel ilerleme tek başına sertifika düzenlemez.")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /Güvenilir kayıtlar kontrol ediliyor/ })).toBeInTheDocument();
+    expect(screen.getByText(/gerçek sertifika için ders ve değerlendirme kanıtlarının sunucuda doğrulanması gerekir/)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /indir|download|sertifika oluştur/i })).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /doğrula|verification/i })).not.toBeInTheDocument();
   });
@@ -293,7 +342,8 @@ describe("application progression wiring", () => {
     expect(localStorage.getItem(PROGRESS_KEY)).toBe(progressBefore);
   });
 
-  it("shows identity fields when Help is opened without registration", () => {
+  it("shows identity fields when Help is opened without authentication", () => {
+    useAuthMock.mockReturnValue({ ...useAuthMock(), session: null, user: null });
     localStorage.removeItem(REGISTRATION_KEY);
     window.location.hash = "#/help";
     render(<App />);

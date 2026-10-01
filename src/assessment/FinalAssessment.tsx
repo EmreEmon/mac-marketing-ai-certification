@@ -1,16 +1,29 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { FINAL_ASSESSMENT_SIZE, FINAL_PASSING_SCORE, isAnswerComplete, materializeAttempt } from "./assessment-engine";
 import type { AssessmentQuestion, StableOptionId, StoredFinalAssessmentAttempt } from "./types";
-import { beginFinalAssessmentAttempt, getFinalAssessmentProgress, isFinalRemediationComplete, submitFinalAssessmentAttempt, updateFinalAssessmentAttempt } from "../lesson-player/course-progress";
+import { useLearningCache } from "../auth/LearningCacheProvider";
+import type { CertificationApi } from "../certification/certification-api";
 import "./assessment.css";
 
-type Props = { onExit: () => void; onPassed: () => void; onProgress: () => void };
+type Props = { onExit: () => void; onPassed: () => void; onProgress: () => void; certification?: CertificationApi };
+const isServerAttemptId = (value: string | undefined) => Boolean(value && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value));
 
-export default function FinalAssessment({ onExit, onPassed, onProgress }: Props) {
+export default function FinalAssessment({ onExit, onPassed, onProgress, certification }: Props) {
+  const { progress: {
+    beginFinalAssessmentAttempt,
+    beginTrustedFinalAssessmentAttempt,
+    getFinalAssessmentProgress,
+    isFinalRemediationComplete,
+    submitFinalAssessmentAttempt,
+    recordTrustedFinalAssessmentResult,
+    updateFinalAssessmentAttempt,
+  } } = useLearningCache();
   const initialProgress = getFinalAssessmentProgress();
-  const [attempt, setAttempt] = useState<StoredFinalAssessmentAttempt | null>(() => initialProgress.currentAttempt ?? null);
-  const [screen, setScreen] = useState<"intro" | "questions" | "results">(() => initialProgress.currentAttempt?.submittedAt || initialProgress.passed ? "results" : initialProgress.currentAttempt ? "questions" : "intro");
+  const initialAttempt = certification && !isServerAttemptId(initialProgress.currentAttempt?.id) ? null : initialProgress.currentAttempt ?? null;
+  const [attempt, setAttempt] = useState<StoredFinalAssessmentAttempt | null>(initialAttempt);
+  const [screen, setScreen] = useState<"intro" | "questions" | "results">(() => initialAttempt?.submittedAt ? "results" : initialAttempt ? "questions" : "intro");
   const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
   const questionHeadingRef = useRef<HTMLHeadingElement>(null);
   const questions = useMemo(() => attempt ? materializeAttempt(attempt) : [], [attempt]);
 
@@ -18,16 +31,21 @@ export default function FinalAssessment({ onExit, onPassed, onProgress }: Props)
     if (screen === "questions") questionHeadingRef.current?.focus();
   }, [attempt?.currentQuestionIndex, screen]);
 
-  const start = () => {
+  const start = async () => {
+    setBusy(true);
     try {
-      const next = beginFinalAssessmentAttempt();
+      let next: StoredFinalAssessmentAttempt;
+      if (certification) {
+        const server = await certification.startFinal();
+        next = beginTrustedFinalAssessmentAttempt({ id: server.attemptId, cycle: server.cycle, attemptInCycle: server.attemptInCycle, questionIds: server.questionIds, optionOrder: server.optionOrder, startedAt: server.startedAt });
+      } else next = beginFinalAssessmentAttempt();
       setAttempt(next);
       setScreen("questions");
       setError("");
       onProgress();
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Final değerlendirme başlatılamadı.");
-    }
+    } finally { setBusy(false); }
   };
 
   const saveDraft = (next: StoredFinalAssessmentAttempt) => {
@@ -55,7 +73,7 @@ export default function FinalAssessment({ onExit, onPassed, onProgress }: Props)
     <div className="final-attempt-timeline"><div><span>01</span><strong>İlk deneme</strong><small>Sonuçtan sonra zayıf alanlarını gör.</small></div><div><span>02</span><strong>İkinci deneme</strong><small>Hemen kullanabileceğin ikinci hakkın.</small></div><div><span>03</span><strong>Gerekirse yeniden hazırlan</strong><small>Her zayıf üniteden önerilen bir dersi ziyaret et.</small></div></div>
     <p className="assessment-note sealed-feedback">Yanıt anahtarı paylaşılmaz. İkinci başarısız denemeden sonra önerilen ziyaretleri tamamlayarak yeni bir iki denemelik döngü açabilirsin.</p>
     {error && <p className="assessment-error" role="alert">{error}</p>}
-    <div className="assessment-actions final-start-band"><div><strong>24 soru · 18 / 24 geçme puanı</strong><span>Her üniteden 4 soru</span></div><button type="button" className="text-button" onClick={onExit}>Programa dön</button><button type="button" className="entry-primary" onClick={start}>Final değerlendirmesine başla →</button></div>
+    <div className="assessment-actions final-start-band"><div><strong>24 soru · 18 / 24 geçme puanı</strong><span>Her üniteden 4 soru</span></div><button type="button" className="text-button" onClick={onExit}>Programa dön</button><button type="button" className="entry-primary" onClick={start} disabled={busy}>Final değerlendirmesine başla →</button></div>
   </section>;
 
   if (screen === "results" && attempt?.score !== undefined) {
@@ -93,20 +111,23 @@ export default function FinalAssessment({ onExit, onPassed, onProgress }: Props)
     if (stored) setAttempt({ ...stored });
     setError("");
   };
-  const submit = () => {
+  const submit = async () => {
     if (!isAnswerComplete(question, selected)) {
       setError(question.type === "Multi-select — choose 2" ? "Göndermeden önce tam olarak iki seçenek işaretle." : "Göndermeden önce bir seçenek işaretle.");
       return;
     }
+    setBusy(true);
     try {
-      const progress = submitFinalAssessmentAttempt();
+      const progress = certification
+        ? recordTrustedFinalAssessmentResult(await certification.submitFinal(attempt.id, attempt.answers))
+        : submitFinalAssessmentAttempt();
       setAttempt(progress.currentAttempt ?? attempt);
       setScreen("results");
       setError("");
       onProgress();
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Yanıtlar gönderilemedi.");
-    }
+    } finally { setBusy(false); }
   };
 
   return <section className="assessment-shell assessment-question-screen final-assessment">
@@ -121,6 +142,6 @@ export default function FinalAssessment({ onExit, onPassed, onProgress }: Props)
       })}</fieldset>
       {error && <p className="assessment-error" role="alert">{error}</p>}
     </article>
-    <footer className="assessment-question-actions final-question-actions">{index > 0 && <button type="button" className="text-button" onClick={() => move(index - 1)}>← Önceki soru</button>}<button type="button" className="entry-primary" onClick={() => index === FINAL_ASSESSMENT_SIZE - 1 ? submit() : move(index + 1)}>{index === FINAL_ASSESSMENT_SIZE - 1 ? `Yanıtları gönder · ${FINAL_PASSING_SCORE}/24 hedefi →` : "Sonraki soru →"}</button></footer>
+    <footer className="assessment-question-actions final-question-actions">{index > 0 && <button type="button" className="text-button" onClick={() => move(index - 1)} disabled={busy}>← Önceki soru</button>}<button type="button" className="entry-primary" disabled={busy} onClick={() => index === FINAL_ASSESSMENT_SIZE - 1 ? submit() : move(index + 1)}>{index === FINAL_ASSESSMENT_SIZE - 1 ? `Yanıtları gönder · ${FINAL_PASSING_SCORE}/24 hedefi →` : "Sonraki soru →"}</button></footer>
   </section>;
 }

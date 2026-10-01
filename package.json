@@ -8,11 +8,16 @@
     "generate:assessment-data": "node tools/generate_assessment_data.mjs",
     "generate:curriculum-data": "node tools/generate_curriculum_data.mjs",
     "validate:assessment-data": "node tools/validate_assessment_data.mjs",
+    "verify:certification-banks": "node tools/verify_certification_banks.mjs",
+    "verify:certification": "npm test && npm run build && npm run verify:certification-banks && npm run verify:bundle-security && deno test --allow-env supabase/functions/certification/core_test.ts supabase/functions/certification/automatic_test.ts",
     "test": "vitest run",
     "build": "node tools/validate_assessment_data.mjs && tsc -b && vite build",
-    "preview": "vite preview --host 127.0.0.1"
+    "verify:bundle-security": "node tools/verify_bundle_security.mjs",
+    "preview": "vite preview --host 127.0.0.1",
+    "preview:auth": "vitest run --config auth-preview.config.ts"
   },
   "dependencies": {
+    "@supabase/supabase-js": "2.116.0",
     "@vitejs/plugin-react": "latest",
     "react": "latest",
     "react-dom": "latest",

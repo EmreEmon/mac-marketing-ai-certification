@@ -1,11 +1,12 @@
-import { fireEvent, render, screen } from "@testing-library/react";
-import { useState } from "react";
+import { fireEvent, render as testingRender, screen } from "@testing-library/react";
+import { useState, type ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { PROGRESS_KEY } from "../lesson-player/course-progress";
+import { LearningTestProvider, TEST_GOD_MODE_KEY, TEST_ORIENTATION_KEY, TEST_PROGRESS_KEY, testCache } from "../test/learning-cache";
 import DevTools from "./DevTools";
 
-const GOD_MODE_KEY = "ainm:dev:god-mode";
-const ORIENTATION_KEY = "ainm:v1:orientation";
+function render(ui: ReactNode) {
+  return testingRender(ui, { wrapper: LearningTestProvider });
+}
 
 function Harness() {
   const [godMode, setGodMode] = useState(false);
@@ -16,28 +17,28 @@ describe("development progress utilities", () => {
   beforeEach(() => localStorage.clear());
 
   it("keeps God Mode separate from learner progress", () => {
-    const savedProgress = JSON.stringify({ "1.1": { completedAt: "2026-08-23T10:00:00.000Z" } });
-    localStorage.setItem(PROGRESS_KEY, savedProgress);
+    testCache.progress.writeCompletion("1.1");
+    const savedProgress = localStorage.getItem(TEST_PROGRESS_KEY);
     render(<Harness />);
 
     fireEvent.click(screen.getByRole("button", { name: "Disabled" }));
-    expect(localStorage.getItem(GOD_MODE_KEY)).toBe("1");
-    expect(localStorage.getItem(PROGRESS_KEY)).toBe(savedProgress);
+    expect(localStorage.getItem(TEST_GOD_MODE_KEY)).toBe("1");
+    expect(localStorage.getItem(TEST_PROGRESS_KEY)).toBe(savedProgress);
 
     fireEvent.click(screen.getByRole("button", { name: "Enabled" }));
-    expect(localStorage.getItem(GOD_MODE_KEY)).toBe("0");
-    expect(localStorage.getItem(PROGRESS_KEY)).toBe(savedProgress);
+    expect(localStorage.getItem(TEST_GOD_MODE_KEY)).toBe("0");
+    expect(localStorage.getItem(TEST_PROGRESS_KEY)).toBe(savedProgress);
   });
 
   it("reset progress removes only learner progress", () => {
-    localStorage.setItem(PROGRESS_KEY, JSON.stringify({ "1.1": { completedAt: "2026-08-23T10:00:00.000Z" } }));
-    localStorage.setItem(GOD_MODE_KEY, "1");
-    localStorage.setItem(ORIENTATION_KEY, "complete");
+    testCache.progress.writeCompletion("1.1");
+    testCache.write("god-mode", "1");
+    testCache.write("orientation", "complete");
     render(<Harness />);
 
     fireEvent.click(screen.getByRole("button", { name: "Reset learner progress" }));
-    expect(localStorage.getItem(PROGRESS_KEY)).toBeNull();
-    expect(localStorage.getItem(GOD_MODE_KEY)).toBe("1");
-    expect(localStorage.getItem(ORIENTATION_KEY)).toBe("complete");
+    expect(localStorage.getItem(TEST_PROGRESS_KEY)).toBeNull();
+    expect(localStorage.getItem(TEST_GOD_MODE_KEY)).toBe("1");
+    expect(localStorage.getItem(TEST_ORIENTATION_KEY)).toBe("complete");
   });
 });

@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import lessonManifest from "./lesson-manifest.json";
-import { readProgress, writeCompletion, type ProgressState } from "./course-progress";
+import type { ProgressState } from "./course-progress";
+import { useLearningCache } from "../auth/LearningCacheProvider";
 
 declare global {
   interface Window {
@@ -83,6 +84,7 @@ export default function LessonPlayer({
   onNext,
   nextLabel = "Sonraki derse geç",
 }: LessonPlayerProps) {
+  const { progress: { readProgress, writeCompletion } } = useLearningCache();
   const lesson = useMemo(
     () => PROGRAM_LESSONS.find((item) => item.id === lessonId) ?? null,
     [lessonId],
@@ -95,6 +97,7 @@ export default function LessonPlayer({
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const segmentIndexRef = useRef(0);
   const completionHandledRef = useRef(false);
+  const serverCompletionHandledRef = useRef(false);
   const finalSecondsAnnouncedRef = useRef(false);
   const [ready, setReady] = useState(false);
   const [segmentIndex, setSegmentIndex] = useState(0);
@@ -137,6 +140,7 @@ export default function LessonPlayer({
     ) as ProgressState;
     const alreadyComplete = Boolean(validProgress[lesson.id]);
     completionHandledRef.current = alreadyComplete;
+    serverCompletionHandledRef.current = false;
     finalSecondsAnnouncedRef.current = false;
     segmentIndexRef.current = 0;
     setSegmentIndex(0);
@@ -146,7 +150,7 @@ export default function LessonPlayer({
     setComplete(alreadyComplete);
     setElapsedLessonTime(alreadyComplete ? lessonTimeline.totalDuration : 0);
     setEndingSoon(false);
-  }, [lesson, lessonTimeline.totalDuration]);
+  }, [lesson, lessonTimeline.totalDuration, readProgress]);
 
   const stopPolling = useCallback(() => {
     if (timerRef.current !== null) {
@@ -160,13 +164,17 @@ export default function LessonPlayer({
     setElapsedLessonTime(lessonTimeline.totalDuration);
     setEndingSoon(false);
     setComplete(true);
-    if (completionHandledRef.current) return;
-    completionHandledRef.current = true;
-    const nextProgress = writeCompletion(lesson.id);
-    setProgress(nextProgress);
-    window.dispatchEvent(new CustomEvent("ainm:progress-changed", { detail: { lessonId: lesson.id } }));
-    onComplete?.(lesson.id);
-  }, [lesson, lessonTimeline.totalDuration, onComplete]);
+    if (!completionHandledRef.current) {
+      completionHandledRef.current = true;
+      const nextProgress = writeCompletion(lesson.id);
+      setProgress(nextProgress);
+      window.dispatchEvent(new CustomEvent("ainm:progress-changed", { detail: { lessonId: lesson.id } }));
+    }
+    if (!serverCompletionHandledRef.current) {
+      serverCompletionHandledRef.current = true;
+      onComplete?.(lesson.id);
+    }
+  }, [lesson, lessonTimeline.totalDuration, onComplete, writeCompletion]);
 
   const startPolling = useCallback(() => {
     if (!lesson) return;

@@ -2,7 +2,6 @@ import lessonManifest from "./lesson-manifest.json";
 import { analyzeWeakAreas, FINAL_ASSESSMENT_SIZE, FINAL_PASSING_SCORE, generateAttemptBlueprint, generateFinalAttemptBlueprint, getQuestion, getUnitQuestion, isAnswerComplete, isAnswerCorrect, materializeAttempt, scoreAttempt, validateFinalAttemptQuestions } from "../assessment/assessment-engine";
 import type { FinalWeakArea, StableOptionId, StoredAssessmentAttempt, StoredFinalAssessmentAttempt } from "../assessment/types";
 
-export const PROGRESS_KEY = "ainm:v1:progress";
 export const LEARNER_STATE_VERSION = 3;
 
 export type ProgressState = Record<string, { completedAt: string }>;
@@ -43,6 +42,8 @@ export type LearnerState = {
   finalAssessment: FinalAssessmentProgress;
   certificateEligible: boolean;
 };
+export type ResumeAction = { type: "lesson"; lessonId: string } | { type: "assessment"; unit: number } | { type: "final-assessment" } | { type: "complete" };
+export type CourseProgressStorage = { read(): string | null; write(value: string): void };
 
 const PROGRAM_LESSON_IDS = lessonManifest.units.flatMap((unit) => unit.lessons.map((lesson) => lesson.id));
 const VALID_LESSON_IDS = new Set(PROGRAM_LESSON_IDS);
@@ -117,6 +118,7 @@ function sanitizeAttempt(input: unknown, unit: number): StoredAssessmentAttempt 
     optionOrder: value.optionOrder,
     answers,
     submittedQuestionIds: [...new Set(submittedQuestionIds)],
+    revealedCorrectOptionIds: Object.fromEntries(Object.entries(value.revealedCorrectOptionIds ?? {}).filter(([questionId, ids]) => value.questionIds!.includes(questionId) && Array.isArray(ids)).map(([questionId, ids]) => [questionId, ids.filter((id): id is StableOptionId => validOptionIds.has(id as StableOptionId))])),
     currentQuestionIndex,
     startedAt: typeof value.startedAt === "string" ? value.startedAt : new Date(0).toISOString(),
     ...(typeof value.submittedAt === "string" ? { submittedAt: value.submittedAt } : {}),
@@ -156,7 +158,7 @@ function sanitizeFinalAttempt(input: unknown): StoredFinalAssessmentAttempt | nu
     ...(submittedAt ? { submittedAt } : {}),
     ...(submittedAt && typeof value.score === "number" ? { score: value.score } : {}),
     ...(submittedAt && typeof value.passed === "boolean" ? { passed: value.passed } : {}),
-    ...(submittedAt ? { weakAreas: analyzeWeakAreas(attemptQuestions, answers) } : {}),
+    ...(submittedAt ? { weakAreas: Array.isArray(value.weakAreas) ? value.weakAreas as FinalWeakArea[] : analyzeWeakAreas(attemptQuestions, answers) } : {}),
   };
 }
 
@@ -199,16 +201,16 @@ export function deriveCertificateEligible(state: Pick<LearnerState, "lessons" | 
   return lessonManifest.units.every((unit) => isUnitAcademicallyCompleteInState(unit.unit, state)) && state.finalAssessment.passed;
 }
 
+export function createCourseProgress(storage: CourseProgressStorage) {
 function persist(state: LearnerState) {
   state.certificateEligible = deriveCertificateEligible(state);
-  if (typeof window !== "undefined") window.localStorage.setItem(PROGRESS_KEY, JSON.stringify(state));
+  storage.write(JSON.stringify(state));
   return state;
 }
 
-export function readLearnerState(): LearnerState {
-  if (typeof window === "undefined") return emptyState();
+function readLearnerState(): LearnerState {
   try {
-    const raw = window.localStorage.getItem(PROGRESS_KEY);
+    const raw = storage.read();
     if (!raw) return emptyState();
     const parsed = JSON.parse(raw) as unknown;
     if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return emptyState();
@@ -224,15 +226,15 @@ export function readLearnerState(): LearnerState {
   } catch { return emptyState(); }
 }
 
-export function readProgress(): ProgressState { return readLearnerState().lessons; }
+function readProgress(): ProgressState { return readLearnerState().lessons; }
 
-export function hasEnteredLessonBriefing(lessonId: string, state = readLearnerState()) {
+function hasEnteredLessonBriefing(lessonId: string, state = readLearnerState()) {
   return Boolean(state.lessonBriefings[lessonId] || state.lessons[lessonId]);
 }
 
-export function recordLessonBriefingEntry(lessonId: string): LessonBriefingState {
+function recordLessonBriefingEntry(lessonId: string): LessonBriefingState {
   const state = readLearnerState();
-  if (typeof window === "undefined" || !VALID_LESSON_IDS.has(lessonId)) return state.lessonBriefings;
+  if (!VALID_LESSON_IDS.has(lessonId)) return state.lessonBriefings;
   if (!state.lessonBriefings[lessonId]) {
     state.lessonBriefings[lessonId] = { enteredAt: new Date().toISOString() };
     persist(state);
@@ -240,9 +242,9 @@ export function recordLessonBriefingEntry(lessonId: string): LessonBriefingState
   return state.lessonBriefings;
 }
 
-export function writeCompletion(lessonId: string): ProgressState {
+function writeCompletion(lessonId: string): ProgressState {
   const state = readLearnerState();
-  if (typeof window === "undefined" || !VALID_LESSON_IDS.has(lessonId)) return state.lessons;
+  if (!VALID_LESSON_IDS.has(lessonId)) return state.lessons;
   if (!state.lessons[lessonId]) {
     state.lessons[lessonId] = { completedAt: new Date().toISOString() };
     persist(state);
@@ -254,11 +256,11 @@ function defaultAssessment(): UnitAssessmentProgress {
   return { attemptCount: 0, latestScore: null, highestScore: null, passed: false, latestStatus: "not-started" };
 }
 
-export function getUnitAssessmentProgress(unit: number, state = readLearnerState()): UnitAssessmentProgress {
+function getUnitAssessmentProgress(unit: number, state = readLearnerState()): UnitAssessmentProgress {
   return state.assessments[String(unit)] ?? defaultAssessment();
 }
 
-export function beginAssessmentAttempt(unit: number): StoredAssessmentAttempt {
+function beginAssessmentAttempt(unit: number): StoredAssessmentAttempt {
   const state = readLearnerState();
   const previous = getUnitAssessmentProgress(unit, state);
   const attempt: StoredAssessmentAttempt = {
@@ -272,7 +274,17 @@ export function beginAssessmentAttempt(unit: number): StoredAssessmentAttempt {
   return attempt;
 }
 
-export function updateAssessmentAttempt(unit: number, updates: { answers?: Record<string, StableOptionId[]>; currentQuestionIndex?: number }): StoredAssessmentAttempt | null {
+function beginTrustedAssessmentAttempt(unit: number, input: { id: string; questionIds: string[]; optionOrder: Record<string, StableOptionId[]>; startedAt: string; attemptNumber: number }): StoredAssessmentAttempt {
+  const state = readLearnerState();
+  const previous = getUnitAssessmentProgress(unit, state);
+  const attempt: StoredAssessmentAttempt = { id: input.id, unit, questionIds: input.questionIds, optionOrder: input.optionOrder, answers: {}, submittedQuestionIds: [], revealedCorrectOptionIds: {}, currentQuestionIndex: 0, startedAt: input.startedAt };
+  if (materializeAttempt(attempt).length !== 8) throw new Error("Trusted unit attempt is invalid.");
+  state.assessments[String(unit)] = { ...previous, attemptCount: Math.max(previous.attemptCount + 1, input.attemptNumber), latestStatus: "in-progress", currentAttempt: attempt };
+  persist(state);
+  return attempt;
+}
+
+function updateAssessmentAttempt(unit: number, updates: { answers?: Record<string, StableOptionId[]>; currentQuestionIndex?: number }): StoredAssessmentAttempt | null {
   const state = readLearnerState();
   const progress = getUnitAssessmentProgress(unit, state);
   if (!progress.currentAttempt || progress.currentAttempt.submittedAt) return null;
@@ -288,7 +300,7 @@ export function updateAssessmentAttempt(unit: number, updates: { answers?: Recor
   return progress.currentAttempt;
 }
 
-export function submitAssessmentQuestion(unit: number, questionId: string): StoredAssessmentAttempt {
+function submitAssessmentQuestion(unit: number, questionId: string): StoredAssessmentAttempt {
   const state = readLearnerState();
   const progress = getUnitAssessmentProgress(unit, state);
   const attempt = progress.currentAttempt;
@@ -304,7 +316,17 @@ export function submitAssessmentQuestion(unit: number, questionId: string): Stor
   return attempt;
 }
 
-export function submitAssessmentAttempt(unit: number, score: number, options: { allowIncomplete?: boolean } = {}): UnitAssessmentProgress {
+function recordTrustedAssessmentQuestion(unit: number, questionId: string, correctOptionIds: StableOptionId[]): StoredAssessmentAttempt {
+  const attempt = submitAssessmentQuestion(unit, questionId);
+  const state = readLearnerState();
+  const progress = getUnitAssessmentProgress(unit, state);
+  progress.currentAttempt = { ...attempt, revealedCorrectOptionIds: { ...(attempt.revealedCorrectOptionIds ?? {}), [questionId]: [...correctOptionIds] } };
+  state.assessments[String(unit)] = progress;
+  persist(state);
+  return progress.currentAttempt;
+}
+
+function submitAssessmentAttempt(unit: number, score: number, options: { allowIncomplete?: boolean } = {}): UnitAssessmentProgress {
   const state = readLearnerState();
   const progress = getUnitAssessmentProgress(unit, state);
   if (!progress.currentAttempt) throw new Error(`Unit ${unit} has no current attempt.`);
@@ -322,36 +344,42 @@ export function submitAssessmentAttempt(unit: number, score: number, options: { 
   return progress;
 }
 
-export function forceAssessmentResult(unit: number, score: number) {
+function recordTrustedAssessmentResult(unit: number, result: { score: number; passed: boolean }): UnitAssessmentProgress {
+  const progress = getUnitAssessmentProgress(unit);
+  if (result.passed !== (result.score >= 6)) throw new Error("Trusted unit result is inconsistent.");
+  return submitAssessmentAttempt(unit, result.score);
+}
+
+function forceAssessmentResult(unit: number, score: number) {
   beginAssessmentAttempt(unit);
   return submitAssessmentAttempt(unit, score, { allowIncomplete: true });
 }
 
-export function resetUnitAssessment(unit: number) {
+function resetUnitAssessment(unit: number) {
   const state = readLearnerState();
   delete state.assessments[String(unit)];
   persist(state);
 }
 
-export function getFinalAssessmentProgress(state = readLearnerState()): FinalAssessmentProgress {
+function getFinalAssessmentProgress(state = readLearnerState()): FinalAssessmentProgress {
   return state.finalAssessment;
 }
 
-export function areAllUnitAssessmentsPassed(state = readLearnerState()) {
+function areAllUnitAssessmentsPassed(state = readLearnerState()) {
   return lessonManifest.units.every((unit) => getUnitAssessmentProgress(unit.unit, state).passed);
 }
 
-export function isFinalAssessmentUnlocked(state = readLearnerState()) {
+function isFinalAssessmentUnlocked(state = readLearnerState()) {
   return areAllUnitAssessmentsPassed(state);
 }
 
-export function isFinalRemediationComplete(progress: FinalAssessmentProgress = getFinalAssessmentProgress()) {
+function isFinalRemediationComplete(progress: FinalAssessmentProgress = getFinalAssessmentProgress()) {
   if (!progress.remediation) return true;
   const visited = new Set(progress.remediation.visitedLessonIds);
   return Object.values(progress.remediation.requiredLessonsByUnit).every((lessonIds) => lessonIds.some((lessonId) => visited.has(lessonId)));
 }
 
-export function beginFinalAssessmentAttempt(options: { allowLocked?: boolean } = {}): StoredFinalAssessmentAttempt {
+function beginFinalAssessmentAttempt(options: { allowLocked?: boolean } = {}): StoredFinalAssessmentAttempt {
   const state = readLearnerState();
   const previous = getFinalAssessmentProgress(state);
   if (!options.allowLocked && !isFinalAssessmentUnlocked(state)) throw new Error("The final assessment is locked until all six unit assessments are passed.");
@@ -388,7 +416,18 @@ export function beginFinalAssessmentAttempt(options: { allowLocked?: boolean } =
   return attempt;
 }
 
-export function updateFinalAssessmentAttempt(updates: { answers?: Record<string, StableOptionId[]>; currentQuestionIndex?: number }): StoredFinalAssessmentAttempt | null {
+function beginTrustedFinalAssessmentAttempt(input: { id: string; cycle: number; attemptInCycle: number; questionIds: string[]; optionOrder: Record<string, StableOptionId[]>; startedAt: string }): StoredFinalAssessmentAttempt {
+  const state = readLearnerState();
+  const previous = getFinalAssessmentProgress(state);
+  const attempt: StoredFinalAssessmentAttempt = { id: input.id, cycle: input.cycle, attemptInCycle: input.attemptInCycle, questionIds: input.questionIds, optionOrder: input.optionOrder, answers: {}, currentQuestionIndex: 0, startedAt: input.startedAt };
+  if (materializeAttempt(attempt).length !== FINAL_ASSESSMENT_SIZE) throw new Error("Trusted final attempt is invalid.");
+  state.finalAssessment = { ...previous, cycle: input.cycle, attemptsInCycle: input.attemptInCycle, totalAttemptCount: Math.max(previous.totalAttemptCount + 1, (input.cycle - 1) * 2 + input.attemptInCycle), latestStatus: "in-progress", currentAttempt: attempt };
+  delete state.finalAssessment.remediation;
+  persist(state);
+  return attempt;
+}
+
+function updateFinalAssessmentAttempt(updates: { answers?: Record<string, StableOptionId[]>; currentQuestionIndex?: number }): StoredFinalAssessmentAttempt | null {
   const state = readLearnerState();
   const progress = getFinalAssessmentProgress(state);
   if (!progress.currentAttempt || progress.currentAttempt.submittedAt) return null;
@@ -402,7 +441,7 @@ export function updateFinalAssessmentAttempt(updates: { answers?: Record<string,
   return progress.currentAttempt;
 }
 
-export function submitFinalAssessmentAttempt(): FinalAssessmentProgress {
+function submitFinalAssessmentAttempt(): FinalAssessmentProgress {
   const state = readLearnerState();
   const progress = getFinalAssessmentProgress(state);
   const attempt = progress.currentAttempt;
@@ -432,7 +471,25 @@ export function submitFinalAssessmentAttempt(): FinalAssessmentProgress {
   return progress;
 }
 
-export function recordFinalRemediationVisit(lessonId: string) {
+function recordTrustedFinalAssessmentResult(result: { score: number; passed: boolean; weakAreas: FinalWeakArea[]; status: "passed" | "failed" | "remediation-required" }): FinalAssessmentProgress {
+  const state = readLearnerState();
+  const progress = getFinalAssessmentProgress(state);
+  const attempt = progress.currentAttempt;
+  if (!attempt || attempt.submittedAt || result.passed !== (result.score >= FINAL_PASSING_SCORE)) throw new Error("Trusted final result is inconsistent.");
+  progress.currentAttempt = { ...attempt, submittedAt: new Date().toISOString(), score: result.score, passed: result.passed, weakAreas: result.weakAreas };
+  progress.latestScore = result.score;
+  progress.highestScore = Math.max(progress.highestScore ?? 0, result.score);
+  progress.passed = progress.passed || result.passed;
+  progress.weakAreas = result.weakAreas;
+  progress.latestStatus = result.status;
+  if (result.status === "remediation-required") progress.remediation = { requiredLessonsByUnit: Object.fromEntries(result.weakAreas.map((area) => [String(area.unit), area.recommendedLessons.map((lesson) => lesson.lessonId)])), visitedLessonIds: [], startedAt: new Date().toISOString() };
+  else delete progress.remediation;
+  state.finalAssessment = progress;
+  persist(state);
+  return progress;
+}
+
+function recordFinalRemediationVisit(lessonId: string) {
   const state = readLearnerState();
   const progress = getFinalAssessmentProgress(state);
   if (progress.latestStatus !== "remediation-required" || !progress.remediation) return progress;
@@ -445,7 +502,7 @@ export function recordFinalRemediationVisit(lessonId: string) {
   return progress;
 }
 
-export function resetFinalAssessment() {
+function resetFinalAssessment() {
   const state = readLearnerState();
   state.finalAssessment = defaultFinalAssessment();
   persist(state);
@@ -461,7 +518,7 @@ function incorrectCompleteAnswer(question: ReturnType<typeof materializeAttempt>
   throw new Error(`Question ${question.id} has no incorrect complete answer.`);
 }
 
-export function forceFinalAssessmentResult(score: number) {
+function forceFinalAssessmentResult(score: number) {
   if (!Number.isInteger(score) || score < 0 || score > FINAL_ASSESSMENT_SIZE) throw new Error("Final-assessment QA score must be between 0 and 24.");
   const attempt = beginFinalAssessmentAttempt({ allowLocked: true });
   const questions = materializeAttempt(attempt);
@@ -470,18 +527,16 @@ export function forceFinalAssessmentResult(score: number) {
   return submitFinalAssessmentAttempt();
 }
 
-export function areUnitLessonsComplete(unit: number, progress: ProgressState = readProgress()) {
+function areUnitLessonsComplete(unit: number, progress: ProgressState = readProgress()) {
   const found = lessonManifest.units.find((item) => item.unit === unit);
   return Boolean(found) && found!.lessons.every((lesson) => Boolean(progress[lesson.id]));
 }
 
-export function isUnitAcademicallyComplete(unit: number, state = readLearnerState()) {
+function isUnitAcademicallyComplete(unit: number, state = readLearnerState()) {
   return isUnitAcademicallyCompleteInState(unit, state);
 }
 
-export type ResumeAction = { type: "lesson"; lessonId: string } | { type: "assessment"; unit: number } | { type: "final-assessment" } | { type: "complete" };
-
-export function getResumeAction(state = readLearnerState()): ResumeAction {
+function getResumeAction(state = readLearnerState()): ResumeAction {
   for (const unit of lessonManifest.units) {
     const lesson = unit.lessons.find((item) => !state.lessons[item.id]);
     if (lesson) return { type: "lesson", lessonId: lesson.id };
@@ -490,11 +545,11 @@ export function getResumeAction(state = readLearnerState()): ResumeAction {
   return state.finalAssessment.passed ? { type: "complete" } : { type: "final-assessment" };
 }
 
-export function getResumeLessonId(progress: ProgressState = readProgress()): string | null {
+function getResumeLessonId(progress: ProgressState = readProgress()): string | null {
   return PROGRAM_LESSON_IDS.find((lessonId) => !progress[lessonId]) ?? null;
 }
 
-export function getProgressCounts(progress: ProgressState = readProgress(), state = readLearnerState()) {
+function getProgressCounts(progress: ProgressState = readProgress(), state = readLearnerState()) {
   const programCompleted = PROGRAM_LESSON_IDS.reduce((count, lessonId) => count + (progress[lessonId] ? 1 : 0), 0);
   const unitCounts = lessonManifest.units.map((unit) => {
     const completed = unit.lessons.reduce((count, lesson) => count + (progress[lesson.id] ? 1 : 0), 0);
@@ -502,3 +557,41 @@ export function getProgressCounts(progress: ProgressState = readProgress(), stat
   });
   return { programCompleted, programTotal: PROGRAM_LESSON_IDS.length, academicUnitsCompleted: unitCounts.filter((unit) => unit.academicComplete).length, units: unitCounts, finalAssessment: state.finalAssessment, certificateEligible: deriveCertificateEligible(state) };
 }
+
+return {
+  readLearnerState,
+  readProgress,
+  hasEnteredLessonBriefing,
+  recordLessonBriefingEntry,
+  writeCompletion,
+  getUnitAssessmentProgress,
+  beginAssessmentAttempt,
+  beginTrustedAssessmentAttempt,
+  updateAssessmentAttempt,
+  submitAssessmentQuestion,
+  recordTrustedAssessmentQuestion,
+  submitAssessmentAttempt,
+  recordTrustedAssessmentResult,
+  forceAssessmentResult,
+  resetUnitAssessment,
+  getFinalAssessmentProgress,
+  areAllUnitAssessmentsPassed,
+  isFinalAssessmentUnlocked,
+  isFinalRemediationComplete,
+  beginFinalAssessmentAttempt,
+  beginTrustedFinalAssessmentAttempt,
+  updateFinalAssessmentAttempt,
+  submitFinalAssessmentAttempt,
+  recordTrustedFinalAssessmentResult,
+  recordFinalRemediationVisit,
+  resetFinalAssessment,
+  forceFinalAssessmentResult,
+  areUnitLessonsComplete,
+  isUnitAcademicallyComplete,
+  getResumeAction,
+  getResumeLessonId,
+  getProgressCounts,
+};
+}
+
+export type CourseProgress = ReturnType<typeof createCourseProgress>;
