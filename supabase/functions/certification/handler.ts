@@ -20,7 +20,8 @@ import {
 const COURSE_ID = "d31e2a90-b648-4c77-9a3b-04d8e6f12001";
 const CORS = {
   "access-control-allow-origin": "*",
-  "access-control-allow-headers": "authorization, apikey, content-type",
+  "access-control-allow-headers": "authorization, x-client-info, apikey, content-type",
+  "access-control-allow-methods": "POST, OPTIONS",
 };
 const unitQuestions =
   (unitBankJson as { questions: PrivateQuestion[] }).questions;

@@ -258,3 +258,19 @@ Deno.test("claim identity comes from verified auth, ignoring browser-supplied id
   equal(result.body.certificate.status, "queued");
   equal(h.posts(), 1);
 });
+
+Deno.test("browser SDK preflight allows its client-info header without authentication", async () => {
+  const handler = createCertificationHandler();
+  const response = await handler(new Request("https://example.invalid", {
+    method: "OPTIONS",
+    headers: {
+      origin: "https://marketing-ai-certification.netlify.app",
+      "access-control-request-method": "POST",
+      "access-control-request-headers": "authorization,x-client-info,apikey,content-type",
+    },
+  }));
+  equal(response.status, 200);
+  const allowed = response.headers.get("access-control-allow-headers")!.split(",").map(s => s.trim());
+  equal(["authorization", "x-client-info", "apikey", "content-type"].every(h => allowed.includes(h)), true);
+  equal(response.headers.get("access-control-allow-methods"), "POST, OPTIONS");
+});
