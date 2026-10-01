@@ -97,6 +97,7 @@ export default function LessonPlayer({
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const segmentIndexRef = useRef(0);
   const completionHandledRef = useRef(false);
+  const serverCompletionHandledRef = useRef(false);
   const finalSecondsAnnouncedRef = useRef(false);
   const [ready, setReady] = useState(false);
   const [segmentIndex, setSegmentIndex] = useState(0);
@@ -139,6 +140,7 @@ export default function LessonPlayer({
     ) as ProgressState;
     const alreadyComplete = Boolean(validProgress[lesson.id]);
     completionHandledRef.current = alreadyComplete;
+    serverCompletionHandledRef.current = false;
     finalSecondsAnnouncedRef.current = false;
     segmentIndexRef.current = 0;
     setSegmentIndex(0);
@@ -162,12 +164,16 @@ export default function LessonPlayer({
     setElapsedLessonTime(lessonTimeline.totalDuration);
     setEndingSoon(false);
     setComplete(true);
-    if (completionHandledRef.current) return;
-    completionHandledRef.current = true;
-    const nextProgress = writeCompletion(lesson.id);
-    setProgress(nextProgress);
-    window.dispatchEvent(new CustomEvent("ainm:progress-changed", { detail: { lessonId: lesson.id } }));
-    onComplete?.(lesson.id);
+    if (!completionHandledRef.current) {
+      completionHandledRef.current = true;
+      const nextProgress = writeCompletion(lesson.id);
+      setProgress(nextProgress);
+      window.dispatchEvent(new CustomEvent("ainm:progress-changed", { detail: { lessonId: lesson.id } }));
+    }
+    if (!serverCompletionHandledRef.current) {
+      serverCompletionHandledRef.current = true;
+      onComplete?.(lesson.id);
+    }
   }, [lesson, lessonTimeline.totalDuration, onComplete, writeCompletion]);
 
   const startPolling = useCallback(() => {

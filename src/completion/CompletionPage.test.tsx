@@ -1,0 +1,68 @@
+import { render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, it, vi } from "vitest";
+import type { CertificationApi, TrustedEligibility } from "../certification/certification-api";
+import CompletionPage from "./CompletionPage";
+
+const eligible: TrustedEligibility = { eligible: true, reason: "eligible", lessonsCompleted: 35, lessonsRequired: 35, unitAssessmentsPassed: 6, finalPassed: true, issuanceStatus: null };
+const props = { learnerName: "Test", finalScore: 20, units: Array.from({ length: 6 }, (_, index) => ({ unit: index + 1, name: `Unit ${index + 1}` })), onViewCourse: vi.fn(), onViewFinalResult: vi.fn() };
+
+function api(overrides: Partial<CertificationApi>): CertificationApi {
+  return {
+    status: vi.fn().mockResolvedValue({ eligibility: eligible, certificate: null }),
+    issue: vi.fn().mockResolvedValue({ eligibility: { ...eligible, reason: "certificate_already_issued" }, certificate: { status: "issued", provider_certificate_id: "cert-1", verification_url: "https://verify.example/cert-1", pdf_url: "https://verify.example/cert-1.pdf", issued_at: "2026-09-19T00:00:00Z" } }),
+    recordLessonCompletion: vi.fn(), startUnit: vi.fn(), checkUnitAnswer: vi.fn(), submitUnit: vi.fn(), startFinal: vi.fn(), submitFinal: vi.fn(), recordRemediationVisit: vi.fn(),
+    ...overrides,
+  } as CertificationApi;
+}
+
+describe("trusted certificate completion state", () => {
+  it("shows loading before trusted eligibility resolves", () => {
+    const certification = api({ status: vi.fn(() => new Promise<{ eligibility: TrustedEligibility; certificate: null }>(() => undefined)) });
+    render(<CompletionPage {...props} certification={certification} />);
+    expect(screen.getByText("Doğrulanıyor")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /Güvenilir kayıtlar kontrol ediliyor/ })).toBeInTheDocument();
+  });
+
+  it("does not dispatch from browser eligibility or page mounting", async () => {
+    const certification = api({});
+    render(<CompletionPage {...props} certification={certification} />);
+    await screen.findByText("Uygun");
+    expect(certification.issue).not.toHaveBeenCalled();
+    expect(screen.queryByRole("button", { name: "Sertifikamı hazırla →" })).not.toBeInTheDocument();
+  });
+
+  it.each(["issuing", "reconciliation_required"] as const)("does not offer another request for %s", async (status) => {
+    const certification = api({ status: vi.fn().mockResolvedValue({ eligibility: eligible, certificate: { status } }) });
+    render(<CompletionPage {...props} certification={certification} />);
+    await screen.findByText("Uygun");
+    expect(screen.queryByRole("button", { name: /Sertifikamı hazırla|Yeniden dene/ })).not.toBeInTheDocument();
+    expect(certification.issue).not.toHaveBeenCalled();
+  });
+
+  it("restores an already-issued certificate on refresh without reissuing", async () => {
+    const certification = api({ status: vi.fn().mockResolvedValue({ eligibility: { ...eligible, reason: "certificate_already_issued" }, certificate: { status: "issued", provider_certificate_id: "cert-1", verification_url: "https://verify.example/cert-1" } }) });
+    render(<CompletionPage {...props} certification={certification} />);
+    expect(await screen.findByRole("heading", { name: "Sertifikan hazır." })).toBeInTheDocument();
+    expect(certification.issue).not.toHaveBeenCalled();
+  });
+
+  it("restores a queued Zapier request without offering a duplicate issue action", async () => {
+    const certification = api({ status: vi.fn().mockResolvedValue({ eligibility: eligible, certificate: { status: "queued" } }) });
+    render(<CompletionPage {...props} certification={certification} />);
+    expect(await screen.findByRole("heading", { name: "Sertifika isteğin alındı." })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Sertifikamı hazırla →" })).not.toBeInTheDocument();
+    expect(certification.issue).not.toHaveBeenCalled();
+  });
+
+  it("keeps a failed issuance retryable", async () => {
+    const issue = vi.fn().mockRejectedValueOnce(new Error("provider failure")).mockResolvedValueOnce({ eligibility: eligible, certificate: { status: "issued", provider_certificate_id: "cert-2", verification_url: "https://verify.example/cert-2" } });
+    const certification = api({ issue, status: vi.fn().mockResolvedValue({ eligibility: eligible, certificate: { status: "failed" } }) });
+    render(<CompletionPage {...props} certification={certification} />);
+    await userEvent.click(await screen.findByRole("button", { name: "Yeniden dene" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Sertifika düzenlenemedi");
+    await userEvent.click(screen.getByRole("button", { name: "Yeniden dene" }));
+    await waitFor(() => expect(screen.getByRole("heading", { name: "Sertifikan hazır." })).toBeInTheDocument());
+    expect(issue).toHaveBeenCalledTimes(2);
+  });
+});

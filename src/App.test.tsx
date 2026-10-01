@@ -292,7 +292,7 @@ describe("application progression wiring", () => {
     expect(screen.queryByRole("heading", { name: /Tebrikler/ })).not.toBeInTheDocument();
   });
 
-  it("presents completed requirements, final score, eligibility, and a distinct not-issued state", () => {
+  it("preserves local completion while refusing to treat it as trusted certificate eligibility", () => {
     completeEligibleLearner(20);
     window.location.hash = "#/completion";
     render(<App />);
@@ -300,9 +300,9 @@ describe("application progression wiring", () => {
     expect(screen.getByRole("heading", { name: "Tebrikler, Test." })).toBeInTheDocument();
     expect(screen.getByText("6 / 6")).toBeInTheDocument();
     expect(screen.getByText("20 / 24")).toBeInTheDocument();
-    expect(screen.getByText("Sertifika almaya uygunsun.")).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: /Sertifika henüz düzenlenmedi/ })).toBeInTheDocument();
-    expect(screen.getByText(/daha sonra Certopus üzerinden bağlanacak/)).toBeInTheDocument();
+    expect(screen.getByText("Yerel ilerleme tek başına sertifika düzenlemez.")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /Güvenilir kayıtlar kontrol ediliyor/ })).toBeInTheDocument();
+    expect(screen.getByText(/gerçek sertifika için ders ve değerlendirme kanıtlarının sunucuda doğrulanması gerekir/)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /indir|download|sertifika oluştur/i })).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /doğrula|verification/i })).not.toBeInTheDocument();
   });

@@ -1,0 +1,4 @@
+project_id = "mac-certification-local"
+
+[functions.certification]
+verify_jwt = true
