@@ -11,14 +11,21 @@ npm run dev
 
 Open the localhost URL shown by Vite (normally http://127.0.0.1:5173/).
 
-## Söhne fonts
+## Street Poster redesign
 
-The CSS preserves the approved Söhne font-family and @font-face references, but font binaries are intentionally not included in this package. If you already have the approved font files locally, place them here before running if you want exact typography:
+The working site uses the approved Campaign Landing composition and the Marcom Street Poster design throughout authentication, orientation, course navigation, units, lessons, assessments, completion, and support.
 
-- `public/fonts/Sohne-Leicht.otf`
-- `public/fonts/Sohne-Halbfett.otf`
+- Implementation branch: `codex/street-poster-site`.
+- Review baseline: `codex/street-poster-baseline`, preserving the existing app and QA safeguards before visual changes.
+- Shared artwork: `public/campaign/` and `src/brand/CampaignArt.tsx`.
+- Shared theme: `src/street-poster.css`; authentication, assessment, and completion keep their scoped styles.
+- Söhne fonts are included under `public/fonts/` for the approved typography.
 
-Without them, the UI falls back to Helvetica Neue / sans-serif and all QA functionality still works.
+Run `npm run audit:visual` to render inert sample states from the actual React components, then run `npm run dev` and open `/artifacts/street-poster-audit/index.html`. This gallery makes no authentication, scoring, video, or certificate service calls. It is not included in production builds.
+
+Run `npm run review:street` to create a self-contained visual review HTML in `outputs/street-poster-site-review/`, with embedded artwork and fonts. The actual working application remains the Vite/React site.
+
+See [STREET-POSTER-AUDIT.md](STREET-POSTER-AUDIT.md) for test results, responsive coverage, and existing integration follow-ups.
 
 ## QA storage
 

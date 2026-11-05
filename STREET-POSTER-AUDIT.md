@@ -1,0 +1,75 @@
+# Street Poster implementation and internal audit
+
+Date: 5 November 2026
+
+## Result
+
+The actual React site now uses the approved first Campaign Landing composition and the Street Poster design throughout its existing learner journey. The implementation is isolated on `codex/street-poster-site`.
+
+The review baseline is `codex/street-poster-baseline` (commit `3686477`), which preserves the existing working app and its internal QA safeguards. The baseline includes earlier authentication and certification work that had not yet reached `main`; the redesign PR targets that baseline so its diff contains the visual work. Nothing was merged or deployed to production.
+
+## Implemented scope
+
+- Campaign landing: original outlined headline, spray artwork, deliberate can crop through the hero boundaries, larger certificate sticker, black feature strip, six unit posters, expert artwork, and existing audience/outcome/format information.
+- Shared Söhne typography, continuous full-width campaign paper, accessible focus states, gold pill actions, balanced highlight padding, and supplied iconography.
+- Real sign-up, sign-in, profile completion, password recovery/reset, and account controls inside the campaign auth layout.
+- Program orientation, live learner counts, resume action, six unit introductions and lesson lists, lesson briefing, and the existing video player.
+- Unit/final assessment briefings, native answer controls, checked-answer feedback, real pass/retry/remediation results, and clearly separated score denominators.
+- Completion and certificate states, with verified eligibility and issuance behavior preserved.
+- Help/support and credits surfaces.
+- A compact, keyboard-operable mobile curriculum menu that closes after navigation; sign-out remains available in the mobile footer.
+
+## Checks performed
+
+| Check | Outcome |
+| --- | --- |
+| Baseline regression suite | 322 tests passed before visual changes |
+| Final regression suite | 323 tests passed across 25 files, including the new compact-navigation regression |
+| TypeScript | Passed as part of both builds |
+| Production build | Passed; public bundle excludes QA tools, answer keys, and server secrets |
+| Internal QA build | Passed; QA tools/answer keys intentionally present, server secrets absent |
+| Existing auth preview generator | Passed; generates 9 inert real auth states |
+| Full visual fixture generator | Passed; 42 states rendered from actual components, no external service calls |
+| Responsive matrix | 42 states at 1440, 768, 390, and 320px: 168 layout checks |
+| Final matrix findings | No broken artwork, document-level horizontal overflow, or clipped text detected |
+| Live mobile spot checks | Landing-to-sign-up navigation, empty-form validation, return to program, and public Help route checked |
+| Console during live checks | No warnings or errors captured |
+
+Tests that refer to the old public headline or split score text were updated to the approved headline and accessible score labels. Authentication/session-boundary, progress isolation, answer locking, assessment retry/remediation, and certificate tests continue to run.
+
+The fixture gallery covers signed-out and enrolled landing states; sign-in, sign-up, recovery and profile forms; program orientation; fresh/in-progress course home; all six unit covers and lesson lists; expanded mobile navigation; lesson briefing/player layout; unit intro/question/feedback/pass/retry; final intro/question/pass/remediation; and certificate evidence-pending, eligible, issuing, queued, failed, reconciliation-required and issued views. These are inert sample states, not backend end-to-end tests.
+
+Manual visual inspection included desktop landing, auth, home, unit cover and retry screens, and narrow-screen navigation, lesson list, checked-answer feedback and completion screens.
+
+## Issues found and fixed during the audit
+
+1. Legacy horizontal mobile-rail widths conflicted with the new grid; reset the old flex/max-content widths and added a compact disclosure.
+2. Existing `!important` mobile columns overrode the intended counters and unit map; applied scoped responsive corrections.
+3. Old white-on-dark card colors remained after switching several cards to paper; corrected unit counts, onboarding metrics and lesson-start card text colors.
+4. Legacy chapter grid areas interfered with the large unit number; converted the poster to a block layout and corrected selector specificity.
+5. Long status text overflowed narrow unit tiles; shortened the passed label and allowed wrapping.
+6. Signed-in header controls squeezed the logo on small screens; moved the narrow-screen sign-out action to the footer.
+7. The auth poster duplicated the form's h1; changed the decorative poster heading to h2.
+8. Assessment reading areas needed a quieter surface; placed the question content on a clean paper card.
+
+## Verification limits and existing follow-ups
+
+- No real Google OAuth, confirmation/recovery email delivery, live YouTube streaming, Supabase migration, or Certopus issuance was triggered. Their handlers/configuration were not redesigned. Automated tests exercise those boundaries with mocks; live end-to-end testing still requires the intended test accounts and service configuration.
+- The existing Privacy Policy, Terms and Cookie Preferences links point to the home route. Approved destinations were requested; no policy text was invented. Resolve these before a public launch.
+- The existing Help screen has no submission callback wired in `App`; this redesign preserves its validation/unavailable-delivery behavior. Connecting support delivery is a separate integration task.
+- Browser layout checks used the available in-app browser at four widths. Physical-device Safari/Firefox testing was not performed.
+- The build retains a non-blocking warning for the existing application chunk exceeding 500 kB. No code-splitting or backend refactor was added to this visual task.
+
+## Reproduce the review
+
+```bash
+npm test
+npm run build:qa
+npm run build
+npm run audit:visual
+npm run dev
+```
+
+With the dev server running, open `/artifacts/street-poster-audit/index.html` to select a real-component sample state. `npm run review:street` creates an offline, self-contained HTML review in `outputs/street-poster-site-review/`. Review fixtures and generators are excluded from the production entry point and bundle.
+
+The production application is the Vite/React app; the offline review is an inert presentation for coworkers. The original design studies are retained separately.

@@ -244,7 +244,7 @@ describe("application progression wiring", () => {
       window.location.hash = "#/";
       window.dispatchEvent(new HashChangeEvent("hashchange"));
     });
-    expect(await screen.findByRole("heading", { name: "AI çağında pazarlamanın geleceğine hazırlan." })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Daha ilk kampanyanı yapmadan." })).toBeInTheDocument();
     expect(window.location.hash).toBe("#/");
   });
 
@@ -353,6 +353,17 @@ describe("application progression wiring", () => {
     vi.useRealTimers();
   });
 
+
+  it("opens the compact curriculum navigation and closes it after a route change", async () => {
+    window.location.hash = "#/unit/1";
+    render(<App />);
+    const toggle = screen.getByRole("button", { name: /ÖĞRENME ROTAM/ });
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    fireEvent.click(toggle);
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+    await navigate("/lesson/1.1");
+    expect(screen.getByRole("button", { name: /ÖĞRENME ROTAM/ })).toHaveAttribute("aria-expanded", "false");
+  });
   it("keeps the active unit lessons in the left curriculum rail and removes the lesson sidebar", () => {
     window.location.hash = "#/lesson/1.1";
     render(<App />);
@@ -429,8 +440,8 @@ describe("application progression wiring", () => {
     render(<App />);
 
     expect(screen.getByRole("heading", { name: "Tebrikler, Test." })).toBeInTheDocument();
-    expect(screen.getByText("6 / 6")).toBeInTheDocument();
-    expect(screen.getByText("20 / 24")).toBeInTheDocument();
+    expect(screen.getByLabelText("6 / 6")).toBeInTheDocument();
+    expect(screen.getByLabelText("20 / 24")).toBeInTheDocument();
     expect(screen.getByText("Yerel ilerleme tek başına sertifika düzenlemez.")).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: /Güvenilir kayıtlar kontrol ediliyor/ })).toBeInTheDocument();
     expect(screen.getByText(/gerçek sertifika için ders ve değerlendirme kanıtlarının sunucuda doğrulanması gerekir/)).toBeInTheDocument();
@@ -442,12 +453,12 @@ describe("application progression wiring", () => {
     completeEligibleLearner(19);
     window.location.hash = "#/completion";
     const firstRender = render(<App />);
-    expect(screen.getByText("19 / 24")).toBeInTheDocument();
+    expect(screen.getByLabelText("19 / 24")).toBeInTheDocument();
     firstRender.unmount();
 
     render(<App />);
     expect(screen.getByRole("heading", { name: "Tebrikler, Test." })).toBeInTheDocument();
-    expect(screen.getByText("19 / 24")).toBeInTheDocument();
+    expect(screen.getByLabelText("19 / 24")).toBeInTheDocument();
     expect(window.location.hash).toBe("#/completion");
   });
 

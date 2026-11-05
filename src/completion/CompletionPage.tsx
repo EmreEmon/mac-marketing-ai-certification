@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import type { CertificationApi, TrustedCertificate, TrustedEligibility } from "../certification/certification-api";
+import { CampaignImage } from "../brand/CampaignArt";
 import "./completion-page.css";
 
 type CompletedUnit = { unit: number; name: string };
@@ -47,17 +48,17 @@ export default function CompletionPage({ learnerName, finalScore, units, onViewC
   const eligibilityLabel = loading ? "Doğrulanıyor" : issued ? "Düzenlendi" : trustedEligible ? "Uygun" : "Kanıt bekleniyor";
   return <section className="completion-page" aria-labelledby="completion-title">
     <header className="completion-hero">
-      <div className="completion-mark" aria-hidden="true"><span>✓</span></div>
+      <div className="completion-mark" aria-hidden="true"><CampaignImage name="crownMint" /><span>✓</span></div>
       <div>
         <span className="entry-eyebrow">MAC · PROGRAM TAMAMLANDI</span>
-        <h1 id="completion-title">Tebrikler, {learnerName}.</h1>
+        <h1 id="completion-title">Tebrikler, <mark>{learnerName}.</mark></h1>
         <p>Marketing AI Certification programının tüm akademik gerekliliklerini başarıyla tamamladın.</p>
       </div>
     </header>
 
     <section className="completion-status-grid" aria-label="Program tamamlama özeti">
-      <article><span>ÜNİTELER</span><strong>6 / 6</strong><p>Tüm dersler ve ünite değerlendirmeleri tamamlandı.</p></article>
-      <article><span>FİNAL DEĞERLENDİRMESİ</span><strong>{finalScore === null ? "Puan kaydı yok" : `${finalScore} / 24`}</strong><p>Final değerlendirmesi başarıyla geçildi.</p></article>
+      <article><span>ÜNİTELER</span><strong className="completion-score" aria-label="6 / 6"><span>6</span>{" "}<small>/ 6</small></strong><p>Tüm dersler ve ünite değerlendirmeleri tamamlandı.</p></article>
+      <article><span>FİNAL DEĞERLENDİRMESİ</span><strong className={finalScore === null ? undefined : "completion-score"} aria-label={finalScore === null ? undefined : `${finalScore} / 24`}>{finalScore === null ? "Puan kaydı yok" : <><span>{finalScore}</span>{" "}<small>/ 24</small></>}</strong><p>Final değerlendirmesi başarıyla geçildi.</p></article>
       <article className={trustedEligible || issued ? "is-eligible" : undefined}><span>SERTİFİKA UYGUNLUĞU</span><strong>{issued || trustedEligible ? <i aria-hidden="true">✓</i> : null} {eligibilityLabel}</strong><p>{issued ? "Sertifikan güvenli biçimde düzenlendi." : trustedEligible ? "Sunucu kayıtları sertifika koşullarını doğruladı." : "Yerel ilerleme tek başına sertifika düzenlemez."}</p></article>
     </section>
 

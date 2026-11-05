@@ -1,13 +1,33 @@
 import type { ReactNode } from 'react'
+import { CampaignImage, CertificateSticker } from '../brand/CampaignArt'
+import './street-auth.css'
 
 export default function AuthLayout({ children, actions }: { children: ReactNode; actions?: ReactNode }) {
-  return <main className="auth-page auth-flow"><div className="auth-shell">
-    <header className="auth-flow-header">
-      <a href="#/" aria-label="MMA Academy ana sayfa"><img className="brand-logo auth-logo" src="/mma-academy-logo.png" alt="MMA Academy MEA" /></a>
-      <a className="back-home" href="#/">← Programa dön</a>
-    </header>
-    {children}
-    <div className="auth-account-actions">{actions}</div>
-    <nav className="auth-public-links" aria-label="Destek ve proje bilgileri"><a href="#/help">Yardım</a><a href="#/credits">Teşekkür ve Proje Ekibi</a></nav>
+  return <main className="auth-page auth-flow auth-street-page"><div className="auth-street-shell">
+    <aside className="auth-street-poster" aria-labelledby="auth-poster-title">
+      <a className="auth-street-brand" href="#/" aria-label="MMA Academy ana sayfa">
+        <CampaignImage name="logo" alt="MMA Academy MEA" />
+      </a>
+      <span className="auth-street-kicker">MARKETING AI CERTIFICATION</span>
+      <h2 id="auth-poster-title">İLK ADIMINI<br /><span className="auth-street-mark"><span>BUGÜN AT.</span></span></h2>
+      <p>6 ünite. 35 ders.<br />Merakınla başla.</p>
+      <div className="auth-street-scene" aria-hidden="true">
+        <CampaignImage name="chairLight" className="auth-street-light" alt="" />
+        <CampaignImage name="chair" className="auth-street-chair" alt="" />
+        <CampaignImage name="crownViolet" className="auth-street-crown" alt="" />
+        <CampaignImage name="blueArrow" className="auth-street-arrow" alt="" />
+        <CertificateSticker className="auth-street-sticker" />
+      </div>
+      <span className="auth-street-footer">ÜCRETSİZ KATIL · KENDİ HIZINDA İLERLE</span>
+    </aside>
+    <section className="auth-street-content" aria-label="Hesap işlemleri">
+      <header className="auth-flow-header">
+        <span className="auth-street-section-label">HESAP</span>
+        <a className="back-home" href="#/">← Programa dön</a>
+      </header>
+      {children}
+      <div className="auth-account-actions">{actions}</div>
+      <nav className="auth-public-links" aria-label="Destek ve proje bilgileri"><a href="#/help">Yardım</a><a href="#/credits">Teşekkür ve Proje Ekibi</a></nav>
+    </section>
   </div></main>
 }

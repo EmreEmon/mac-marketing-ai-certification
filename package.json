@@ -16,7 +16,9 @@
     "verify:bundle-security": "node tools/verify_bundle_security.mjs",
     "verify:bundle-security:qa": "node tools/verify_bundle_security.mjs --qa",
     "preview": "vite preview --host 127.0.0.1",
-    "preview:auth": "vitest run --config auth-preview.config.ts"
+    "preview:auth": "vitest run --config auth-preview.config.ts",
+    "audit:visual": "vitest run --config street-audit.config.ts",
+    "review:street": "npm run audit:visual && node tools/package_street_review.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.116.0",
