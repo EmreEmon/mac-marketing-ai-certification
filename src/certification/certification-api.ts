@@ -1,4 +1,5 @@
 import type { FinalWeakArea, StableOptionId } from "../assessment/types";
+import { beginCertificationInvoke, finishCertificationInvoke } from "./qa-guard";
 
 export type TrustedEligibility = {
   eligible: boolean;
@@ -40,11 +41,16 @@ export function learnerMessageForCertificationError(code: unknown): string {
 }
 
 async function invoke<T>(action: string, payload: Record<string, unknown> = {}): Promise<T> {
-  const { supabase } = await import("../lib/supabase");
-  const { data, error } = await supabase.functions.invoke("certification", { body: { action, ...payload } });
-  if (error) throw new Error("Sertifika kaydı şu anda doğrulanamadı. Lütfen yeniden deneyin.");
-  if (data?.error) throw new Error(learnerMessageForCertificationError(data.error));
-  return data as T;
+  beginCertificationInvoke();
+  try {
+    const { supabase } = await import("../lib/supabase");
+    const { data, error } = await supabase.functions.invoke("certification", { body: { action, ...payload } });
+    if (error) throw new Error("Sertifika kaydı şu anda doğrulanamadı. Lütfen yeniden deneyin.");
+    if (data?.error) throw new Error(learnerMessageForCertificationError(data.error));
+    return data as T;
+  } finally {
+    finishCertificationInvoke();
+  }
 }
 
 export const certificationApi = {

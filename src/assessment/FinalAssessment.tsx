@@ -5,10 +5,10 @@ import { useLearningCache } from "../auth/LearningCacheProvider";
 import type { CertificationApi } from "../certification/certification-api";
 import "./assessment.css";
 
-type Props = { onExit: () => void; onPassed: () => void; onProgress: () => void; certification?: CertificationApi };
+type Props = { onExit: () => void; onPassed: () => void; onProgress: () => void; certification?: CertificationApi; qaMode?: boolean };
 const isServerAttemptId = (value: string | undefined) => Boolean(value && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value));
 
-export default function FinalAssessment({ onExit, onPassed, onProgress, certification }: Props) {
+export default function FinalAssessment({ onExit, onPassed, onProgress, certification, qaMode = false }: Props) {
   const { progress: {
     beginFinalAssessmentAttempt,
     beginTrustedFinalAssessmentAttempt,
@@ -38,7 +38,7 @@ export default function FinalAssessment({ onExit, onPassed, onProgress, certific
       if (certification) {
         const server = await certification.startFinal();
         next = beginTrustedFinalAssessmentAttempt({ id: server.attemptId, cycle: server.cycle, attemptInCycle: server.attemptInCycle, questionIds: server.questionIds, optionOrder: server.optionOrder, startedAt: server.startedAt });
-      } else next = beginFinalAssessmentAttempt();
+      } else next = beginFinalAssessmentAttempt({ allowLocked: qaMode });
       setAttempt(next);
       setScreen("questions");
       setError("");

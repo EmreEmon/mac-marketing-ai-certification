@@ -22,7 +22,7 @@ Without them, the UI falls back to Helvetica Neue / sans-serif and all QA functi
 
 ## QA storage
 
-- Course progress: `ainm:v1:progress`
+- Course progress: `mac:learner:<userId>:course:<courseId>:v1:progress`
 - QA verdicts: `ainm:v1:phase-d-qa`
 
 Both are browser-local by design.
@@ -51,3 +51,46 @@ deno test supabase/functions/certification/core_test.ts
 ```
 
 Database tests live in `supabase/tests/database/` and require a local or isolated Supabase/Postgres test runtime with pgTAP. They must not be run by applying experimental migrations to the shared linked project.
+
+## Internal team QA (Netlify)
+
+Build an internal-only bundle deliberately:
+
+```bash
+npm run build:qa
+npm run preview
+```
+
+`build:qa` selects Vite mode `internal-qa`, which defines `__INTERNAL_QA__` at build time. No `VITE_*` QA flag is needed. The preview serves the last build from `dist`; rebuilding production replaces it. Local `npm run dev` also exposes the tools for development.
+
+The compact **INTERNAL QA / GOD OFF** control is available after authentication, profile completion, and active enrollment, including on the initial introduction. God Mode always starts OFF; old saved ON flags are ignored. Enable it to access every lesson/unit, local assessments (including the final without unit prerequisites), onboarding/briefing revisit tools, and a simulated completion preview.
+
+While ON, all course mutations use an in-memory copy of the current learner's local course state. QA utilities are disabled while OFF. Turning OFF, reloading, or leaving the learner area (for example, opening Help) discards the copy; normal route locks and persisted state return. The learner screens remount on mode changes so assessment attempts cannot carry over. Other tabs' genuine persisted updates are preserved, not overwritten by a stale snapshot.
+
+Trusted lesson, assessment, remediation, certificate status, retry, and issuance calls are blocked while ON. Activation waits for any existing certification API request to finish (retry the toggle after it completes); it cannot cancel a server request already sent. Authentication/profile/enrollment continue normally. QA completion is explicitly simulated and creates no real certificate. While OFF, the existing normal learning and certificate flow remains active and unchanged.
+
+**Internal-only:** the QA bundle contains assessment answer keys for local grading. Restrict access to the entire QA deployment, including static assets. Use test accounts and preferably an isolated Supabase project with no live issuance webhook. The mode is not a server authorization mechanism, and choosing the QA build command on a public site will expose its QA assets.
+
+Production remains God-Mode-free:
+
+```bash
+npm run build
+npm run verify:bundle-security
+```
+
+Production explicitly uses Vite mode `production`, excludes the QA panel/completion assets, and strips answer keys. Both build scripts automatically verify their expected bundle contents and reject server-secret payloads. For a QA artifact, use `npm run verify:bundle-security:qa` instead. Never publish the QA `dist` as the production artifact.
+
+### Proposed Netlify settings (not applied)
+
+Use a separate, access-restricted QA site:
+
+- Branch: `qa/internal-team-testing`
+- Base directory: this app's repository root (the directory containing this `package.json`)
+- Build command: `npm run build:qa`
+- Publish directory: `dist`
+- Build environment: `NODE_VERSION=22`; keep `NODE_ENV` unset or `production`
+- Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` for the intended test backend, scoped to this QA site. Never add a service-role key, Certopus key, or Zapier webhook as a browser variable.
+- Allow the QA site's authentication callback URL in the corresponding Supabase Auth configuration; use the existing `/` callback convention. No hash-route rewrite is required for course navigation.
+- Apply deployment access protection covering HTML and assets before sharing the URL.
+
+The eventual production site must use `npm run build`, not `build:qa`, and its own production Supabase configuration. No Netlify settings, deployment, Supabase schema, or Certopus/Zapier workflow changes are made by these scripts.
