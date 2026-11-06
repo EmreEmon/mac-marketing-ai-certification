@@ -1,6 +1,6 @@
 # Street Poster implementation and internal audit
 
-Date: 5 November 2026
+Date: 5 November 2026 · Updated: 6 November 2026
 
 ## Result
 
@@ -51,6 +51,19 @@ Manual visual inspection included desktop landing, auth, home, unit cover and re
 6. Signed-in header controls squeezed the logo on small screens; moved the narrow-screen sign-out action to the footer.
 7. The auth poster duplicated the form's h1; changed the decorative poster heading to h2.
 8. Assessment reading areas needed a quieter surface; placed the question content on a clean paper card.
+
+## 6 November visual refinements
+
+- Added Nilay Yanardağ and Güliz Şenok as Project Support, retaining Emre Emon, Serkan Karaman and Alara Adışen. The five cards form a balanced desktop grid and stack on mobile.
+- Centralized unit symbols in `UnitArtwork`: Creativity uses the supplied spray can, Experience retains the blue asterisk, and Growth rotates the supplied arrow upward/right. The same mapping applies to landing tiles, course home, introduction covers and unit lesson lists. Monochrome cover icons use semantic classes so their white treatment also survives asset embedding.
+- Replaced the nested sticky introduction sidebar with four in-flow section links above the card content. All four section targets, reduced-motion behavior and the lesson-start action remain intact. Browser scrolling confirmed the menu leaves the viewport naturally instead of following the text.
+- Replaced font-dependent feedback symbols with centered SVGs. The retry SVG and its 25px circle have the same center (0px offset in both axes).
+- Replaced the original 850px-wide embedded paper texture with [White Plaster 02 by Rob Tuytel / Poly Haven](https://polyhaven.com/a/white_plaster_02). The downloaded diffuse image is 4096 × 4096; [CC0 terms](https://polyhaven.com/license) permit commercial use and sharing. Desktop uses a 4K AVIF (about 2.4MB), mobile uses a 2K AVIF (about 738KB), and CSS supplies the warm cream treatment. The course serves these assets locally.
+- Added a background comparison HTML with the original/applied landing toggle and source-linked alternatives: [Texturelabs Paper 325](https://texturelabs.org/textures/paper_325/) (XL 6888 × 5055) and [Paper 155](https://texturelabs.org/textures/paper_155/) (XL 7952 × 5304). Those two small source previews load online; their original texture files are not bundled. [Texturelabs terms](https://texturelabs.org/terms/) apply to their use.
+
+Follow-up validation: all 323 regression tests passed. Production and internal QA builds passed, including their bundle-security checks. The regenerated 42-state source gallery passed 168 checks at 1440, 768, 390 and 320px; the self-contained coworker review independently passed the same 168 checks. No broken artwork, horizontal page overflow or clipped text was detected. All six introduction menus computed as static at all widths. The comparison's original/new switch and embedded desktop/mobile backgrounds were checked in the browser.
+
+The export audit caught an oversized CSS custom-property substitution that dropped embedded backgrounds. Direct image declarations fixed the issue; the final shared HTML was checked after that repair. The source application and the offline review now render the same backdrop. Browser evidence, desktop/mobile screenshots and the updated share ZIP are in `outputs/street-poster-site-review/`.
 
 ## Verification limits and existing follow-ups
 

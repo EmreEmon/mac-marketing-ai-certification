@@ -82,7 +82,8 @@
 .question-feedback.is-correct { border-left-color: #3d5933; background: #edf1df; }
 .question-feedback.is-incorrect { border-left-color: #ad7b12; background: #fff3d2; }
 .feedback-title { display: flex; align-items: center; gap: 10px; }
-.feedback-title > span { display: grid; place-items: center; width: 25px; height: 25px; border-radius: 50%; background: #3d5933; color: #fff; font-size: 13px; }
+.feedback-title > span { display: grid; place-items: center; flex: 0 0 25px; width: 25px; height: 25px; border-radius: 50%; background: #3d5933; color: #fff; line-height: 1; }
+.feedback-title svg { display: block; width: 15px; height: 15px; }
 .question-feedback.is-incorrect .feedback-title > span { background: #8f6314; }
 .feedback-title strong { font-size: 15px; }
 .question-feedback p { max-width: 720px; margin: 11px 0 0; color: #4f493e; font-size: 15px; line-height: 1.65; }

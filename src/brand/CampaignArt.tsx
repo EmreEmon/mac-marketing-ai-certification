@@ -9,4 +9,12 @@ export function CertificateSticker({ className = '' }: { className?: string }) {
   </div>;
 }
 
-export const unitArtwork = ['book', 'starViolet', 'blueAsterisk', 'blueArrow', 'people', 'crownMint'] as const;
+const unitArtwork = ['book', 'sprayCan', 'blueAsterisk', 'blueArrow', 'people', 'crownMint'] as const;
+
+/** Keep unit symbols and their orientation consistent across every course view. */
+export function UnitArtwork({ unit, className = '' }: { unit: number; className?: string }) {
+  const name = unitArtwork[unit - 1];
+  if (!name) return null;
+  const treatment = unit === 4 ? 'unit-symbol-growth' : unit === 1 || unit === 5 ? 'unit-symbol-monochrome' : '';
+  return <CampaignImage name={name} className={`${className} ${treatment}`.trim()} />;
+}

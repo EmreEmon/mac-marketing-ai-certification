@@ -24,7 +24,7 @@
   overflow: hidden;
   padding: clamp(28px, 4vw, 58px);
   border-right: 2px solid #171717;
-  background: var(--paper, #f4f1e9) url('/campaign/paper-continuous.svg') 0 0 / 100% auto repeat-y;
+  background-color: var(--paper, #f4f1e9);
   color: var(--ink, #171717);
 }
 

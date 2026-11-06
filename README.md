@@ -23,7 +23,7 @@ The working site uses the approved Campaign Landing composition and the Marcom S
 
 Run `npm run audit:visual` to render inert sample states from the actual React components, then run `npm run dev` and open `/artifacts/street-poster-audit/index.html`. This gallery makes no authentication, scoring, video, or certificate service calls. It is not included in production builds.
 
-Run `npm run review:street` to create a self-contained visual review HTML in `outputs/street-poster-site-review/`, with embedded artwork and fonts. The actual working application remains the Vite/React site.
+Run `npm run review:street` to create a self-contained visual review HTML in `outputs/street-poster-site-review/`, with embedded artwork and fonts, plus a background comparison with source links and an original/new landing toggle. The site uses a locally served 4K CC0 plaster texture (2K on mobile) in place of the low-resolution paper embedded in the original artwork. The actual working application remains the Vite/React site.
 
 See [STREET-POSTER-AUDIT.md](STREET-POSTER-AUDIT.md) for test results, responsive coverage, and existing integration follow-ups.
 

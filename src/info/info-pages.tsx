@@ -214,6 +214,8 @@ export function CreditsPage({ onBack }: { onBack: () => void }) {
     { name: "Emre Emon", role: "Project Lead" },
     { name: "Serkan Karaman", role: "Project Supervisor" },
     { name: "Alara Adışen", role: "Project Support" },
+    { name: "Nilay Yanardağ", role: "Project Support" },
+    { name: "Güliz Şenok", role: "Project Support" },
   ];
   return <div className="info-page credits-page">
     <section className="info-shell" aria-labelledby="credits-title">

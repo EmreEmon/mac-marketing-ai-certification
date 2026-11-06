@@ -501,5 +501,7 @@ describe("application progression wiring", () => {
     expect(screen.getByText("Emre Emon").closest("article")).toHaveTextContent("Project Lead");
     expect(screen.getByText("Serkan Karaman").closest("article")).toHaveTextContent("Project Supervisor");
     expect(screen.getByText("Alara Adışen").closest("article")).toHaveTextContent("Project Support");
+    expect(screen.getByText("Nilay Yanardağ").closest("article")).toHaveTextContent("Project Support");
+    expect(screen.getByText("Güliz Şenok").closest("article")).toHaveTextContent("Project Support");
   });
 });

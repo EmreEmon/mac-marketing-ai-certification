@@ -103,6 +103,8 @@ describe("learner information pages", () => {
     expect(screen.getByText("Emre Emon").closest("article")).toHaveTextContent("Project Lead");
     expect(screen.getByText("Serkan Karaman").closest("article")).toHaveTextContent("Project Supervisor");
     expect(screen.getByText("Alara Adışen").closest("article")).toHaveTextContent("Project Support");
+    expect(screen.getByText("Nilay Yanardağ").closest("article")).toHaveTextContent("Project Support");
+    expect(screen.getByText("Güliz Şenok").closest("article")).toHaveTextContent("Project Support");
     expect(screen.getByRole("list", { name: "30 kurum ve marka" }).children).toHaveLength(30);
     expect(screen.getByText(/sponsorluk, kurumsal onay veya ticari iş ortaklığı anlamına gelmez/)).toBeInTheDocument();
   });

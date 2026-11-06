@@ -165,7 +165,7 @@ export default function UnitAssessment({ unit, unitName, onExit, onPassed, onPro
         })}
       </fieldset>
       {error && <p className="assessment-error" role="alert">{error}</p>}
-      {checked && <div id={`feedback-${question.id}`} ref={feedbackRef} className={`question-feedback ${correct ? "is-correct" : "is-incorrect"}`} role="status" aria-live="polite" aria-atomic="true" tabIndex={-1}><div className="feedback-title"><span aria-hidden="true">{correct ? "✓" : "↺"}</span><strong>{correct ? "Doğru" : "Tekrar düşünelim"}</strong></div><p>{question.rationale}</p></div>}
+      {checked && <div id={`feedback-${question.id}`} ref={feedbackRef} className={`question-feedback ${correct ? "is-correct" : "is-incorrect"}`} role="status" aria-live="polite" aria-atomic="true" tabIndex={-1}><div className="feedback-title"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" focusable="false">{correct ? <path d="m5 12 4 4L19 6" /> : <><path d="M4 10a8 8 0 1 1 1 7" /><path d="M4 4v6h6" /></>}</svg></span><strong>{correct ? "Doğru" : "Tekrar düşünelim"}</strong></div><p>{question.rationale}</p></div>}
     </article>
     <footer className="assessment-question-actions">{checked ? <button type="button" className="entry-primary" onClick={continueAfterFeedback} disabled={busy}>{index === 7 ? "Sonucu gör →" : "Devam et →"}</button> : <button type="button" className="entry-primary" onClick={checkAnswer} disabled={busy}>Cevabı kontrol et</button>}</footer>
   </section>;

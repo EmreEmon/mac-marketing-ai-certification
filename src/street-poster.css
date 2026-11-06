@@ -16,6 +16,7 @@
 :root {
   --font-sans:Sohne,'Helvetica Neue',Arial,sans-serif;
   --paper:#f4f1e9;
+  --campaign-paper-size:auto,2048px 2048px;
   --surface:#f4f1e9;
   --panel:#fcfaf2;
   --line:#c9bfad;
@@ -31,9 +32,15 @@
 }
 body {
   font-family:var(--font-sans);
-  background:var(--paper) url('/campaign/paper-continuous.svg') 0 0/100% auto repeat-y;
+  background-color:var(--paper);
   font-size:16px;
   line-height:1.6
+}
+/* Direct image declarations also work when the offline review embeds large data URLs. */
+body,.auth-street-poster,.campaign-paper {
+  background-image:linear-gradient(#f4f1e9c7,#f4f1e9c7),url('/campaign/paper-plaster-4k.avif');
+  background-size:var(--campaign-paper-size);
+  background-repeat:repeat
 }
 button,input,select,textarea {
   font-family:inherit
@@ -904,19 +911,27 @@ mark {
   border-radius:0;
   background:#fcf9ef;
   box-shadow:5px 5px 0 #bdb19b;
-  grid-template-columns:180px minmax(0,1fr)
+  display:block
 }
-.onboarding-rail {
+.onboarding-scroll-shell .onboarding-rail {
+  position:static;
   background:#ece5d5;
-  border-right:1px solid #b4a58a;
-  padding:27px 17px
+  border:0;
+  border-bottom:1px solid #b4a58a;
+  padding:22px 30px
+}
+.onboarding-steps {
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:12px;
+  margin-top:12px
 }
 .onboarding-step {
   padding:10px 5px;
   grid-template-columns:28px minmax(0,1fr)
 }
 .onboarding-step strong {
-  font-size:13px;
+  display:block;
+  font-size:14px;
   line-height:1.4
 }
 .onboarding-step>span {
@@ -962,7 +977,10 @@ mark {
   width:75px;
   height:75px
 }
-.chapter-index .chapter-icon[src$="book.webp"],.chapter-index .chapter-icon[src$="people.webp"] {
+.unit-symbol-growth {
+  transform:rotate(-75deg)
+}
+.chapter-index .unit-symbol-monochrome {
   filter:invert(1)
 }
 .onboarding-panel .chapter-index h1 {
@@ -1332,9 +1350,6 @@ mark {
   .workspace-inner {
     width:calc(100% - 46px)
   }
-  .onboarding-shell {
-    grid-template-columns:150px minmax(0,1fr)
-  }
   .onboarding-content {
     padding:30px
   }
@@ -1514,15 +1529,13 @@ mark {
   .program-map.orientation-map {
     grid-template-columns:repeat(2,minmax(0,1fr))
   }
-  .onboarding-scroll-shell {
-    grid-template-columns:150px minmax(0,1fr)
-  }
-  .onboarding-scroll-shell .onboarding-rail {
-    top:calc(var(--header-height) + 18px)
-  }
 }
 @media(max-width:650px) {
+  body,.auth-street-poster,.campaign-paper {
+    background-image:linear-gradient(#f4f1e9c7,#f4f1e9c7),url('/campaign/paper-plaster-2k.avif')
+  }
   :root {
+    --campaign-paper-size:auto,1024px 1024px;
     --page-gutter:23px;
     --header-height:78px
   }
