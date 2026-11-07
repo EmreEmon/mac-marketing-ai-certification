@@ -156,22 +156,7 @@
   object-fit: contain;
 }
 
-.auth-street-scene .auth-street-sticker strong {
-  position: absolute;
-  left: 20%;
-  right: 15%;
-  top: 32%;
-  color: #080808;
-  font-size: clamp(22px, 2vw, 25px);
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: -.04em;
-  text-align: center;
-  transform: rotate(-7deg);
-  white-space: nowrap;
-}
-
-.auth-street-scene .auth-street-sticker strong span { display: block; margin-top: 4px; }
+.auth-street-scene .auth-street-sticker strong {font-size:clamp(22px,2vw,25px);font-weight:800;}
 
 .auth-street-footer {
   position: relative;

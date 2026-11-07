@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Session } from '@supabase/supabase-js'
 import App from './App'
@@ -442,11 +442,12 @@ describe('Checkpoint A public and session boundaries', () => {
     expect(await screen.findByRole('heading', { name: /Yeni (şifre|parola) oluştur/ })).toBeInTheDocument()
   })
 
-  it('sends the public start CTA directly to signup rather than trusting stale progress', async () => {
+  it.each(['Ana menü', 'Programa katıl veya devam et', 'Programa hızlı erişim'])('sends the %s start CTA to signup rather than trusting stale progress', async area => {
     seedLegacy()
     renderApp()
     await ready()
-    fireEvent.click(screen.getAllByRole('button', { name: /Ücretsiz başla/ })[0])
+    const entry = screen.getByRole(area === 'Programa katıl veya devam et' ? 'region' : 'navigation', { name: area })
+    fireEvent.click(within(entry).getByRole('button', { name: /Ücretsiz başla/ }))
     await waitFor(() => expect(window.location.hash).toBe('#/signup'))
     expect(await screen.findByRole('heading', { name: 'Hesabını oluştur' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Google ile devam et' })).toBeInTheDocument()

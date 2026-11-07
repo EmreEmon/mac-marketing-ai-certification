@@ -181,16 +181,21 @@ function Landing({ registration, authNotice }: { registration: Registration | nu
     const resume = getResumeAction();
     go(resumePath(resume));
   };
+  const actionLabel = registration ? "Kaldığın yerden devam et" : user ? "Kaydını tamamla" : "Ücretsiz başla";
   return (
-    <main className="public-page">
+    <main className="public-page campaign-public-page">
       <PublicHeader registration={registration} showDiscover />
       {authNotice}
+      <section className="landing-entry-panel" aria-label="Programa katıl veya devam et">
+        <div><span className="entry-eyebrow">MMA ACADEMY · ÜCRETSİZ SERTİFİKA PROGRAMI</span><h2>{registration ? "Öğrenme rotan seni bekliyor." : "Merakını yetkinliğe taşı."}</h2><p>{registration ? "Tam olarak kaldığın adımdan devam et." : "6 ünite · 35 ders · Kendi hızında ilerle"}</p></div>
+        <button className="entry-primary" onClick={begin}>{actionLabel} <span aria-hidden="true">→</span></button>
+      </section>
       <section className="public-hero campaign-landing" aria-labelledby="campaign-title">
         <div className="campaign-copy">
           <span className="entry-eyebrow">MARKETING AI CERTIFICATION · MAC</span>
           <h1 id="campaign-title"><img className="campaign-headline" src="/campaign/headlineCampaign.svg" alt="Daha ilk kampanyanı yapmadan." /></h1>
           <p>Pazarlamanın geleceğini şekillendiren araçları, insanları ve fikirleri keşfet. İlk adımını bugünden at.</p>
-          <div className="hero-actions"><button className="entry-primary" onClick={begin}>{registration ? "Kaldığın yerden devam et →" : "Hemen başla →"}</button><button className="campaign-text-link" onClick={() => document.getElementById("program")?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })}>Programı keşfet</button></div>
+          <div className="hero-actions"><button className="entry-primary" onClick={begin}>{actionLabel} →</button><button className="campaign-text-link" onClick={() => document.getElementById("program")?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })}>Programı keşfet</button></div>
         </div>
         <div className="campaign-scene" aria-hidden="true">
           <CampaignImage name="orangeSpray" className="campaign-spray" />
@@ -209,7 +214,9 @@ function Landing({ registration, authNotice }: { registration: Registration | nu
       <section className="public-section audience-section"><span className="section-kicker">KİMLER İÇİN?</span><h2>Öğrenciler öncelikli.<br />Merak eden herkes davetli.</h2><p>Öncelikle pazarlama, iletişim, reklam, medya, işletme, veri, teknoloji ve ilgili alanlarda öğrenim gören üniversite öğrencileri için tasarlandı. AI’ı yalnızca bir araç olarak değil, karar ve çalışma modeli olarak kullanmak isteyen herkes programa ücretsiz katılabilir.</p></section>
       <section className="public-section outcomes-section"><div><span className="section-kicker">PROGRAM SONUNDA</span><h2>AI ile daha iyi karar vermek için altı yetkinlik.</h2></div><div className="outcome-cards">{outcomes.map((outcome, index) => <article key={outcome}><span>{String(index + 1).padStart(2, "0")}</span><p>{outcome}</p></article>)}</div></section>
       <section className="public-section format-section"><div><span className="section-kicker">NASIL İLERLER?</span><h2>Altı sıralı ünite.<br />Kendi hızında.</h2></div><p>35 ders ve altı ünite değerlendirmesiyle kendi hızında ilerle. Her ünitedeki dersleri tamamladıktan sonra 8 soruluk değerlendirmede 6 doğru yanıta ulaşarak sonraki üniteyi aç.</p></section>
+      <section className="landing-entry-panel landing-entry-end" aria-label="Programın sonraki adımı"><div><h2>{registration ? "Bir sonraki adımın burada." : "İlk adımını bugün at."}</h2><p>Ücretsiz katıl. Kendi hızında öğren.</p></div><button className="entry-primary" onClick={begin}>{actionLabel} <span aria-hidden="true">→</span></button></section>
       <PublicFooter />
+      <nav className="landing-mobile-action" aria-label="Programa hızlı erişim"><button className="entry-primary" onClick={begin}>{actionLabel} <span aria-hidden="true">→</span></button></nav>
     </main>
   );
 }

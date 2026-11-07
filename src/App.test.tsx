@@ -471,6 +471,15 @@ describe("application progression wiring", () => {
     expect(screen.getByRole("heading", { name: "Tebrikler, Test." })).toBeInTheDocument();
   });
 
+  it("resumes the next incomplete lesson from the prominent landing action", async () => {
+    writeCompletion("1.1");
+    window.location.hash = "#/";
+    render(<App />);
+    const entry = screen.getByRole("region", { name: "Programa katıl veya devam et" });
+    fireEvent.click(within(entry).getByRole("button", { name: /Kaldığın yerden devam et/ }));
+    await waitFor(() => expect(window.location.hash).toBe("#/lesson/1.2"));
+  });
+
   it("opens Help from the learner header without changing progress", async () => {
     localStorage.setItem(PROGRESS_KEY, JSON.stringify({ schemaVersion: 2, lessons: {}, assessments: {} }));
     const progressBefore = localStorage.getItem(PROGRESS_KEY);

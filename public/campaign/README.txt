@@ -11,3 +11,5 @@ Original diffuse JPG: https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/wh
 License: CC0, https://polyhaven.com/license
 Original dimensions: 4096 x 4096. Re-encoded as AVIF at the same dimensions for desktop; a 2048 x 2048 derivative is used at mobile widths to reduce transfer/decode cost. No generative edits. The warm cream treatment is a CSS overlay.
 The background is served locally; no external image service is called by the course.
+
+8 November 2026: creativityBolt.svg is a new code-native lightning symbol in campaign violet, replacing the cropped spray-can unit icon.

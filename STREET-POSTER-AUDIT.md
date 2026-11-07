@@ -1,6 +1,6 @@
 # Street Poster implementation and internal audit
 
-Date: 5 November 2026 · Updated: 6 November 2026
+Date: 5 November 2026 · Updated: 8 November 2026
 
 ## Result
 
@@ -64,6 +64,16 @@ Manual visual inspection included desktop landing, auth, home, unit cover and re
 Follow-up validation: all 323 regression tests passed. Production and internal QA builds passed, including their bundle-security checks. The regenerated 42-state source gallery passed 168 checks at 1440, 768, 390 and 320px; the self-contained coworker review independently passed the same 168 checks. No broken artwork, horizontal page overflow or clipped text was detected. All six introduction menus computed as static at all widths. The comparison's original/new switch and embedded desktop/mobile backgrounds were checked in the browser.
 
 The export audit caught an oversized CSS custom-property substitution that dropped embedded backgrounds. Direct image declarations fixed the issue; the final shared HTML was checked after that repair. The source application and the offline review now render the same backdrop. Browser evidence, desktop/mobile screenshots and the updated share ZIP are in `outputs/street-poster-site-review/`.
+
+## 8 November CTA and artwork refinements
+
+- Restored the original signed-out `Ücretsiz başla` and enrolled `Kaldığın yerden devam et` labels. Incomplete profiles use `Kaydını tamamla`. Existing signup, orientation and exact resume routing is preserved.
+- Added a prominent start/resume panel immediately after the header, a filled gold desktop CTA in a sticky header, a repeated action near the end of the landing, and a persistent bottom action on mobile. The landing reserves space for the mobile bar and device safe area so footer content remains reachable.
+- Positioned the two certificate-sticker words independently against the actual artwork; `sertifika` is centered on the orange stroke. Shared geometry applies to landing and auth stickers.
+- Replaced the cropped spray-can Creativity icon with a code-native violet lightning symbol, consistently across landing, course cards and unit views.
+- Moved the invitation crown to free space on the left of the artwork, clear of the podium and microphone at desktop and mobile sizes.
+
+Validation: 326 tests passed, including signup from header/top panel/mobile action and exact next-lesson resuming from the prominent panel. Production build and bundle-security verification passed. The regenerated 42-screen gallery passed 168 checks at 1440, 768, 390 and 320px with no broken image, horizontal page overflow or clipped text. Manual inspection covered sticker centering, distinct Creativity artwork, the separated crown and both start/resume CTA states. The existing private Netlify preview is updated from the same isolated design branch; production code is not merged.
 
 ## Verification limits and existing follow-ups
 

@@ -1,15 +1,15 @@
 /** Original Marcom campaign artwork, shared by the actual course screens. */
 export function CampaignImage({ name, className = '', alt = '' }: { name: string; className?: string; alt?: string }) {
-  return <img className={`campaign-image ${className}`.trim()} src={`/campaign/${name}.webp`} alt={alt} aria-hidden={alt ? undefined : true} draggable={false} />;
+  return <img className={`campaign-image ${className}`.trim()} src={`/campaign/${name}.${name === 'creativityBolt' ? 'svg' : 'webp'}`} alt={alt} aria-hidden={alt ? undefined : true} draggable={false} />;
 }
 
 export function CertificateSticker({ className = '' }: { className?: string }) {
   return <div className={`certificate-sticker ${className}`.trim()} role="img" aria-label="Ücretsiz sertifika">
-    <CampaignImage name="sticker" /><strong>ücretsiz<span>sertifika</span></strong>
+    <CampaignImage name="sticker" /><strong><span className="sticker-free">ücretsiz</span><span className="sticker-certificate">sertifika</span></strong>
   </div>;
 }
 
-const unitArtwork = ['book', 'sprayCan', 'blueAsterisk', 'blueArrow', 'people', 'crownMint'] as const;
+const unitArtwork = ['book', 'creativityBolt', 'blueAsterisk', 'blueArrow', 'people', 'crownMint'] as const;
 
 /** Keep unit symbols and their orientation consistent across every course view. */
 export function UnitArtwork({ unit, className = '' }: { unit: number; className?: string }) {
