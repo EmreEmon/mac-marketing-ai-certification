@@ -13,3 +13,4 @@ Original dimensions: 4096 x 4096. Re-encoded as AVIF at the same dimensions for 
 The background is served locally; no external image service is called by the course.
 
 8 November 2026: creativityBolt.svg is a new code-native lightning symbol in campaign violet, replacing the cropped spray-can unit icon.
+8 November 2026: repaired the lightning's upper point and added viewBox breathing room. blueAsterisk.svg reconstructs the six-arm blue campaign doodle with its complete right tip and safe margins; the original extracted WebP was already clipped. All active blueAsterisk references use the repaired SVG.

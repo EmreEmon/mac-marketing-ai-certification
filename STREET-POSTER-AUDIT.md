@@ -85,6 +85,12 @@ Validation: 326 tests passed with two workers. The first highly parallel run tim
 
 The separate `marketing-ai-certification-marcom` Netlify project is a manual-upload QA deployment. Its private visibility for the main URL and previews was explicitly approved and saved before preparing publication of the internal QA bundle. Production remains on its normal build.
 
+## 8 November final icon repairs
+
+- Repaired the Creativity lightning upper point and expanded its SVG viewBox for clear margins around the bolt and accent strokes.
+- Replaced the already-cropped blue asterisk extraction with a complete six-arm code-native SVG in the same campaign blue and irregular doodle style. `CampaignImage` now routes every active use of this asset to the repaired SVG, including the course welcome decoration, landing tiles, unit cards/covers and lesson briefings.
+- Visually inspected both unit covers. Checked landing, new/in-progress course home, and both units' covers/lists at 1440, 768, 390 and 320px: 28 checks, no broken icon, clipping ancestor or document overflow. Intentional welcome-decoration overhang remains visible. The 44-state real-component fixture generator and production/internal-QA builds passed, including their respective bundle-security checks.
+
 ## Verification limits and existing follow-ups
 
 - No real Google OAuth, confirmation/recovery email delivery, live YouTube streaming, Supabase migration, or Certopus issuance was triggered. Their handlers/configuration were not redesigned. Automated tests exercise those boundaries with mocks; live end-to-end testing still requires the intended test accounts and service configuration.
