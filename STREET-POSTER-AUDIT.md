@@ -75,6 +75,16 @@ The export audit caught an oversized CSS custom-property substitution that dropp
 
 Validation: 326 tests passed, including signup from header/top panel/mobile action and exact next-lesson resuming from the prominent panel. Production build and bundle-security verification passed. The regenerated 42-screen gallery passed 168 checks at 1440, 768, 390 and 320px with no broken image, horizontal page overflow or clipped text. Manual inspection covered sticker centering, distinct Creativity artwork, the separated crown and both start/resume CTA states. The existing private Netlify preview is updated from the same isolated design branch; production code is not merged.
 
+## 8 November course-reading refinements
+
+- Removed the three repeated numeric labels below the orientation program map; the map retains its unit numbering.
+- Corrected the outcome-card selector specificity so the intended reading size applies: 18px on desktop and 17px on mobile, with 1.6 line-height. All six unit introductions share this rule.
+- Lesson briefings now use the centralized unit artwork instead of a universal downward arrow. Readiness uses the book; Growth retains its upward/right arrow at all widths. Added real-component visual fixtures for lessons 1.2 and 4.1.
+
+Validation: 326 tests passed with two workers. The first highly parallel run timed out in the existing full QA-attempt test; rerunning with bounded concurrency passed the entire suite. Production and internal QA builds passed their respective bundle-security checks. Checked orientation, all six unit introductions and the two lesson briefings at 1440, 768, 390 and 320px (36 checks): no broken artwork, document overflow or clipped outcome paragraphs; computed outcome sizes match 18px/17px. The source gallery now contains 44 sample states.
+
+The separate `marketing-ai-certification-marcom` Netlify project is a manual-upload QA deployment. Its private visibility for the main URL and previews was explicitly approved and saved before preparing publication of the internal QA bundle. Production remains on its normal build.
+
 ## Verification limits and existing follow-ups
 
 - No real Google OAuth, confirmation/recovery email delivery, live YouTube streaming, Supabase migration, or Certopus issuance was triggered. Their handlers/configuration were not redesigned. Automated tests exercise those boundaries with mocks; live end-to-end testing still requires the intended test accounts and service configuration.

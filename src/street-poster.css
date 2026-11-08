@@ -1040,9 +1040,9 @@ mark {
   border:1px solid #ccb993;
   padding:22px
 }
-.outcome-grid p {
-  font-size:15px;
-  line-height:1.7
+.outcome-grid article p {
+  font-size:18px;
+  line-height:1.6
 }
 .start-lesson-card {
   border-radius:0;
@@ -2023,8 +2023,8 @@ mark {
   .outcome-grid article {
     padding:20px
   }
-  .outcome-grid p {
-    font-size:15px
+  .outcome-grid article p {
+    font-size:17px
   }
   .start-lesson-card {
     padding:22px
@@ -2104,8 +2104,7 @@ mark {
     position:static;
     width:52px;
     height:52px;
-    margin:0 0 22px auto;
-    transform:rotate(-10deg)
+    margin:0 0 22px auto
   }
   .lesson-briefing h1 {
     font-size:31px
