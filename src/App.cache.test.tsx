@@ -88,7 +88,7 @@ describe('enrolled account cache integration', () => {
   it('routes a successful explicit sign-out back to account entry', async () => {
     createLearningCache('account-a').write('orientation', 'complete')
     render(<Tree />)
-    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Oturumu kapat' })))
+    await act(async () => fireEvent.click(screen.getAllByRole('button', { name: 'Oturumu kapat' })[0]))
     expect(mocks.auth().signOut).toHaveBeenCalledOnce()
     expect(window.location.hash).toBe('#/register')
   })

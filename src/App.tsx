@@ -7,9 +7,11 @@ import FinalAssessment from "./assessment/FinalAssessment";
 import CompletionPage from "./completion/CompletionPage";
 import { CreditsPage, HelpPage } from "./info/info-pages";
 import type { CourseProgress, ProgressState } from "./lesson-player/course-progress";
-import { useLearningCache } from "./auth/LearningCacheProvider";
+import { LearningCacheContext, useLearningCache, type LearningCache } from "./auth/LearningCacheProvider";
 import "./lesson-player/lesson-player.css";
 import "./app.css";
+import "./street-poster.css";
+import { CampaignImage, CertificateSticker, UnitArtwork } from "./brand/CampaignArt";
 import AccountActions from "./auth/AccountActions";
 import AuthEntry from "./auth/AuthEntry";
 import { useAuth } from "./auth/AuthProvider";
@@ -19,7 +21,12 @@ import PasswordReset from "./auth/PasswordReset";
 import { clearRegistrationDraft } from "./auth/registration-draft";
 import { certificationApi } from "./certification/certification-api";
 
-const DevTools = import.meta.env.DEV ? lazy(() => import("./dev/DevTools")) : null;
+import { createQaCache } from "./dev/qa-cache";
+import { setCertificationQaMode } from "./certification/qa-guard";
+
+const QA_AVAILABLE = import.meta.env.DEV || __INTERNAL_QA__;
+const QaCompletion = QA_AVAILABLE ? lazy(() => import("./dev/QaCompletion")) : null;
+const DevTools = QA_AVAILABLE ? lazy(() => import("./dev/DevTools")) : null;
 
 type Participant = { name: string; company: string | null; role: string };
 type Lesson = {
@@ -98,7 +105,6 @@ function useLocalLearning() {
     hasCompletedOrientation: () => cache.read("orientation") === "complete",
     readUnitIntroductions,
     completeUnitIntroduction: (unit: number) => cache.write("unit-introductions", JSON.stringify([...new Set([...readUnitIntroductions(), unit])])),
-    readDevGodMode: () => import.meta.env.DEV && cache.read("god-mode") === "1",
   };
 }
 
@@ -130,7 +136,7 @@ function resumePath(resume: ReturnType<CourseProgress["getResumeAction"]>) {
 }
 
 function Logo({ className = "" }: { className?: string }) {
-  return <img className={`brand-logo ${className}`.trim()} src="/mma-academy-logo.png" alt="MMA Academy MEA" />;
+  return <img className={`brand-logo ${className}`.trim()} src="/campaign/logo.webp" alt="MMA Academy MEA" />;
 }
 
 function ProgressBar({ value, max }: { value: number; max: number }) {
@@ -138,7 +144,7 @@ function ProgressBar({ value, max }: { value: number; max: number }) {
   return <div className="progress-track" aria-label={`%${percentage} tamamlandı`}><span style={{ width: `${percentage}%` }} /></div>;
 }
 
-function PublicHeader({ registration }: { registration: Registration | null }) {
+function PublicHeader({ registration, showDiscover = false }: { registration: Registration | null; showDiscover?: boolean }) {
   const { user } = useAuth();
   const { hasCompletedOrientation, getResumeAction } = useLocalLearning();
   const openProgram = () => {
@@ -150,7 +156,7 @@ function PublicHeader({ registration }: { registration: Registration | null }) {
   return (
     <header className="public-header">
       <button className="brand-button" onClick={() => go("/")} aria-label="Ana sayfa"><Logo /></button>
-      <nav>{!user && <a className="entry-text-button" href="#/register">Giriş yap</a>}<AccountActions /><button className="compact-primary" onClick={openProgram}>{registration ? "Kaldığın yerden devam et" : user ? "Kaydını tamamla" : "Ücretsiz başla"}</button></nav>
+      <nav aria-label="Ana menü">{showDiscover && <button className="public-discover" onClick={() => document.getElementById("program")?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })}>Programı keşfet</button>}{!user && <a className="entry-text-button" href="#/register">Giriş yap</a>}<AccountActions /><button className="compact-primary" onClick={openProgram}>{registration ? "Kaldığın yerden devam et" : user ? "Kaydını tamamla" : "Ücretsiz başla"}</button></nav>
     </header>
   );
 }
@@ -160,7 +166,7 @@ function PublicFooter() {
     <footer className="public-footer">
       <Logo />
       <nav aria-label="Alt menü">
-        <a href="#/">Program hakkında</a><a href="#/">Gizlilik Politikası</a><a href="#/">Kullanım Koşulları</a><a href="#/">Çerez Tercihleri</a><a href="#/help">Yardım</a><a href="#/credits">Teşekkür ve Proje Ekibi</a>
+        <a href="#/">Program hakkında</a><a href="#/">Gizlilik Politikası</a><a href="#/">Kullanım Koşulları</a><a href="#/">Çerez Tercihleri</a><a href="#/help">Yardım</a><a href="#/credits">Teşekkür ve Proje Ekibi</a><span className="mobile-account-action"><AccountActions /></span>
       </nav>
     </footer>
   );
@@ -175,42 +181,47 @@ function Landing({ registration, authNotice }: { registration: Registration | nu
     const resume = getResumeAction();
     go(resumePath(resume));
   };
+  const actionLabel = registration ? "Kaldığın yerden devam et" : user ? "Kaydını tamamla" : "Ücretsiz başla";
   return (
-    <main className="public-page">
-      <PublicHeader registration={registration} />
+    <main className="public-page campaign-public-page">
+      <PublicHeader registration={registration} showDiscover />
       {authNotice}
-      <section className="public-hero">
-        <div>
-          <span className="entry-eyebrow">MMA ACADEMY · MARKETING AI CERTIFICATION (MAC)</span>
-          <h1>AI çağında pazarlamanın geleceğine hazırlan.</h1>
-          <p>MMA etkinliklerinden seçilen uzman görüşlerini altı üniteli, uygulamaya dönük bir öğrenme yolculuğuna dönüştüren ücretsiz sertifika programı.</p>
-          <div className="hero-actions"><button className="entry-primary" onClick={begin}>{registration ? "Kaldığın yerden devam et →" : "Ücretsiz başla →"}</button></div>
+      <section className="landing-entry-panel" aria-label="Programa katıl veya devam et">
+        <div><span className="entry-eyebrow">MMA ACADEMY · ÜCRETSİZ SERTİFİKA PROGRAMI</span><h2>{registration ? "Öğrenme rotan seni bekliyor." : "Merakını yetkinliğe taşı."}</h2><p>{registration ? "Tam olarak kaldığın adımdan devam et." : "6 ünite · 35 ders · Kendi hızında ilerle"}</p></div>
+        <button className="entry-primary" onClick={begin}>{actionLabel} <span aria-hidden="true">→</span></button>
+      </section>
+      <section className="public-hero campaign-landing" aria-labelledby="campaign-title">
+        <div className="campaign-copy">
+          <span className="entry-eyebrow">MARKETING AI CERTIFICATION · MAC</span>
+          <h1 id="campaign-title"><img className="campaign-headline" src="/campaign/headlineCampaign.svg" alt="Daha ilk kampanyanı yapmadan." /></h1>
+          <p>Pazarlamanın geleceğini şekillendiren araçları, insanları ve fikirleri keşfet. İlk adımını bugünden at.</p>
+          <div className="hero-actions"><button className="entry-primary" onClick={begin}>{actionLabel} →</button><button className="campaign-text-link" onClick={() => document.getElementById("program")?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })}>Programı keşfet</button></div>
         </div>
-        <aside>
-          <span>PROGRAM ROTASI</span>
-          {units.map((unit) => <div key={unit.unit}><b>{String(unit.unit).padStart(2, "0")}</b><strong>{unit.name}</strong></div>)}
-        </aside>
+        <div className="campaign-scene" aria-hidden="true">
+          <CampaignImage name="orangeSpray" className="campaign-spray" />
+          <CampaignImage name="sprayCan" className="campaign-can" />
+          <CampaignImage name="charcoalCurve" className="campaign-curve" />
+          <CampaignImage name="crownViolet" className="campaign-crown" />
+          <CertificateSticker />
+        </div>
       </section>
-      <section className="trust-strip" aria-label="Program özellikleri"><span>Ücretsiz</span><span>Herkese açık</span><span>Kendi hızında ilerle</span><span>MMA Academy programı</span></section>
-      <section className="public-section audience-section">
-        <span className="section-kicker">KİMLER İÇİN?</span>
-        <h2>Öğrenciler öncelikli. Merak eden herkes davetli.</h2>
-        <p>Öncelikle pazarlama, iletişim, reklam, medya, işletme, veri, teknoloji ve ilgili alanlarda öğrenim gören üniversite öğrencileri için tasarlandı. AI’ı yalnızca bir araç olarak değil, karar ve çalışma modeli olarak kullanmak isteyen herkes programa ücretsiz katılabilir.</p>
+      <section className="trust-strip" aria-label="Program özellikleri"><span><CampaignImage name="book" />6 ünite · 35 ders</span><span><CampaignImage name="people" />Sektör liderlerinden gerçek içgörüler</span><span><CampaignImage name="crownMint" />Ücretsiz katılım</span><span><CampaignImage name="arrow" />Kendi hızında ilerle</span></section>
+      <section className="campaign-curriculum" id="program" aria-labelledby="public-curriculum-title">
+        <div className="campaign-section-heading"><div><span className="section-kicker">6 ÜNİTE · 35 DERS</span><h2 id="public-curriculum-title">MERAKTAN<br /><mark>YETKİNLİĞE.</mark></h2></div><p>Her ünite bir sonraki adımı açar. Kısa dersleri izle, öğrendiklerini değerlendir ve kendi hızında ilerle.</p></div>
+        <div className="campaign-unit-grid">{units.map((unit, index) => <article className="campaign-unit-poster" key={unit.unit}><span className="poster-unit-number">{String(unit.unit).padStart(2, "0")}</span><UnitArtwork unit={unit.unit} /><small>{unit.name} · {unit.lessonCount} ders</small><h3>{contentForUnit(unit.unit).actionLabelTr}</h3><p>{unitDescriptions[index]}</p><button type="button" onClick={begin} aria-label={`${contentForUnit(unit.unit).actionLabelTr} ünitesine başla`}>Keşfet <span aria-hidden="true">↗</span></button></article>)}</div>
       </section>
-      <section className="public-section outcomes-section">
-        <div><span className="section-kicker">PROGRAM SONUNDA</span><h2>AI ile daha iyi karar vermek için altı yetkinlik.</h2></div>
-        <div className="outcome-cards">{outcomes.map((outcome, index) => <article key={outcome}><span>{String(index + 1).padStart(2, "0")}</span><p>{outcome}</p></article>)}</div>
-      </section>
-      <section className="public-section format-section">
-        <div><span className="section-kicker">NASIL İLERLER?</span><h2>Altı sıralı ünite. Kısa dersler. Net bir bitiş çizgisi.</h2></div>
-        <p>35 ders ve altı ünite değerlendirmesiyle kendi hızında ilerle. Her ünitedeki dersleri tamamladıktan sonra 8 soruluk değerlendirmede 6 doğru yanıta ulaşarak sonraki üniteyi aç.</p>
-      </section>
+      <section className="campaign-invitation"><div><span className="section-kicker">PAZARLAMANIN İÇİNDEN</span><h2>Sektörün içinden.<br />Senin geleceğine.</h2><p>MMA etkinliklerinden seçilen uzman görüşlerini altı üniteli, uygulamaya dönük bir öğrenme yolculuğuna dönüştüren ücretsiz sertifika programı.</p><button className="entry-primary" onClick={begin}>İlk adımını at →</button></div><div className="campaign-expert-scene" aria-hidden="true"><CampaignImage name="podium" /><CampaignImage name="crownViolet" /><CampaignImage name="blueStar" /></div></section>
+      <section className="public-section audience-section"><span className="section-kicker">KİMLER İÇİN?</span><h2>Öğrenciler öncelikli.<br />Merak eden herkes davetli.</h2><p>Öncelikle pazarlama, iletişim, reklam, medya, işletme, veri, teknoloji ve ilgili alanlarda öğrenim gören üniversite öğrencileri için tasarlandı. AI’ı yalnızca bir araç olarak değil, karar ve çalışma modeli olarak kullanmak isteyen herkes programa ücretsiz katılabilir.</p></section>
+      <section className="public-section outcomes-section"><div><span className="section-kicker">PROGRAM SONUNDA</span><h2>AI ile daha iyi karar vermek için altı yetkinlik.</h2></div><div className="outcome-cards">{outcomes.map((outcome, index) => <article key={outcome}><span>{String(index + 1).padStart(2, "0")}</span><p>{outcome}</p></article>)}</div></section>
+      <section className="public-section format-section"><div><span className="section-kicker">NASIL İLERLER?</span><h2>Altı sıralı ünite.<br />Kendi hızında.</h2></div><p>35 ders ve altı ünite değerlendirmesiyle kendi hızında ilerle. Her ünitedeki dersleri tamamladıktan sonra 8 soruluk değerlendirmede 6 doğru yanıta ulaşarak sonraki üniteyi aç.</p></section>
+      <section className="landing-entry-panel landing-entry-end" aria-label="Programın sonraki adımı"><div><h2>{registration ? "Bir sonraki adımın burada." : "İlk adımını bugün at."}</h2><p>Ücretsiz katıl. Kendi hızında öğren.</p></div><button className="entry-primary" onClick={begin}>{actionLabel} <span aria-hidden="true">→</span></button></section>
       <PublicFooter />
+      <nav className="landing-mobile-action" aria-label="Programa hızlı erişim"><button className="entry-primary" onClick={begin}>{actionLabel} <span aria-hidden="true">→</span></button></nav>
     </main>
   );
 }
 
-function ProgramIntroduction({ registration }: { registration: Registration }) {
+function ProgramIntroduction({ registration, qaTools }: { registration: Registration; qaTools?: ReactNode }) {
   const { cache } = useLocalLearning();
   const [confirmed, setConfirmed] = useState(false);
   const [error, setError] = useState("");
@@ -221,14 +232,14 @@ function ProgramIntroduction({ registration }: { registration: Registration }) {
   };
   return (
     <main className="entry-screen introduction-screen"><section className="introduction-layout">
-      <header className="introduction-header"><Logo className="entry-logo" /><AccountActions /></header>
+      <header className="introduction-header"><Logo className="entry-logo" />{qaTools}<AccountActions /></header>
       <div className="orientation-heading"><span className="entry-eyebrow">BAŞLAMADAN ÖNCE · YAKLAŞIK 2 DAKİKA</span><h1>Hoş geldin, {registration.firstName}</h1><p>Marketing AI Certification (MAC) programına başlamadan önce öğrenme yolculuğunu kısaca tanıyalım.</p></div>
       <div className="orientation-grid">
-        <section><span>01 · PROGRAMIN AMACI</span><h2>Bu programda ne yapacaksın?</h2><p>AI’ı yalnızca bir araç olarak değil; pazarlama problemlerini tanımlarken, karar verirken ve yeni çalışma biçimleri tasarlarken kullanmayı öğreneceksin.</p></section>
-        <section><span>02 · ÖĞRENME YOLCULUĞU</span><h2>Altı ünite, tek bir gelişim yolu</h2><p>Readiness’tan Trust’a uzanan program rotası, kısa dersleri birbiri üzerine inşa ederek ilerler.</p></section>
+        <section><CampaignImage name="limeTape" className="poster-tape" /><CampaignImage name="book" className="orientation-icon" /><span>01 · PROGRAMIN AMACI</span><h2>Bu programda ne yapacaksın?</h2><p>AI’ı yalnızca bir araç olarak değil; pazarlama problemlerini tanımlarken, karar verirken ve yeni çalışma biçimleri tasarlarken kullanmayı öğreneceksin.</p></section>
+        <section><CampaignImage name="limeTape" className="poster-tape" /><CampaignImage name="blueArrow" className="orientation-icon" /><span>02 · ÖĞRENME YOLCULUĞU</span><h2>Altı ünite, tek bir gelişim yolu</h2><p>Readiness’tan Trust’a uzanan program rotası, kısa dersleri birbiri üzerine inşa ederek ilerler.</p></section>
       </div>
       <div className="program-map orientation-map"><span className="entry-eyebrow">PROGRAM ROTASI · 35 PLANLANAN DERS</span>{units.map((unit) => <div key={unit.unit}><b>{String(unit.unit).padStart(2, "0")}</b><strong>{unit.name}</strong><small>{unit.labelTr}</small></div>)}</div>
-      <div className="introduction-principles"><div><span>01</span><strong>Dersleri sırayla tamamla</strong><p>Her ders bir sonraki karara hazırlık sağlar.</p></div><div><span>02</span><strong>Ünite değerlendirmesini geç</strong><p>8 sorudan en az 6'sını doğru yanıtla.</p></div><div><span>03</span><strong>Sonraki üniteyi aç</strong><p>Dersler ve değerlendirme birlikte üniteyi tamamlar.</p></div></div>
+      <div className="introduction-principles"><div><strong>Dersleri sırayla tamamla</strong><p>Her ders bir sonraki karara hazırlık sağlar.</p></div><div><strong>Ünite değerlendirmesini geç</strong><p>8 sorudan en az 6'sını doğru yanıtla.</p></div><div><strong>Sonraki üniteyi aç</strong><p>Dersler ve değerlendirme birlikte üniteyi tamamlar.</p></div></div>
       <div className="progress-promise orientation-promise"><div><span>İLERLEMEN BU TARAYICIDA SAKLANIR</span><strong>Aynı cihazda kaldığın yerden devam et</strong></div><label><input type="checkbox" checked={confirmed} onChange={(event) => setConfirmed(event.target.checked)} /><span>Program yapısını okudum ve öğrenme yolculuğuna başlamaya hazırım.</span></label><button className="entry-primary" onClick={enter}>1. Üniteye başla →</button></div>
       {error && <p className="orientation-error" role="alert">{error}</p>}
     </section></main>
@@ -250,8 +261,10 @@ function CurriculumRail({ route, godMode }: { route: string; godMode: boolean })
   const activeCount = counts.units.find((item) => item.unit === activeUnit);
   const isCompactRail = () => window.matchMedia("(max-width: 900px)").matches;
   const [expandedUnit, setExpandedUnit] = useState(() => isCompactRail() ? 0 : activeUnit);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  useEffect(() => setMobileNavOpen(false), [route]);
   useEffect(() => setExpandedUnit(isCompactRail() ? 0 : activeUnit), [activeUnit]);
-  return <aside className="curriculum-rail"><div className="rail-inner">
+  return <aside className="curriculum-rail"><button type="button" className="mobile-rail-toggle" aria-expanded={mobileNavOpen} aria-controls="curriculum-navigation" onClick={() => setMobileNavOpen(open => !open)}><span><small>ÖĞRENME ROTAM</small><strong>Ünite {String(activeUnit).padStart(2, "0")} · {contentForUnit(activeUnit).actionLabelTr}</strong></span><span>{activeCount?.completed || 0} / {activeCount?.total || 0} ders <b aria-hidden="true">{mobileNavOpen ? "−" : "+"}</b></span></button><div id="curriculum-navigation" className={`rail-inner ${mobileNavOpen ? "is-mobile-open" : "is-mobile-closed"}`}>
     <p className="rail-kicker">PROGRAM</p>
     <section className="certificate-progress"><div className="progress-label-row"><h2>Ünite {activeUnit} / 6</h2><span>{activeCount?.assessment.passed ? "Geçildi" : "Devam"}</span></div><div className="progress-meta"><strong>{activeCount?.completed || 0}/{activeCount?.total || 0} ders</strong><span>{counts.programCompleted}/{counts.programTotal} program</span></div><ProgressBar value={activeCount?.completed || 0} max={activeCount?.total || 1} /></section>
     <p className="rail-section-label">ÜNİTELER</p>
@@ -262,7 +275,7 @@ function CurriculumRail({ route, godMode }: { route: string; godMode: boolean })
       return <section className={`rail-unit ${activeUnit === unit.unit ? "is-active" : ""}`} key={unit.unit}>
         <div className={`unit-item ${activeUnit === unit.unit ? "is-active" : ""} ${unlocked ? "" : "is-locked"}`}>
           <button className="unit-link" disabled={!unlocked} onClick={() => { if (unlocked) { setExpandedUnit(unit.unit); go(`/unit/${unit.unit}`); } }} title={unlocked ? undefined : "Önceki ünitenin derslerini ve değerlendirmesini tamamla"}>
-            <span className="unit-index">{String(unit.unit).padStart(2, "0")}</span><span><b>{unit.name}</b><small>{unlocked ? (unitCount?.assessment.passed ? "Değerlendirme geçildi" : unit.labelTr) : "Önceki üniteyi tamamla"}</small></span><span className="unit-percent">{unitCount?.academicComplete ? "✓" : `${unitCount?.completed || 0}/${unit.lessonCount}`}</span>
+            <span className="unit-index">{String(unit.unit).padStart(2, "0")}</span><span><b>{unit.name}</b><small>{unlocked ? (unitCount?.assessment.passed ? "Geçildi" : unit.labelTr) : "Önceki üniteyi tamamla"}</small></span><span className="unit-percent">{unitCount?.academicComplete ? "✓" : `${unitCount?.completed || 0}/${unit.lessonCount}`}</span>
           </button>
           {unlocked && <button className="unit-disclosure" type="button" aria-expanded={expanded} aria-controls={`rail-lessons-${unit.unit}`} aria-label={`${unit.name} derslerini ${expanded ? "daralt" : "genişlet"}`} onClick={() => setExpandedUnit(expanded ? 0 : unit.unit)}>{expanded ? "−" : "+"}</button>}
         </div>
@@ -277,7 +290,7 @@ function CurriculumRail({ route, godMode }: { route: string; godMode: boolean })
 }
 
 function AcademyLayout({ registration, route, godMode, onGodModeChange, onDevMutation, children }: { registration: Registration; route: string; godMode: boolean; onGodModeChange: (enabled: boolean) => void; onDevMutation: () => void; children: ReactNode }) {
-  return <div className="academy-app"><AcademyHeader registration={registration} route={route} godMode={godMode} onGodModeChange={onGodModeChange} onDevMutation={onDevMutation} /><div className="app-grid"><CurriculumRail route={route} godMode={godMode} /><main className="workspace"><div className="workspace-inner">{children}<footer className="academy-secondary-nav" aria-label="Destek ve proje bilgileri"><a href="#/help">Yardım</a><a href="#/credits">Teşekkür ve Proje Ekibi</a></footer></div></main></div></div>;
+  return <div className={`academy-app ${route === "/course" ? "is-course-home" : ""}`}><AcademyHeader registration={registration} route={route} godMode={godMode} onGodModeChange={onGodModeChange} onDevMutation={onDevMutation} /><div className="app-grid"><CurriculumRail route={route} godMode={godMode} /><main className="workspace"><div className="workspace-inner">{children}<footer className="academy-secondary-nav" aria-label="Destek ve proje bilgileri"><a href="#/help">Yardım</a><a href="#/credits">Teşekkür ve Proje Ekibi</a><span className="mobile-account-action"><AccountActions /></span></footer></div></main></div></div>;
 }
 
 function CourseHome({ registration, godMode }: { registration: Registration; godMode: boolean }) {
@@ -291,12 +304,12 @@ function CourseHome({ registration, godMode }: { registration: Registration; god
   const passedUnitAssessments = counts.units.filter((unit) => unit.assessment.passed).length;
   const remainingUnitAssessments = 6 - passedUnitAssessments;
   return <>
-    <section className="orientation-heading"><span className="entry-eyebrow">PROGRAM YOL HARİTASI</span><h1>Hoş geldin, {registration.firstName}.</h1><p>MAC'in altı temel karar alanında ilerle. Her ünite, kısa ve odaklı derslerden oluşur.</p></section>
+    <div className="course-welcome"><section className="orientation-heading"><span className="entry-eyebrow">ÖĞRENME ROTAN · MARKETING AI CERTIFICATION</span><h1 aria-label={`Hoş geldin, ${registration.firstName}.`}>Hoş geldin,<br /><mark>{registration.firstName}.</mark></h1><p>MAC'in altı temel karar alanında ilerle. Her ünite, kısa ve odaklı derslerden oluşur.</p><CampaignImage name="blueAsterisk" className="course-welcome-doodle" /></section><aside className="course-resume-poster"><CampaignImage name="limeTape" className="poster-tape" /><span className="entry-eyebrow">SIRADAKİ ADIMIN</span><h2>{resume.type === "complete" ? "Merakını yetkinliğe taşıdın." : "Bir fikir daha. Bir adım ileri."}</h2><p>{resume.type === "lesson" ? allLessons.find(lesson => lesson.id === resume.lessonId)?.title : resume.type === "assessment" ? `${contentForUnit(resume.unit).actionLabelTr} · Ünite değerlendirmesi` : resume.type === "final-assessment" ? "Final değerlendirmesi" : "Program tamamlandı"}</p><button className="entry-primary" onClick={() => go(resumePath(resume))}>{resume.type === "complete" ? "Tamamlama durumunu gör →" : "Kaldığın yerden devam et →"}</button></aside></div>
     <section className="progress-promise"><div><span>ŞU AN</span><strong>Ünite {currentUnit} / 6</strong></div><div><span>DERS İLERLEMESİ</span><strong>{counts.units.find((item) => item.unit === currentUnit)?.completed || 0} / {counts.units.find((item) => item.unit === currentUnit)?.total || 0}</strong></div><div><span>PROGRAM GENELİ</span><strong>{counts.programCompleted} / {counts.programTotal} ders</strong></div></section>
-    <section className="program-map"><span className="entry-eyebrow">ÜNİTELER</span>{units.map((unit) => { const unitCount = counts.units.find((item) => item.unit === unit.unit); const unlocked = godMode || isUnitUnlocked(unit.unit); const content = contentForUnit(unit.unit); return <button disabled={!unlocked} className={unlocked ? "" : "is-locked"} key={unit.unit} onClick={() => unlocked && go(`/unit/${unit.unit}`)}><span>{String(unit.unit).padStart(2, "0")}</span><strong>{unit.name}</strong><small>{unlocked ? `${content.actionLabelTr} · ${unitCount?.completed || 0}/${unit.lessonCount} ders · ${unitCount?.assessment.passed ? "değerlendirme geçildi" : "değerlendirme bekliyor"}` : "Önceki üniteyi tamamla"}</small><p>{content.taglineTr}</p><b>{unlocked ? "Üniteyi aç →" : "Kilitli"}</b></button>; })}</section>
+    <section className="program-map"><span className="entry-eyebrow">ÜNİTELER</span>{units.map((unit) => { const unitCount = counts.units.find((item) => item.unit === unit.unit); const unlocked = godMode || isUnitUnlocked(unit.unit); const content = contentForUnit(unit.unit); return <button disabled={!unlocked} className={`course-unit-poster ${unit.unit === currentUnit ? "is-current" : ""} ${unlocked ? "" : "is-locked"}`} key={unit.unit} onClick={() => unlocked && go(`/unit/${unit.unit}`)}><UnitArtwork unit={unit.unit} className="course-unit-icon" /><span>{String(unit.unit).padStart(2, "0")}</span><strong>{unit.name}</strong><small>{unlocked ? `${content.actionLabelTr} · ${unitCount?.completed || 0}/${unit.lessonCount} ders · ${unitCount?.assessment.passed ? "değerlendirme geçildi" : "değerlendirme bekliyor"}` : "Önceki üniteyi tamamla"}</small><p>{content.taglineTr}</p><b>{unlocked ? "Üniteyi aç →" : "Kilitli"}</b></button>; })}</section>
     <section className={`assessment-unit-card final-entry-card ${finalUnlocked ? "is-ready" : "is-locked"}`} aria-labelledby="final-entry-title" aria-describedby="final-entry-description"><div><span>FİNAL DEĞERLENDİRMESİ</span><h2 id="final-entry-title">24 soru · geçme puanı 18 / 24</h2><p id="final-entry-description">{finalProgress.passed ? "Final değerlendirmesi geçildi. Sertifika uygunluğun tamamlandı." : finalUnlocked ? finalProgress.latestStatus === "remediation-required" ? "Önerilen ders ziyaretlerini tamamlayarak yeni deneme döngüsünü aç." : "Altı ünite değerlendirmesini geçtin. Final değerlendirmesi hazır." : `6 ünite değerlendirmesinden ${passedUnitAssessments} tanesini geçtin. Finali açmak için kalan ${remainingUnitAssessments} değerlendirmeyi tamamla.`}</p></div>{finalUnlocked ? <button className="entry-primary" onClick={() => go("/final-assessment")}>{finalProgress.passed ? "Final sonucunu görüntüle" : finalProgress.latestStatus === "in-progress" ? "Finale devam et" : "Final değerlendirmesini aç"}</button> : <span className="final-locked-status" role="status" aria-disabled="true">Final değerlendirmesi kilitli</span>}</section>
     {counts.certificateEligible && <section className="completion-return-card" aria-labelledby="completion-return-title"><div className="completion-return-mark" aria-hidden="true">✓</div><div><span className="entry-eyebrow">MAC TAMAMLANDI</span><h2 id="completion-return-title">Sertifika almaya uygunsun</h2><p>Altı ünite ve final değerlendirmesi tamamlandı. Güvenilir kayıtların doğrulandıktan sonra sertifika isteğin Certopus iş akışına gönderilebilir.</p></div><button type="button" className="entry-primary" onClick={() => go("/completion")}>Tamamlama durumunu görüntüle →</button></section>}
-    {resume.type !== "complete" && <button className="complete-button start-primary" onClick={() => go(resumePath(resume))}>Kaldığın yerden devam et →</button>}
+
   </>;
 }
 
@@ -321,8 +334,8 @@ function UnitPage({ unit, godMode }: { unit: Unit; godMode: boolean }) {
 
   if (showOnboarding) {
     const sections = [{ id: "unit-intro", label: "Üniteye giriş" }, { id: "unit-outcomes", label: "Kazanımlar" }, { id: "unit-watch", label: "İzlerken dikkat et" }, { id: "unit-start", label: "Derse başla" }];
-    return <><button className="breadcrumb" onClick={() => go("/course")}>MAC / Ünite {unit.unit}</button><section className="onboarding-shell onboarding-scroll-shell"><aside className="onboarding-rail"><span className="unit-eyebrow">ÜNİTE {String(unit.unit).padStart(2, "0")}</span><nav className="onboarding-steps" aria-label="Ünite tanıtımı bölümleri">{sections.map((section, index) => <button type="button" className="onboarding-step" onClick={() => document.getElementById(section.id)?.scrollIntoView?.({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" })} key={section.id}><span>{index + 1}</span><strong>{section.label}</strong></button>)}</nav></aside><div className="onboarding-content onboarding-scroll-content">
-      <section id="unit-intro" className="onboarding-panel unit-chapter-cover"><aside className="chapter-index"><span>ÜNİTE {String(unit.unit).padStart(2, "0")}</span><h1>{content.code}</h1><small>{content.actionLabelTr}</small></aside><div className="chapter-copy"><span className="entry-eyebrow">ÜNİTEYE GİRİŞ</span><p className="linear-route">{content.taglineTr}</p><p className="onboarding-lead">{content.introTr}</p><div className="orientation-card onboarding-metrics"><span>BU ÜNİTEDE</span><div><strong>{unit.lessonCount} ders</strong><strong>~{totalMinutes} dakika</strong><strong>8 soru</strong><strong>6 / 8 geçme puanı</strong></div></div></div></section>
+    return <><button className="breadcrumb" onClick={() => go("/course")}>MAC / Ünite {unit.unit}</button><section className="onboarding-shell onboarding-scroll-shell"><header className="onboarding-rail"><span className="unit-eyebrow">ÜNİTE {String(unit.unit).padStart(2, "0")}</span><nav className="onboarding-steps" aria-label="Ünite tanıtımı bölümleri">{sections.map((section, index) => <button type="button" className="onboarding-step" onClick={() => document.getElementById(section.id)?.scrollIntoView?.({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" })} key={section.id}><span>{index + 1}</span><strong>{section.label}</strong></button>)}</nav></header><div className="onboarding-content onboarding-scroll-content">
+      <section id="unit-intro" className="onboarding-panel unit-chapter-cover"><aside className="chapter-index"><span>ÜNİTE {String(unit.unit).padStart(2, "0")}</span><span className="chapter-number">{String(unit.unit).padStart(2, "0")}</span><UnitArtwork unit={unit.unit} className="chapter-icon" /><h1>{content.code}</h1><small className="chapter-action">{content.actionLabelTr}</small></aside><div className="chapter-copy"><span className="entry-eyebrow">ÜNİTEYE GİRİŞ</span><p className="linear-route">{content.taglineTr}</p><p className="onboarding-lead">{content.introTr}</p><div className="orientation-card onboarding-metrics"><span>BU ÜNİTEDE</span><div><strong>{unit.lessonCount} ders</strong><strong>~{totalMinutes} dakika</strong><strong>8 soru</strong><strong>6 / 8 geçme puanı</strong></div></div></div></section>
       <section id="unit-outcomes" className="onboarding-panel"><span className="entry-eyebrow">KAZANIMLAR</span><h1>Bu ünitede ne kazanacaksın?</h1><div className="outcome-grid">{content.outcomesTr.map((outcome, index) => <article key={outcome}><span>{String(index + 1).padStart(2, "0")}</span><p>{outcome}</p></article>)}</div></section>
       <section id="unit-watch" className="onboarding-panel"><span className="entry-eyebrow">İZLERKEN DİKKAT ET</span><h1>Uzman görüşlerini aktif izle.</h1><p className="onboarding-lead">{content.watchForTr}</p><div className="start-lesson-card"><span>ÜNİTE NOTU</span><strong>{content.taglineTr}</strong><small>Değerlendirme, yalnızca bu ünitedeki derslerde ele alınan kavramları kapsar.</small></div></section>
       <section id="unit-start" className="onboarding-panel onboarding-start"><span className="entry-eyebrow">DERSE BAŞLA</span><h1>Hazırsın.</h1><p className="onboarding-lead">İlk dersle birlikte {unit.name} ünitesinin karar çerçevesini oluşturmaya başla.</p><div className="start-lesson-card"><span>İLK DERS</span><strong>{firstLesson.title}</strong><small>{firstLesson.participants.map((person) => person.name).join(" · ")} · {formatDuration(firstLesson.totalDuration)}</small></div><div className="onboarding-navigation"><span>Tanıtımı tamamladın</span><button className="entry-primary" onClick={finishOnboarding}>1. derse başla →</button></div></section>
@@ -331,7 +344,7 @@ function UnitPage({ unit, godMode }: { unit: Unit; godMode: boolean }) {
 
   return <>
     <button className="breadcrumb" onClick={() => go("/course")}>MAC / Ünite {unit.unit}</button>
-    <section className="unit-intro"><div><span className="unit-eyebrow">ÜNİTE {String(unit.unit).padStart(2, "0")} · {content.actionLabelTr}</span><h1>{unit.name}</h1><p>{content.introTr}</p></div><div className="unit-position-card"><div><span>Ünite {unit.unit} / 6</span><strong>{completed}/{unit.lessonCount} ders</strong></div><ProgressBar value={completed} max={unit.lessonCount} /><small>Değerlendirme: {assessment.passed ? `Geçildi · ${assessment.highestScore}/8` : completed === unit.lessonCount ? "Hazır" : "Derslerden sonra açılır"}</small></div></section>
+    <section className="unit-intro"><div><UnitArtwork unit={unit.unit} className="unit-page-icon" /><span className="unit-eyebrow">ÜNİTE {String(unit.unit).padStart(2, "0")} · {content.actionLabelTr}</span><h1>{unit.name}</h1><p>{content.introTr}</p></div><div className="unit-position-card"><div><span>Ünite {unit.unit} / 6</span><strong>{completed}/{unit.lessonCount} ders</strong></div><ProgressBar value={completed} max={unit.lessonCount} /><small>Değerlendirme: {assessment.passed ? `Geçildi · ${assessment.highestScore}/8` : completed === unit.lessonCount ? "Hazır" : "Derslerden sonra açılır"}</small></div></section>
     <section className="playlist-card unit-lesson-breakdown" aria-labelledby={`unit-${unit.unit}-lessons-title`}>
       <div className="playlist-heading"><div><span>ÜNİTE ROTASI</span><h2 id={`unit-${unit.unit}-lessons-title`}>Ünite dersleri</h2></div><strong>{completed}/{unit.lessonCount} tamamlandı</strong></div>
       <div className="lesson-list">{unit.lessons.map((lesson, index) => {
@@ -352,27 +365,28 @@ function UnitPage({ unit, godMode }: { unit: Unit; godMode: boolean }) {
 function LessonBriefing({ lesson, unit, onContinue }: { lesson: Lesson; unit: Unit; onContinue: () => void }) {
   const introduction = lesson.learning.introTr;
   const participantLabel = lesson.participants.length === 1 ? "KONUŞMACI" : "KATILIMCILAR";
-  return <section className="lesson-briefing" aria-labelledby="lesson-briefing-title"><header><span className="entry-eyebrow">{contentForUnit(unit.unit).actionLabelTr} · DERS {lesson.id}</span><p className="lesson-briefing-step">DERSE HAZIRLIK · 1 DAKİKADAN KISA</p><h1 id="lesson-briefing-title">{lesson.title}</h1><div className="lesson-briefing-speakers"><span>{participantLabel}</span><p>{lesson.participants.map((person) => person.company ? `${person.name} · ${person.company}` : person.name).join(" · ")}</p></div></header><div className="lesson-briefing-editorial"><div className="lesson-briefing-context">{introduction.contextTr.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}</div><section><span>ODAK</span><h2>{introduction.focusTr}</h2></section><section><span>İZLERKEN</span><h2>{introduction.watchForTr}</h2></section></div><footer><p>Hazır olduğunda video dersine geç.</p><button type="button" className="entry-primary" onClick={onContinue}>Videoya geç →</button></footer></section>;
+  return <section className="lesson-briefing" aria-labelledby="lesson-briefing-title"><header><UnitArtwork unit={unit.unit} className="briefing-doodle" /><span className="entry-eyebrow">{contentForUnit(unit.unit).actionLabelTr} · DERS {lesson.id}</span><p className="lesson-briefing-step">DERSE HAZIRLIK · 1 DAKİKADAN KISA</p><h1 id="lesson-briefing-title">{lesson.title}</h1><div className="lesson-briefing-speakers"><span>{participantLabel}</span><p>{lesson.participants.map((person) => person.company ? `${person.name} · ${person.company}` : person.name).join(" · ")}</p></div></header><div className="lesson-briefing-editorial"><div className="lesson-briefing-context">{introduction.contextTr.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}</div><section><span>ODAK</span><h2>{introduction.focusTr}</h2></section><section><span>İZLERKEN</span><h2>{introduction.watchForTr}</h2></section></div><footer><p>Hazır olduğunda video dersine geç.</p><button type="button" className="entry-primary" onClick={onContinue}>Videoya geç →</button></footer></section>;
 }
 
-function LessonPage({ lesson, onComplete }: { lesson: Lesson; godMode: boolean; onComplete: (lessonId: string) => void }) {
-  const { hasEnteredLessonBriefing, recordLessonBriefingEntry } = useLocalLearning();
+function LessonPage({ lesson, onComplete, godMode }: { lesson: Lesson; godMode: boolean; onComplete: (lessonId: string) => void }) {
+  const { cache, hasEnteredLessonBriefing, recordLessonBriefingEntry } = useLocalLearning();
   const unitNumber = Number(lesson.id.split(".")[0]);
   const unit = units.find((item) => item.unit === unitNumber)!;
   const lessonIndex = unit.lessons.findIndex((item) => item.id === lesson.id);
   const nextLesson = unit.lessons[lessonIndex + 1] ?? null;
   const isLastInUnit = lessonIndex === unit.lessons.length - 1;
-  const [showBriefing, setShowBriefing] = useState(() => !hasEnteredLessonBriefing(lesson.id));
+  const [showBriefing, setShowBriefing] = useState(() => (!hasEnteredLessonBriefing(lesson.id) || (godMode && cache.read("qa-lesson-briefing") === lesson.id)));
   const [briefingLeaving, setBriefingLeaving] = useState(false);
   const transitionTimer = useRef<number | null>(null);
   const videoPanel = useRef<HTMLDivElement | null>(null);
   const focusVideoAfterTransition = useRef(false);
   useEffect(() => {
-    setShowBriefing(!hasEnteredLessonBriefing(lesson.id));
+    setShowBriefing((!hasEnteredLessonBriefing(lesson.id) || (godMode && cache.read("qa-lesson-briefing") === lesson.id)));
     setBriefingLeaving(false);
     return () => { if (transitionTimer.current !== null) window.clearTimeout(transitionTimer.current); };
   }, [lesson.id]);
   const continueToVideo = () => {
+    if (godMode) cache.remove("qa-lesson-briefing");
     recordLessonBriefingEntry(lesson.id);
     focusVideoAfterTransition.current = true;
     const showVideo = () => {
@@ -479,11 +493,37 @@ export default function App() {
 // Session boundary sits outside this component so learner effects never run
 // while signed out, initializing, or processing a failed callback.
 function LearnerApp({ route, registration }: { route: string; registration: Registration }) {
-  const { cache, readDevGodMode, readProgress, isUnitUnlocked, areUnitLessonsComplete, isFinalAssessmentUnlocked, readLearnerState, recordFinalRemediationVisit, hasCompletedOrientation } = useLocalLearning();
-  const [godMode, setGodMode] = useState(readDevGodMode);
+  const realCache = useLearningCache();
+  const [qaCache, setQaCache] = useState<LearningCache | null>(null);
+  const qaRef = useRef<LearningCache | null>(null);
+  const [modeError, setModeError] = useState("");
+  useEffect(() => () => {
+    qaRef.current?.revoke();
+    setCertificationQaMode(false);
+  }, []);
+  const changeMode = useCallback((enabled: boolean) => {
+    if (!QA_AVAILABLE || !realCache.active) return;
+    if (!setCertificationQaMode(enabled)) {
+      setModeError("Devam eden kayıt işleminin bitmesini bekle, ardından tekrar dene.");
+      return;
+    }
+    setModeError("");
+    qaRef.current?.revoke();
+    const next = enabled ? createQaCache(realCache) : null;
+    qaRef.current = next;
+    setQaCache(next);
+    if (enabled && route === "/introduction") go("/course");
+  }, [realCache, route]);
+  return <LearningCacheContext.Provider value={qaCache ?? realCache}>
+    {modeError && <p role="alert">{modeError}</p>}
+    <LearnerExperience key={qaCache ? "qa" : "learner"} route={route} registration={registration} godModeActive={Boolean(qaCache)} onGodModeChange={changeMode} />
+  </LearningCacheContext.Provider>;
+}
+
+function LearnerExperience({ route, registration, godModeActive, onGodModeChange }: { route: string; registration: Registration; godModeActive: boolean; onGodModeChange: (enabled: boolean) => void }) {
+  const { cache, readProgress, isUnitUnlocked, areUnitLessonsComplete, isFinalAssessmentUnlocked, readLearnerState, recordFinalRemediationVisit, hasCompletedOrientation } = useLocalLearning();
   const [devRevision, setDevRevision] = useState(0);
   const [, setProgressRevision] = useState(0);
-  const godModeActive = import.meta.env.DEV && godMode;
   const handleLessonComplete = useCallback((completedLessonId: string) => {
     setProgressRevision((value) => value + 1);
     if (!godModeActive) void certificationApi.recordLessonCompletion(completedLessonId).catch(() => undefined);
@@ -501,7 +541,7 @@ function LearnerApp({ route, registration }: { route: string; registration: Regi
   // Development shortcuts only relax academic locks, never enrollment or identity.
   const effectiveRoute = route === "/introduction" || (!godModeActive && !hasCompletedOrientation())
     ? "/introduction"
-    : academicLocked || (route === "/completion" && !readLearnerState().certificateEligible) ? "/course" : route;
+    : academicLocked || (route === "/completion" && !godModeActive && !readLearnerState().certificateEligible) ? "/course" : route;
   useEffect(() => { if (cache.active && effectiveRoute !== route) go(effectiveRoute); }, [cache, effectiveRoute, route]);
   useEffect(() => {
     if (cache.active && effectiveRoute === route && effectiveRoute.startsWith("/lesson/")) {
@@ -511,13 +551,14 @@ function LearnerApp({ route, registration }: { route: string; registration: Regi
       if (!godModeActive && needsTrustedRemediationVisit) void certificationApi.recordRemediationVisit(visitedLessonId).catch(() => undefined);
     }
   }, [cache, effectiveRoute, godModeActive, readLearnerState, recordFinalRemediationVisit, route]);
-  if (effectiveRoute === "/introduction") return <ProgramIntroduction registration={registration} />;
+  if (effectiveRoute === "/introduction") return <ProgramIntroduction registration={registration} qaTools={DevTools && <Suspense fallback={null}><DevTools godMode={godModeActive} currentLessonId={null} currentUnitNumber={null} onGodModeChange={onGodModeChange} onMutation={() => setDevRevision(value => value + 1)} /></Suspense>} />;
   const displayRoute = effectiveRoute;
   let content: ReactNode = <CourseHome registration={registration} godMode={godModeActive} />;
   if (displayRoute.startsWith("/unit/")) { const unit = units.find((item) => item.unit === Number(displayRoute.split("/")[2])); if (unit && (godModeActive || isUnitUnlocked(unit.unit))) content = <UnitPage key={unit.unit} unit={unit} godMode={godModeActive} />; }
   else if (displayRoute.startsWith("/lesson/")) { const lesson = allLessons.find((item) => item.id === (displayRoute.split("/")[2] || "")); if (lesson && (godModeActive || isLessonUnlocked(lesson.id, progress))) content = <LessonPage key={lesson.id} lesson={lesson} godMode={godModeActive} onComplete={handleLessonComplete} />; }
   else if (displayRoute.startsWith("/assessment/")) { const unit = units.find((item) => item.unit === Number(displayRoute.split("/")[2])); if (unit && (godModeActive || (isUnitUnlocked(unit.unit) && areUnitLessonsComplete(unit.unit, progress)))) content = <UnitAssessment key={unit.unit} unit={unit.unit} unitName={unit.name} onExit={() => go(`/unit/${unit.unit}`)} onPassed={() => go(unit.unit < 6 ? `/unit/${unit.unit + 1}` : "/final-assessment")} onProgress={() => setProgressRevision((value) => value + 1)} certification={godModeActive ? undefined : certificationApi} />; }
-  else if (displayRoute === "/final-assessment" && (godModeActive || isFinalAssessmentUnlocked())) content = <FinalAssessment onExit={() => go("/course")} onPassed={() => go("/completion")} onProgress={() => setProgressRevision((value) => value + 1)} certification={godModeActive ? undefined : certificationApi} />;
+  else if (displayRoute === "/final-assessment" && (godModeActive || isFinalAssessmentUnlocked())) content = <FinalAssessment qaMode={godModeActive} onExit={() => go("/course")} onPassed={() => go("/completion")} onProgress={() => setProgressRevision((value) => value + 1)} certification={godModeActive ? undefined : certificationApi} />;
+  else if (displayRoute === "/completion" && godModeActive && QaCompletion) content = <Suspense fallback={null}><QaCompletion onViewCourse={() => go("/course")} /></Suspense>;
   else if (displayRoute === "/completion") { const state = readLearnerState(); if (state.certificateEligible) content = <CompletionPage learnerName={registration.firstName} finalScore={state.finalAssessment.latestScore} units={units.map((unit) => ({ unit: unit.unit, name: unit.name }))} onViewCourse={() => go("/course")} onViewFinalResult={() => go("/final-assessment")} certification={certificationApi} />; }
-  return <AcademyLayout key={devRevision} registration={registration} route={displayRoute} godMode={godModeActive} onGodModeChange={setGodMode} onDevMutation={() => setDevRevision((value) => value + 1)}>{content}</AcademyLayout>;
+  return <AcademyLayout key={devRevision} registration={registration} route={displayRoute} godMode={godModeActive} onGodModeChange={onGodModeChange} onDevMutation={() => setDevRevision((value) => value + 1)}>{content}</AcademyLayout>;
 }

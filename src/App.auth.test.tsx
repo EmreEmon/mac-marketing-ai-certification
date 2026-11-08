@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Session } from '@supabase/supabase-js'
 import App from './App'
@@ -46,7 +46,7 @@ beforeEach(() => {
 
 describe('Checkpoint A public and session boundaries', () => {
   it.each([
-    ['/', 'AI çağında pazarlamanın geleceğine hazırlan.'],
+    ['/', 'Daha ilk kampanyanı yapmadan.'],
     ['/help', 'Bir sorun mu yaşıyorsun?'],
     ['/credits', 'Teşekkür ve Proje Ekibi'],
   ])('keeps %s available during loading and callback failure', async (route, heading) => {
@@ -238,7 +238,7 @@ describe('Checkpoint A public and session boundaries', () => {
     expect(window.location.hash).toBe('')
     expect(window.location.pathname).toBe('/academy/')
     expect(window.location.search).toBe('?campaign=keep')
-    expect(screen.getByRole('heading', { name: 'AI çağında pazarlamanın geleceğine hazırlan.' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Daha ilk kampanyanı yapmadan.' })).toBeInTheDocument()
   })
 
   it('shows an empty server-backed profile form even with a legacy record', async () => {
@@ -273,7 +273,7 @@ describe('Checkpoint A public and session boundaries', () => {
     auth.signOut.mockReturnValue(new Promise(resolve => { finishSignOut = resolve }))
     renderApp()
     await ready()
-    fireEvent.click(screen.getByRole('button', { name: 'Oturumu kapat' }))
+    fireEvent.click(screen.getAllByRole('button', { name: 'Oturumu kapat' })[0])
     expect(screen.getByRole('heading', { name: 'Bir sorun mu yaşıyorsun?' })).toBeInTheDocument()
     expect(screen.getByLabelText('Ad Soyad')).toHaveValue('')
     expect(screen.getByLabelText('E-posta')).toHaveValue('')
@@ -342,7 +342,7 @@ describe('Checkpoint A public and session boundaries', () => {
     expect(await screen.findByRole('heading', { name: 'Profilini tamamla' })).toBeInTheDocument()
     expect(window.location.hash).toBe('#/register')
     fireEvent.click(screen.getByRole('link', { name: /Programa dön/ }))
-    expect(await screen.findByRole('heading', { name: 'AI çağında pazarlamanın geleceğine hazırlan.' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Daha ilk kampanyanı yapmadan.' })).toBeInTheDocument()
     expect(window.location.hash).toBe('#/')
   })
 
@@ -381,7 +381,7 @@ describe('Checkpoint A public and session boundaries', () => {
       window.location.hash = '#/'
       window.dispatchEvent(new HashChangeEvent('hashchange'))
     })
-    expect(await screen.findByRole('heading', { name: 'AI çağında pazarlamanın geleceğine hazırlan.' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Daha ilk kampanyanı yapmadan.' })).toBeInTheDocument()
     expect(window.location.hash).toBe('#/')
   })
 
@@ -442,11 +442,12 @@ describe('Checkpoint A public and session boundaries', () => {
     expect(await screen.findByRole('heading', { name: /Yeni (şifre|parola) oluştur/ })).toBeInTheDocument()
   })
 
-  it('sends the public start CTA directly to signup rather than trusting stale progress', async () => {
+  it.each(['Ana menü', 'Programa katıl veya devam et', 'Programa hızlı erişim'])('sends the %s start CTA to signup rather than trusting stale progress', async area => {
     seedLegacy()
     renderApp()
     await ready()
-    fireEvent.click(screen.getAllByRole('button', { name: /Ücretsiz başla/ })[0])
+    const entry = screen.getByRole(area === 'Programa katıl veya devam et' ? 'region' : 'navigation', { name: area })
+    fireEvent.click(within(entry).getByRole('button', { name: /Ücretsiz başla/ }))
     await waitFor(() => expect(window.location.hash).toBe('#/signup'))
     expect(await screen.findByRole('heading', { name: 'Hesabını oluştur' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Google ile devam et' })).toBeInTheDocument()

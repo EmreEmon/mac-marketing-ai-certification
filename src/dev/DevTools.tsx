@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import lessonManifest from "../lesson-manifest.json";
 import { materializeAttempt } from "../assessment/assessment-engine";
 import { useLearningCache } from "../auth/LearningCacheProvider";
@@ -39,18 +39,14 @@ export default function DevTools({
   } = cache.progress;
   const [message, setMessage] = useState("");
 
-  useEffect(() => {
-    if (!import.meta.env.DEV || !cache.active) return;
-    onGodModeChange(cache.read("god-mode") === "1");
-  }, [cache, onGodModeChange]);
+  if (!(import.meta.env.DEV || __INTERNAL_QA__) || !cache.active) return null;
 
-  if (!import.meta.env.DEV || !cache.active) return null;
+  const toggleGodMode = () => onGodModeChange(!godMode);
 
-  const toggleGodMode = () => {
-    const next = !godMode;
-    cache.write("god-mode", next ? "1" : "0");
-    onGodModeChange(next);
-    setMessage(next ? "God Mode enabled" : "Learner locks restored");
+  const revisitLessonBriefing = () => {
+    if (!currentLessonId) return;
+    cache.write("qa-lesson-briefing", currentLessonId);
+    onMutation();
   };
 
   const resetProgress = () => {
@@ -182,13 +178,16 @@ export default function DevTools({
 
   return (
     <details className={`dev-tools ${godMode ? "is-active" : ""}`}>
-      <summary><span>DEV</span><b>{godMode ? "GOD ON" : "GOD OFF"}</b></summary>
+      <summary><span>INTERNAL QA</span><b>{godMode ? "GOD ON" : "GOD OFF"}</b></summary>
       <div className="dev-tools-panel">
-        <div className="dev-tools-heading"><strong>God Mode</strong><small>Development only</small></div>
+        <div className="dev-tools-heading"><strong>God Mode</strong><small>Disposable test state</small></div>
         <button className="dev-god-toggle" type="button" onClick={toggleGodMode} aria-pressed={godMode}>
           <span>{godMode ? "Enabled" : "Disabled"}</span><i aria-hidden="true" />
         </button>
-        <div className="dev-tools-actions">
+        <fieldset className="dev-tools-actions" disabled={!godMode}>
+          <button type="button" onClick={() => { window.location.hash = "#/course"; }}>Open course</button>
+          <button type="button" onClick={() => { window.location.hash = "#/completion"; }}>Preview QA completion</button>
+          <button type="button" onClick={revisitLessonBriefing} disabled={!currentLessonId}>Revisit lesson briefing</button>
           <button type="button" onClick={markLessonComplete} disabled={!currentLessonId}>Mark current lesson complete</button>
           <button type="button" onClick={markUnitComplete} disabled={!currentUnitNumber}>Mark current unit complete</button>
           <button type="button" onClick={openAssessment} disabled={!currentUnitNumber}>Open current assessment</button>
@@ -206,11 +205,11 @@ export default function DevTools({
           <button type="button" onClick={revisitCurrentOnboarding} disabled={!currentUnitNumber}>Revisit current unit onboarding</button>
           <button type="button" onClick={resetOrientation}>Reset orientation/onboarding</button>
           <button className="is-danger" type="button" onClick={resetProgress}>Reset learner progress</button>
-        </div>
+        </fieldset>
         {message && <p role="status">{message}</p>}
         {attempt && <details><summary>Inspect current attempt</summary><pre>{JSON.stringify(materializeAttempt(attempt).map((question) => ({ id: question.id, type: question.type, objective: question.objectiveTag, lesson: question.currentLessonId })), null, 2)}</pre></details>}
         {finalAttempt && <details open={finalAssessmentActive}><summary>Inspect final attempt</summary><pre>{JSON.stringify({ cycle: finalProgress.cycle, attemptInCycle: finalAttempt.attemptInCycle, status: finalProgress.latestStatus, questions: materializeAttempt(finalAttempt).map((question) => ({ id: question.id, unit: question.unit, objective: question.objectiveTag, lesson: question.currentLessonId })), remediation: finalProgress.remediation }, null, 2)}</pre></details>}
-        <small className="dev-storage-note">God Mode and progress are scoped to the active learner and course.</small>
+        <small className="dev-storage-note">God Mode resets on reload. QA changes are discarded when switched off.</small>
       </div>
     </details>
   );

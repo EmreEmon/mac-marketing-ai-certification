@@ -8,6 +8,7 @@ const { forceAssessmentResult, forceFinalAssessmentResult, writeCompletion } = t
 import type { AuthContextValue } from "./auth/AuthProvider";
 import { createEntryFlow } from "./auth/auth-entry-state";
 const { useAuthMock, useProfileMock } = vi.hoisted(() => ({ useAuthMock: vi.fn(), useProfileMock: vi.fn() }));
+vi.mock("./lib/supabase", () => ({ supabase: { functions: { invoke: vi.fn().mockResolvedValue({ data: {}, error: null }) } } }));
 vi.mock("./auth/AuthProvider", () => ({ useAuth: useAuthMock }));
 vi.mock("./auth/LearnerProfileProvider", async importOriginal => ({ ...await importOriginal<typeof import("./auth/LearnerProfileProvider")>(), useLearnerProfile: useProfileMock }));
 function mockAuthenticatedLearner() {
@@ -18,6 +19,9 @@ function mockAuthenticatedLearner() {
   const user = { id: "test-user", email: "test@example.com", user_metadata: { full_name: "Test Learner" } };
   useAuthMock.mockReturnValue({ session: { user, access_token: "synthetic-test-token" }, user, isLoading: false, error: null, initializationStatus: "ready", callbackStatus: "none", recoveryStatus: "idle", restartAuthentication: vi.fn(), signOut: vi.fn().mockResolvedValue(true), entryFlow: createEntryFlow() } as unknown as AuthContextValue);
 }
+import questionBank from "./assessment/question-bank.json";
+import { beginCertificationInvoke, finishCertificationInvoke } from "./certification/qa-guard";
+import { certificationApi } from "./certification/certification-api";
 import lessonManifest from "./lesson-manifest.json";
 
 type PlayerOptions = {
@@ -70,13 +74,143 @@ function completeEligibleLearner(finalScore = 20) {
   forceFinalAssessmentResult(finalScore);
 }
 
+async function toggleQa() {
+  await waitFor(() => expect(document.querySelector(".dev-god-toggle")).not.toBeNull());
+  fireEvent.click(document.querySelector<HTMLButtonElement>(".dev-god-toggle")!);
+  await act(async () => {});
+}
+async function navigate(route: string) {
+  await act(async () => { window.location.hash = `#${route}`; window.dispatchEvent(new HashChangeEvent("hashchange")); });
+}
+
 describe("application progression wiring", () => {
   beforeEach(() => {
     localStorage.clear();
+    vi.mocked(window.matchMedia).mockImplementation(query => ({ matches: false, media: query, addEventListener: vi.fn(), removeEventListener: vi.fn() } as unknown as MediaQueryList));
     mockAuthenticatedLearner();
     prepareLearner();
     installYouTubeMock();
     window.location.hash = "#/course";
+  });
+
+  it("ignores a saved ON flag and defaults OFF again after a fresh mount", async () => {
+    localStorage.setItem(GOD_MODE_KEY, "1");
+    const view = render(<App />);
+    await waitFor(() => expect(document.querySelector(".dev-god-toggle")).toHaveAttribute("aria-pressed", "false"));
+    await toggleQa();
+    expect(document.querySelector(".dev-god-toggle")).toHaveAttribute("aria-pressed", "true");
+    view.unmount();
+    render(<App />);
+    await waitFor(() => expect(document.querySelector(".dev-god-toggle")).toHaveAttribute("aria-pressed", "false"));
+  });
+
+  it("exposes the QA toggle during initial orientation without completing it", async () => {
+    localStorage.removeItem(ORIENTATION_KEY);
+    window.location.hash = "#/introduction";
+    render(<App />);
+    await toggleQa();
+    await waitFor(() => expect(window.location.hash).toBe("#/course"));
+    expect(localStorage.getItem(ORIENTATION_KEY)).toBeNull();
+    await toggleQa();
+    await waitFor(() => expect(window.location.hash).toBe("#/introduction"));
+  });
+
+  it("discards lesson, assessment and onboarding QA utilities and restores real progress", async () => {
+    writeCompletion("1.1");
+    const saved = localStorage.getItem(PROGRESS_KEY);
+    const orientation = localStorage.getItem(ORIENTATION_KEY);
+    const units = localStorage.getItem(UNIT_INTRODUCTIONS_KEY);
+    render(<App />);
+    await toggleQa();
+    await navigate("/lesson/6.5");
+    fireEvent.click(screen.getByText("Mark current lesson complete"));
+    fireEvent.click(screen.getByText("Force pass (6/8)"));
+    fireEvent.click(screen.getByText("Complete all final prerequisites"));
+    fireEvent.click(screen.getByText("Force final pass (18/24)"));
+    await navigate("/completion");
+    await screen.findByText(/QA modu: Bu ekran/);
+    expect(localStorage.getItem(PROGRESS_KEY)).toBe(saved);
+    fireEvent.click(screen.getByText("Reset orientation/onboarding"));
+    await waitFor(() => expect(window.location.hash).toBe("#/introduction"));
+    expect(localStorage.getItem(ORIENTATION_KEY)).toBe(orientation);
+    expect(localStorage.getItem(UNIT_INTRODUCTIONS_KEY)).toBe(units);
+    await toggleQa();
+    expect(testCache.progress.readLearnerState().certificateEligible).toBe(false);
+    expect(localStorage.getItem(PROGRESS_KEY)).toBe(saved);
+  });
+
+  it("grades a complete QA unit attempt locally and restores the real unstarted attempt", async () => {
+    const calls = Object.keys(certificationApi).map(key => vi.spyOn(certificationApi, key as keyof typeof certificationApi));
+    render(<App />);
+    await toggleQa();
+    await navigate("/assessment/6");
+    fireEvent.click(screen.getByRole("button", { name: "Değerlendirmeye başla →" }));
+    for (let index = 0; index < 8; index += 1) {
+      const question = questionBank.questions.find(item => item.question === document.querySelector(".question-card h1")?.textContent)!;
+      for (const id of question.correctOptionIds) {
+        const text = question.options.find(option => option.id === id)!.text;
+        const option = [...document.querySelectorAll(".option-list label > span")].find(node => node.textContent === text)!;
+        fireEvent.click(option);
+      }
+      fireEvent.click(screen.getByRole("button", { name: "Cevabı kontrol et" }));
+      fireEvent.click(screen.getByRole("button", { name: index === 7 ? "Sonucu gör →" : "Devam et →" }));
+    }
+    expect(document.querySelector(".result-hero")).toHaveTextContent("8 / 8");
+    expect(localStorage.getItem(PROGRESS_KEY)).toBeNull();
+    expect(calls.every(call => call.mock.calls.length === 0)).toBe(true);
+    await toggleQa();
+    expect(testCache.progress.getUnitAssessmentProgress(6).latestStatus).toBe("not-started");
+    await waitFor(() => expect(window.location.hash).toBe("#/course"));
+  });
+
+  it("keeps God Mode OFF until a pending trusted request settles", async () => {
+    render(<App />);
+    beginCertificationInvoke();
+    try {
+      await toggleQa();
+      expect(document.querySelector(".dev-god-toggle")).toHaveAttribute("aria-pressed", "false");
+      expect(screen.getByRole("alert")).toHaveTextContent("Devam eden kayıt");
+    } finally { finishCertificationInvoke(); }
+    await toggleQa();
+    expect(document.querySelector(".dev-god-toggle")).toHaveAttribute("aria-pressed", "true");
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  it("starts the QA final without prerequisites and never calls certificate endpoints", async () => {
+    const calls = Object.keys(certificationApi).map(key => vi.spyOn(certificationApi, key as keyof typeof certificationApi));
+    render(<App />);
+    await toggleQa();
+    await navigate("/final-assessment");
+    fireEvent.click(screen.getByRole("button", { name: /Final değerlendirmesine başla/ }));
+    expect(screen.getByText("Soru 1 / 24")).toBeInTheDocument();
+    expect(localStorage.getItem(PROGRESS_KEY)).toBeNull();
+    await navigate("/completion");
+    await screen.findByText(/QA modu: Bu ekran/);
+    expect(screen.queryByText("Yeniden dene")).not.toBeInTheDocument();
+    expect(calls.every(call => call.mock.calls.length === 0)).toBe(true);
+    await toggleQa();
+    await waitFor(() => expect(window.location.hash).toBe("#/course"));
+    expect(testCache.progress.getFinalAssessmentProgress().currentAttempt).toBeUndefined();
+  });
+
+  it("keeps actual player completion in QA memory and suppresses trusted evidence", async () => {
+    const record = vi.spyOn(certificationApi, "recordLessonCompletion");
+    render(<App />);
+    await toggleQa();
+    await navigate("/lesson/1.1");
+    // Reduced motion mounts the player synchronously after the briefing.
+    vi.mocked(window.matchMedia).mockReturnValue({ matches: true } as MediaQueryList);
+    fireEvent.click(screen.getByRole("button", { name: "Videoya geç →" }));
+    vi.useFakeTimers();
+    const player = MockYouTubePlayer.instances[MockYouTubePlayer.instances.length - 1]!;
+    player.currentTime = 901;
+    act(() => { player.options.events.onStateChange({ data: 1 }); vi.advanceTimersByTime(200); });
+    expect(document.querySelector('.rail-lesson.is-active')).toHaveClass("is-done");
+    expect(localStorage.getItem(PROGRESS_KEY)).toBeNull();
+    expect(record).not.toHaveBeenCalled();
+    vi.useRealTimers();
+    await toggleQa();
+    expect(document.querySelector('.rail-lesson.is-active')).not.toHaveClass("is-done");
   });
 
   it.each(["loading", "incomplete", "missing-enrollment", "error"])("denies learner mounting for profile state %s despite legacy registration and God Mode", (status) => {
@@ -110,7 +244,7 @@ describe("application progression wiring", () => {
       window.location.hash = "#/";
       window.dispatchEvent(new HashChangeEvent("hashchange"));
     });
-    expect(await screen.findByRole("heading", { name: "AI çağında pazarlamanın geleceğine hazırlan." })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Daha ilk kampanyanı yapmadan." })).toBeInTheDocument();
     expect(window.location.hash).toBe("#/");
   });
 
@@ -164,17 +298,13 @@ describe("application progression wiring", () => {
   });
 
   it("restores normal locks and redirects an invalid future route when God Mode is disabled", async () => {
-    localStorage.setItem(GOD_MODE_KEY, "1");
-    window.location.hash = "#/lesson/6.5";
     render(<App />);
-
-    await waitFor(() => expect(document.querySelector<HTMLButtonElement>(".dev-god-toggle")).not.toBeNull());
-    const toggle = document.querySelector<HTMLButtonElement>(".dev-god-toggle");
-    if (!toggle) throw new Error("God Mode toggle was not rendered");
-    fireEvent.click(toggle);
-
+    await toggleQa();
+    await navigate("/lesson/6.5");
+    expect(document.querySelector(".lesson-briefing")).not.toBeNull();
+    await toggleQa();
     await waitFor(() => expect(window.location.hash).toBe("#/course"));
-    expect(localStorage.getItem(GOD_MODE_KEY)).toBe("0");
+    expect(localStorage.getItem(GOD_MODE_KEY)).toBeNull();
     expect(localStorage.getItem(PROGRESS_KEY)).toBeNull();
   });
 
@@ -223,6 +353,17 @@ describe("application progression wiring", () => {
     vi.useRealTimers();
   });
 
+
+  it("opens the compact curriculum navigation and closes it after a route change", async () => {
+    window.location.hash = "#/unit/1";
+    render(<App />);
+    const toggle = screen.getByRole("button", { name: /ÖĞRENME ROTAM/ });
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    fireEvent.click(toggle);
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+    await navigate("/lesson/1.1");
+    expect(screen.getByRole("button", { name: /ÖĞRENME ROTAM/ })).toHaveAttribute("aria-expanded", "false");
+  });
   it("keeps the active unit lessons in the left curriculum rail and removes the lesson sidebar", () => {
     window.location.hash = "#/lesson/1.1";
     render(<App />);
@@ -275,11 +416,12 @@ describe("application progression wiring", () => {
     [4, "GROWTH", "Büyümeyi Hızlandır"],
     [5, "ALLIANCE", "Gücünü Birleştir"],
     [6, "TRUST", "Güveni Kazan"],
-  ])("contains the Unit %i cover identity %s and action name", (unit, identity, action) => {
+  ])("contains the Unit %i cover identity %s and action name", async (unit, identity, action) => {
     localStorage.setItem(GOD_MODE_KEY, "1");
     localStorage.setItem(UNIT_INTRODUCTIONS_KEY, JSON.stringify([1, 2, 3, 4, 5, 6].filter((value) => value !== unit)));
-    window.location.hash = `#/unit/${unit}`;
     render(<App />);
+    await toggleQa();
+    await navigate(`/unit/${unit}`);
     expect(screen.getByRole("heading", { name: identity, level: 1 }).closest(".chapter-index")).not.toBeNull();
     expect(screen.getByText(action, { selector: ".chapter-index small" })).toBeInTheDocument();
     expect(document.querySelector(".unit-chapter-cover .chapter-copy .onboarding-lead")).not.toBeEmptyDOMElement();
@@ -298,8 +440,8 @@ describe("application progression wiring", () => {
     render(<App />);
 
     expect(screen.getByRole("heading", { name: "Tebrikler, Test." })).toBeInTheDocument();
-    expect(screen.getByText("6 / 6")).toBeInTheDocument();
-    expect(screen.getByText("20 / 24")).toBeInTheDocument();
+    expect(screen.getByLabelText("6 / 6")).toBeInTheDocument();
+    expect(screen.getByLabelText("20 / 24")).toBeInTheDocument();
     expect(screen.getByText("Yerel ilerleme tek başına sertifika düzenlemez.")).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: /Güvenilir kayıtlar kontrol ediliyor/ })).toBeInTheDocument();
     expect(screen.getByText(/gerçek sertifika için ders ve değerlendirme kanıtlarının sunucuda doğrulanması gerekir/)).toBeInTheDocument();
@@ -311,12 +453,12 @@ describe("application progression wiring", () => {
     completeEligibleLearner(19);
     window.location.hash = "#/completion";
     const firstRender = render(<App />);
-    expect(screen.getByText("19 / 24")).toBeInTheDocument();
+    expect(screen.getByLabelText("19 / 24")).toBeInTheDocument();
     firstRender.unmount();
 
     render(<App />);
     expect(screen.getByRole("heading", { name: "Tebrikler, Test." })).toBeInTheDocument();
-    expect(screen.getByText("19 / 24")).toBeInTheDocument();
+    expect(screen.getByLabelText("19 / 24")).toBeInTheDocument();
     expect(window.location.hash).toBe("#/completion");
   });
 
@@ -327,6 +469,15 @@ describe("application progression wiring", () => {
     fireEvent.click(screen.getAllByRole("button", { name: /Kaldığın yerden devam et/ })[0]);
     await waitFor(() => expect(window.location.hash).toBe("#/completion"));
     expect(screen.getByRole("heading", { name: "Tebrikler, Test." })).toBeInTheDocument();
+  });
+
+  it("resumes the next incomplete lesson from the prominent landing action", async () => {
+    writeCompletion("1.1");
+    window.location.hash = "#/";
+    render(<App />);
+    const entry = screen.getByRole("region", { name: "Programa katıl veya devam et" });
+    fireEvent.click(within(entry).getByRole("button", { name: /Kaldığın yerden devam et/ }));
+    await waitFor(() => expect(window.location.hash).toBe("#/lesson/1.2"));
   });
 
   it("opens Help from the learner header without changing progress", async () => {
@@ -359,5 +510,7 @@ describe("application progression wiring", () => {
     expect(screen.getByText("Emre Emon").closest("article")).toHaveTextContent("Project Lead");
     expect(screen.getByText("Serkan Karaman").closest("article")).toHaveTextContent("Project Supervisor");
     expect(screen.getByText("Alara Adışen").closest("article")).toHaveTextContent("Project Support");
+    expect(screen.getByText("Nilay Yanardağ").closest("article")).toHaveTextContent("Project Support");
+    expect(screen.getByText("Güliz Şenok").closest("article")).toHaveTextContent("Project Support");
   });
 });

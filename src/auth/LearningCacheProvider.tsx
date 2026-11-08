@@ -3,7 +3,7 @@ import { createCourseProgress } from '../lesson-player/course-progress'
 import { useAuth } from './AuthProvider'
 import { MAC_COURSE_ID, useLearnerProfile } from './LearnerProfileProvider'
 
-export type LearningCachePart = 'progress' | 'orientation' | 'unit-introductions' | 'god-mode'
+export type LearningCachePart = 'progress' | 'orientation' | 'unit-introductions' | 'god-mode' | 'qa-lesson-briefing'
 export const MAC_COURSE_VERSION = '1'
 export function learningCacheKey(userId: string, part: LearningCachePart, courseId = MAC_COURSE_ID, version = MAC_COURSE_VERSION) {
   return `mac:learner:${encodeURIComponent(userId)}:course:${encodeURIComponent(courseId)}:v${encodeURIComponent(version)}:${part}`

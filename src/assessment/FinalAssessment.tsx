@@ -3,12 +3,13 @@ import { FINAL_ASSESSMENT_SIZE, FINAL_PASSING_SCORE, isAnswerComplete, materiali
 import type { AssessmentQuestion, StableOptionId, StoredFinalAssessmentAttempt } from "./types";
 import { useLearningCache } from "../auth/LearningCacheProvider";
 import type { CertificationApi } from "../certification/certification-api";
+import { CampaignImage } from "../brand/CampaignArt";
 import "./assessment.css";
 
-type Props = { onExit: () => void; onPassed: () => void; onProgress: () => void; certification?: CertificationApi };
+type Props = { onExit: () => void; onPassed: () => void; onProgress: () => void; certification?: CertificationApi; qaMode?: boolean };
 const isServerAttemptId = (value: string | undefined) => Boolean(value && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value));
 
-export default function FinalAssessment({ onExit, onPassed, onProgress, certification }: Props) {
+export default function FinalAssessment({ onExit, onPassed, onProgress, certification, qaMode = false }: Props) {
   const { progress: {
     beginFinalAssessmentAttempt,
     beginTrustedFinalAssessmentAttempt,
@@ -38,7 +39,7 @@ export default function FinalAssessment({ onExit, onPassed, onProgress, certific
       if (certification) {
         const server = await certification.startFinal();
         next = beginTrustedFinalAssessmentAttempt({ id: server.attemptId, cycle: server.cycle, attemptInCycle: server.attemptInCycle, questionIds: server.questionIds, optionOrder: server.optionOrder, startedAt: server.startedAt });
-      } else next = beginFinalAssessmentAttempt();
+      } else next = beginFinalAssessmentAttempt({ allowLocked: qaMode });
       setAttempt(next);
       setScreen("questions");
       setError("");
@@ -68,7 +69,7 @@ export default function FinalAssessment({ onExit, onPassed, onProgress, certific
   };
 
   if (screen === "intro" || !attempt) return <section className="assessment-shell assessment-intro final-assessment final-assessment-intro">
-    <header className="final-briefing"><span className="entry-eyebrow">MAC · FİNAL DEĞERLENDİRMESİ</span><h1>Altı ünitenin tamamını bir araya getir</h1><p>Bu toplamsal değerlendirmede doğruluk ve açıklamalar, yanıtlarını gönderene kadar gösterilmez.</p></header>
+    <header className="final-briefing"><CampaignImage name="crownMint" className="final-brief-art" /><span className="entry-eyebrow">MAC · FİNAL DEĞERLENDİRMESİ</span><h1>Altı ünitenin tamamını <mark>bir araya getir</mark></h1><p>Bu toplamsal değerlendirmede doğruluk ve açıklamalar, yanıtlarını gönderene kadar gösterilmez.</p></header>
     <div className="final-unit-matrix" aria-label="Final soru dağılımı">{[1, 2, 3, 4, 5, 6].map((unitNumber) => <div key={unitNumber}><span>ÜNİTE {unitNumber}</span><strong>4 soru</strong></div>)}</div>
     <div className="final-attempt-timeline"><div><span>01</span><strong>İlk deneme</strong><small>Sonuçtan sonra zayıf alanlarını gör.</small></div><div><span>02</span><strong>İkinci deneme</strong><small>Hemen kullanabileceğin ikinci hakkın.</small></div><div><span>03</span><strong>Gerekirse yeniden hazırlan</strong><small>Her zayıf üniteden önerilen bir dersi ziyaret et.</small></div></div>
     <p className="assessment-note sealed-feedback">Yanıt anahtarı paylaşılmaz. İkinci başarısız denemeden sonra önerilen ziyaretleri tamamlayarak yeni bir iki denemelik döngü açabilirsin.</p>
@@ -83,7 +84,7 @@ export default function FinalAssessment({ onExit, onPassed, onProgress, certific
     const visited = new Set(progress.remediation?.visitedLessonIds ?? []);
     return <section className="assessment-shell assessment-results final-assessment">
       <span className="entry-eyebrow">FİNAL DEĞERLENDİRMESİ SONUCU</span>
-      <div className={`result-hero ${passed ? "is-passed" : "is-failed"}`}><strong>{attempt.score} / 24</strong><div><h1>{passed ? "Final değerlendirmesini geçtin" : progress.latestStatus === "remediation-required" ? "Dersleri yeniden ziyaret et" : "Bir deneme hakkın daha var"}</h1><p>{passed ? "Altı üniteyi ve final değerlendirmesini başarıyla tamamladın." : progress.latestStatus === "remediation-required" ? "Yeni deneme döngüsü için her zayıf üniteden önerilen en az bir dersi aç." : "Zayıf alanlarını gözden geçirip ikinci denemeye hemen başlayabilirsin."}</p></div></div>
+      <div className={`result-hero ${passed ? "is-passed" : "is-failed"}`}><strong className="result-score"><span>{attempt.score}</span>{" "}<small>/ 24</small></strong><div><h1>{passed ? "Final değerlendirmesini geçtin" : progress.latestStatus === "remediation-required" ? "Dersleri yeniden ziyaret et" : "Bir deneme hakkın daha var"}</h1><p>{passed ? "Altı üniteyi ve final değerlendirmesini başarıyla tamamladın." : progress.latestStatus === "remediation-required" ? "Yeni deneme döngüsü için her zayıf üniteden önerilen en az bir dersi aç." : "Zayıf alanlarını gözden geçirip ikinci denemeye hemen başlayabilirsin."}</p></div><CampaignImage name={passed ? "crownMint" : "starViolet"} className="result-art" /></div>
       <div className="result-metrics" aria-label="Final değerlendirmesi geçmişi"><div><span>Son puan</span><strong>{progress.latestScore ?? attempt.score} / 24</strong></div><div><span>En yüksek</span><strong>{progress.highestScore ?? attempt.score} / 24</strong></div><div><span>Döngü · deneme</span><strong>{progress.cycle} · {attempt.attemptInCycle}/2</strong></div></div>
       {!passed && progress.weakAreas.length > 0 && <section className="final-weaknesses"><div><span className="feedback-kicker">KİŞİSELLEŞTİRİLMİŞ YÖNLENDİRME</span><h2>Zayıf üniteler ve hedefler</h2><p>Yanıt anahtarı gösterilmez. Aşağıdaki alanlar, kaçırdığın soruların öğrenme hedeflerine göre hazırlanmıştır.</p></div>{progress.weakAreas.map((area) => {
         const unitVisited = area.recommendedLessons.some((lesson) => visited.has(lesson.lessonId));
