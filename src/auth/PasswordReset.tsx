@@ -80,7 +80,7 @@ function PasswordResetForIdentity({ userId, session, finish }: {
 
   if (!userId) {
     return <AuthLayout actions={<AccountActions />}><section className="auth-card auth-entry">
-      <span className="entry-eyebrow">MARKETING AI CERTIFICATION</span>
+      <span className="entry-eyebrow">Marketing AI Certification</span>
       <h1>Parola bağlantısı geçersiz</h1>
       <p className="form-error" role="alert">Parolanı değiştirmek için geçerli bir oturum gerekiyor.</p>
       <a className="entry-primary" href="#/">Girişe dön</a>
@@ -89,7 +89,7 @@ function PasswordResetForIdentity({ userId, session, finish }: {
 
   if (complete) {
     return <AuthLayout actions={<AccountActions />}><section className="auth-card auth-entry">
-      <span className="entry-eyebrow">MARKETING AI CERTIFICATION</span>
+      <span className="entry-eyebrow">Marketing AI Certification</span>
       <h1>Parolan güncellendi</h1>
       <p role="status">Yeni parolan kaydedildi. Programa güvenle devam edebilirsin.</p>
       <button className="entry-primary" type="button" onClick={done}>Programa devam et →</button>
@@ -97,7 +97,7 @@ function PasswordResetForIdentity({ userId, session, finish }: {
   }
 
   return <AuthLayout actions={<AccountActions />}><form className="auth-card auth-entry" onSubmit={submit} aria-labelledby="password-reset-title" noValidate>
-    <span className="entry-eyebrow">MARKETING AI CERTIFICATION</span>
+    <span className="entry-eyebrow">Marketing AI Certification</span>
     <h1 id="password-reset-title">Yeni parola oluştur</h1>
     <p>Hesabın için yalnızca sana ait, güçlü bir parola belirle.</p>
     <label htmlFor="new-password">Yeni parola</label>

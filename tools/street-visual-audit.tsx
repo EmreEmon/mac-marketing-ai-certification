@@ -5,6 +5,7 @@ import { resolve } from 'node:path'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { expect, it, vi } from 'vitest'
 import App from '../src/App'
+import LessonPlayer from '../src/lesson-player/LessonPlayer'
 import UnitAssessment from '../src/assessment/UnitAssessment'
 import FinalAssessment from '../src/assessment/FinalAssessment'
 import CompletionPage from '../src/completion/CompletionPage'
@@ -23,7 +24,8 @@ vi.mock('../src/lib/supabase', () => ({ supabase: { auth: {}, functions: { invok
 it('renders isolated audit fixtures from real screens without contacting any service', async () => {
   const network = vi.fn(() => { throw new Error('Network forbidden in visual fixtures') })
   vi.stubGlobal('fetch', network)
-  window.YT = { Player: class { destroy(){} pauseVideo(){} playVideo(){} seekTo(){} getCurrentTime(){return 0} } as never, PlayerState: { PLAYING: 1, PAUSED: 2, ENDED: 0 } }
+  let playerReady: (() => void) | undefined
+  window.YT = { Player: class { constructor(_element: unknown, options: {events: {onReady: () => void}}) {playerReady=options.events.onReady} destroy(){} pauseVideo(){} playVideo(){} seekTo(){} getCurrentTime(){return 0} } as never, PlayerState: { PLAYING: 1, PAUSED: 2, ENDED: 0 } }
   const cache = createLearningCache('street-visual-audit')
   const user = { id: 'street-visual-audit', email: 'deniz@example.invalid', user_metadata: {} }
   const auth = { user, session: { user, access_token: 'fixture-only-not-a-token' }, isLoading: false, error: null, initializationStatus: 'ready', callbackStatus: 'none', recoveryStatus: 'idle', signOut: async () => true, restartAuthentication: () => undefined, entryFlow: createEntryFlow() } as unknown as AuthContextValue
@@ -66,7 +68,8 @@ it('renders isolated audit fixtures from real screens without contacting any ser
   for (const id of ['1.2','4.1']) { reset(true);const state=cache.progress.readLearnerState();delete state.lessons[id];delete state.lessonBriefings[id];cache.write('progress',JSON.stringify(state));await app('lesson-brief-'+id,'Before lesson · '+id,'/lesson/'+id) }
   reset(true);{const state=cache.progress.readLearnerState();delete state.lessons['6.4'];delete state.lessonBriefings['6.4'];cache.write('progress',JSON.stringify(state))}await app('lesson-brief','Before lesson · long copy','/lesson/6.4')
   fireEvent.click(screen.getByRole('button',{name:'Videoya geç →'}));await act(async()=>{await new Promise(resolve=>setTimeout(resolve,260))});capture('lesson-video','Lesson player · runtime video mount')
-  reset(true);await app('unit-assessment','Unit assessment · briefing','/assessment/1');fireEvent.click(screen.getByRole('button',{name:/ÖĞRENME ROTAM/}));capture('mobile-navigation','Compact curriculum · expanded');fireEvent.click(screen.getByRole('button',{name:/ÖĞRENME ROTAM/}));shell=document.querySelector('.academy-app')!.cloneNode(true) as HTMLElement
+  reset(true);await app('unit-assessment','Unit assessment · briefing','/assessment/1');fireEvent.click(screen.getByRole('button',{name:/Öğrenme rotam/}));capture('mobile-navigation','Compact curriculum · expanded');fireEvent.click(screen.getByRole('button',{name:/Öğrenme rotam/}));shell=document.querySelector('.academy-app')!.cloneNode(true) as HTMLElement
+  reset();cache.progress.writeCompletion('1.1');await mount(<LessonPlayer lessonId="1.1" onNext={()=>{}}/>);await act(async()=>{playerReady?.()});capture('lesson-complete','Lesson completed · poster',true);reset(true)
   cache.progress.resetUnitAssessment(1)
   await mount(<UnitAssessment unit={1} unitName="Readiness" onExit={()=>{}} onPassed={()=>{}} onProgress={()=>{}}/>);
   fireEvent.click(screen.getByRole('button',{name:'Değerlendirmeye başla →'}));await act(async()=>{});capture('unit-question','Unit assessment · question',true)

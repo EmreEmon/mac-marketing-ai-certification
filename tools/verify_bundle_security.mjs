@@ -15,7 +15,7 @@ try {
 }
 
 const hasAnswerKeys = /correctOptionIds["']?\s*:\s*\[\s*["'`][A-D]/.test(source);
-const qaMarkers = ["INTERNAL QA", "Disposable test state", "QA modu: Bu ekran"];
+const qaMarkers = ["Internal QA", "Disposable test state", "QA modu: Bu ekran"];
 
 if (qaBuild) {
   if (!hasAnswerKeys) failures.push("internal QA answer keys are missing from the browser bundle");

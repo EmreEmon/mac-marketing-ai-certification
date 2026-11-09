@@ -6,7 +6,7 @@ button { font: inherit; }
 .lesson-shell { min-height: 100vh; display: grid; place-items: center; padding: 32px 20px; }
 .lesson-card { width: min(100%, 1040px); background: #fff; border: 1px solid var(--line); border-radius: 22px; overflow: hidden; box-shadow: 0 18px 55px rgba(0,0,0,.08); }
 .lesson-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; padding: 28px 30px 24px; }
-.eyebrow { margin: 0 0 9px; color: #8a5a00; font-size: 12px; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
+.eyebrow { margin: 0 0 9px; color: #8a5a00; font-size: 12px; font-weight: 800; letter-spacing: .13em; text-transform: none; }
 h1 { margin: 0; max-width: 780px; font-size: clamp(27px, 4vw, 42px); line-height: 1.08; letter-spacing: -.035em; }
 .byline { margin: 12px 0 0; color: var(--muted); }
 .status { flex: 0 0 auto; border-radius: 999px; background: #eeeeeb; padding: 9px 13px; font-size: 13px; font-weight: 700; }
@@ -24,15 +24,25 @@ h1 { margin: 0; max-width: 780px; font-size: clamp(27px, 4vw, 42px); line-height
 .bridge-content button { min-height: 46px; padding: 12px 20px; font-family: var(--font-sans); font-size: 14px; font-weight: 600; }
 .overlay button, .test-strip button { border: 0; border-radius: 10px; background: var(--orange); color: #111; padding: 12px 17px; font-weight: 800; cursor: pointer; }
 .overlay button:disabled { cursor: not-allowed; opacity: .5; }
-.overlay.completion { animation: completion-fade .18s ease-out both; }
-.completion-content { display: grid; justify-items: center; width: min(100%, 540px); }
-.overlay.completion h2 { margin-bottom: 8px; font-size: clamp(24px, 3.2vw, 34px); }
-.overlay.completion h2:focus { outline: 2px solid var(--orange); outline-offset: 6px; }
-.overlay.completion p { margin: 0; color: #cfcfcf; }
-.completion-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 24px; }
-.overlay.completion .secondary { border: 1px solid #777; background: transparent; color: #fff; }
-.overlay.completion .secondary:hover { border-color: var(--orange); color: var(--orange); }
-.check { display: grid; place-items: center; width: 52px; height: 52px; margin-bottom: 16px; border-radius: 50%; background: var(--orange); color: #111; font-size: 29px; font-weight: 900; }
+/* The poster stays in normal flow: a narrow player grows to fit its actions. */
+.video-frame.has-completion { display: grid; grid-template-columns: minmax(0, 1fr); width: 100%; min-height: 340px; aspect-ratio: auto; }
+.video-frame.has-completion .youtube-mount { position: absolute; inset: 0; }
+.video-frame .overlay.completion { grid-template-columns: minmax(0, 1fr); position: relative; inset: auto; min-width: 0; width: 100%; padding: clamp(20px, 3.5vw, 44px); background: #171717; text-align: left; animation: completion-fade .18s ease-out both; }
+.completion-content { position: relative; display: grid; justify-items: start; width: min(100%, 650px); min-width: 0; padding: clamp(22px, 3.6vw, 38px); border: 1px solid #171717; border-left: 7px solid #ba9bff; border-radius: 2px; background: #f4f1e9; color: #171717; box-shadow: 7px 7px 0 #ba9bff; }
+.completion-topline { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; width: 100%; }
+.completion-step { display: inline-flex; align-items: center; gap: 9px; font-size: 13px; font-weight: 600; line-height: 1.3; }
+.completion-lesson { padding: 5px 9px; background: #e8dfff; font-size: 12px; font-weight: 600; line-height: 1.3; white-space: nowrap; }
+.overlay.completion h2 { max-width: 100%; margin: clamp(21px, 3vw, 30px) 0 12px; font-size: clamp(29px, 4.4vw, 52px); font-weight: 800; line-height: 1.12; letter-spacing: -.045em; overflow-wrap: anywhere; }
+.overlay.completion h2 mark { display: inline; padding: 0 .08em .03em; background: #ffa400; color: #171717; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.overlay.completion h2:focus { outline: 2px solid #6940ac; outline-offset: 7px; }
+.overlay.completion p { margin: 0; color: #61594b; font-size: 15px; line-height: 1.5; }
+.lesson-completion-actions { display: flex; flex-wrap: wrap; gap: 10px; width: 100%; margin-top: clamp(22px, 3vw, 30px); }
+.overlay.completion .lesson-completion-actions button { display: inline-flex; align-items: center; justify-content: center; gap: 12px; max-width: 100%; min-height: 46px; border: 1px solid #171717; border-radius: 999px; background: transparent; color: #171717; padding: 12px 20px; font-size: 14px; font-weight: 600; line-height: 1.3; white-space: normal; overflow-wrap: anywhere; text-transform: none; }
+.overlay.completion .lesson-completion-actions button:hover:not(:disabled) { background: #e8dfff; }
+.overlay.completion .lesson-completion-actions .secondary { border-color: #ffa400; background: #ffa400; }
+.overlay.completion .lesson-completion-actions .secondary:hover { border-color: #ffb42b; background: #ffb42b; color: #171717; }
+.overlay.completion .lesson-completion-actions button:disabled { background: #e4ded3; border-color: #c9bfad; color: #756b5b; opacity: 1; }
+.completion-step .check { display: grid; place-items: center; flex: 0 0 auto; width: 28px; height: 28px; border: 1px solid #171717; border-radius: 2px; background: #d8ed7b; color: #171717; font-size: 19px; font-weight: 900; transform: rotate(-7deg); }
 .lesson-progress { padding: 17px 30px 12px; border-bottom: 1px solid var(--line); background: #fff; }
 .lesson-progress-meta { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 9px; }
 .lesson-progress-meta span { color: var(--muted); font-size: 13px; }
@@ -60,8 +70,8 @@ h1 { margin: 0; max-width: 780px; font-size: clamp(27px, 4vw, 42px); line-height
   .bridge-content { padding-left: 22px; }
   .bridge-content h2 { font-size: clamp(17px, 5vw, 22px); line-height: 1.34; }
   .lesson-progress { padding: 15px 18px 10px; }
-  .completion-actions { width: 100%; }
-  .completion-actions button { flex: 1 1 150px; }
+  .lesson-completion-actions { width: 100%; }
+  .lesson-completion-actions button { flex: 1 1 150px; }
 }
 
 @keyframes completion-fade { from { opacity: 0; } to { opacity: 1; } }

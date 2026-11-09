@@ -112,3 +112,18 @@ npm run dev
 With the dev server running, open `/artifacts/street-poster-audit/index.html` to select a real-component sample state. `npm run review:street` creates an offline, self-contained HTML review in `outputs/street-poster-site-review/`. Review fixtures and generators are excluded from the production entry point and bundle.
 
 The production application is the Vite/React app; the offline review is an inert presentation for coworkers. The original design studies are retained separately.
+
+## 9 November Marcom revisions (review branch)
+
+Branch: `codex/marcom-revisions-nov9`, based on the published `main` release `6bee104`.
+
+- Replaced learner-visible MAC abbreviations with Marketing AI Certification, including navigation, breadcrumbs, introduction/lesson copy, assessments, credits and page metadata. Storage keys, course IDs, routes, approved question banks and provenance identifiers remain intact.
+- Replaced all-caps UI headings/labels with sentence case and removed forced uppercase CSS. Kept AI, MMA/MEA, file formats and formal program/proper names intact. The landing headline is now responsive live text instead of the outlined all-caps SVG.
+- Redesigned lesson completion as a cream poster with a violet offset edge, lime check, highlighted heading and clear replay/next actions. Focus, ready-state disabling, timing, callback and progress behavior are preserved. Fixed a narrow-player aspect-ratio expansion and a collision between lesson and certificate action styles found during visual checking.
+- Replaced the dark orientation program table with six paper-style unit posters and shared unit artwork.
+- Removed the grey charcoal brush from the hero; enlarged the hero certificate sticker approximately 1.5x with a narrow-screen size cap and safe margins.
+- Removed punctuation after the learner name in the home and completion greetings.
+
+Validation: 326 tests passed across 25 files. The real-component gallery now has 45 states, including the lesson-complete poster. Checked all 45 at 1440, 768, 390 and 320px (180 checks): no broken images, document-level overflow, visible MAC abbreviation, unintended all-caps labels, or unexpected content clipping. The clipping check excludes the intentionally scrollable curriculum rail. Manual inspection included the 320px completion card/actions, desktop landing/sticker, route map and name greeting. Independent source review found no auth/session, storage key, ID, route or scoring changes; both question-bank JSON files have no diff. Vitest now excludes generated handoff copies under outputs/ so historical export tests are not rediscovered.
+
+Production and internal-QA bundles are verified independently. These revisions are for branch/private Marcom review; main is not merged by this task.

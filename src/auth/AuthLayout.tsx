@@ -8,8 +8,8 @@ export default function AuthLayout({ children, actions }: { children: ReactNode;
       <a className="auth-street-brand" href="#/" aria-label="MMA Academy ana sayfa">
         <CampaignImage name="logo" alt="MMA Academy MEA" />
       </a>
-      <span className="auth-street-kicker">MARKETING AI CERTIFICATION</span>
-      <h2 id="auth-poster-title">İLK ADIMINI<br /><span className="auth-street-mark"><span>BUGÜN AT.</span></span></h2>
+      <span className="auth-street-kicker">Marketing AI Certification</span>
+      <h2 id="auth-poster-title">İlk adımını<br /><span className="auth-street-mark"><span>bugün at.</span></span></h2>
       <p>6 ünite. 35 ders.<br />Merakınla başla.</p>
       <div className="auth-street-scene" aria-hidden="true">
         <CampaignImage name="chairLight" className="auth-street-light" alt="" />
@@ -18,11 +18,11 @@ export default function AuthLayout({ children, actions }: { children: ReactNode;
         <CampaignImage name="blueArrow" className="auth-street-arrow" alt="" />
         <CertificateSticker className="auth-street-sticker" />
       </div>
-      <span className="auth-street-footer">ÜCRETSİZ KATIL · KENDİ HIZINDA İLERLE</span>
+      <span className="auth-street-footer">Ücretsiz katıl · Kendi hızında ilerle</span>
     </aside>
     <section className="auth-street-content" aria-label="Hesap işlemleri">
       <header className="auth-flow-header">
-        <span className="auth-street-section-label">HESAP</span>
+        <span className="auth-street-section-label">Hesap</span>
         <a className="back-home" href="#/">← Programa dön</a>
       </header>
       {children}

@@ -174,14 +174,14 @@ export function HelpPage({ initialIdentity, onSubmitRequest, onBack }: HelpPageP
     <section className="info-shell help-shell" aria-labelledby="help-title">
       <button className="info-back" onClick={onBack}>← Programa dön</button>
       <header className="info-heading">
-        <span className="entry-eyebrow">MMA ACADEMY · YARDIM</span>
+        <span className="entry-eyebrow">MMA Academy · Yardım</span>
         <h1 id="help-title">Bir sorun mu yaşıyorsun?</h1>
         <p>MMA Academy ekibi yardımcı olmak için burada. Yaşadığın sorunu paylaş; doğru ekibin inceleyebilmesi için gerekli bilgileri birlikte tamamlayalım.</p>
       </header>
       <div className="help-layout">
         <form className="support-form" onSubmit={submit} noValidate>
           <div className="support-form-intro"><strong>Destek talebi</strong><span>Sorunu ve varsa ekran görüntülerini tek yerde paylaş.</span></div>
-          {(identity.name || identity.email) && <div className="support-identity"><span>TALEP SAHİBİ</span>{identity.name && <strong>{identity.name}</strong>}{identity.email && <p>Yanıtı <b>{identity.email}</b> adresine göndereceğiz.</p>}</div>}
+          {(identity.name || identity.email) && <div className="support-identity"><span>Talep sahibi</span>{identity.name && <strong>{identity.name}</strong>}{identity.email && <p>Yanıtı <b>{identity.email}</b> adresine göndereceğiz.</p>}</div>}
           {!identity.name && <label className="support-field">Ad Soyad<input aria-label="Ad Soyad" name="name" autoComplete="name" value={request.name} onChange={(event) => update("name", event.target.value)} aria-invalid={Boolean(errors.name)} aria-describedby={errors.name ? "support-name-error" : undefined} />{errors.name && <small id="support-name-error" className="field-error">{errors.name}</small>}</label>}
           {!identity.email && <label className="support-field">E-posta<input aria-label="E-posta" name="email" type="email" inputMode="email" autoComplete="email" value={request.email} onChange={(event) => update("email", event.target.value)} aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? "support-email-error" : undefined} />{errors.email && <small id="support-email-error" className="field-error">{errors.email}</small>}</label>}
           <label className="support-field">Konu / sorun kategorisi<select aria-label="Konu / sorun kategorisi" name="category" value={request.category} onChange={(event) => update("category", event.target.value)} aria-invalid={Boolean(errors.category)} aria-describedby={errors.category ? "support-category-error" : undefined}><option value="">Seç</option>{SUPPORT_CATEGORIES.map((category) => <option key={category}>{category}</option>)}</select>{errors.category && <small id="support-category-error" className="field-error">{errors.category}</small>}</label>
@@ -198,7 +198,7 @@ export function HelpPage({ initialIdentity, onSubmitRequest, onBack }: HelpPageP
           <button className="entry-primary" type="submit" disabled={!onSubmitRequest || submitting}>{submitting ? "Gönderiliyor…" : "Destek talebi gönder"}</button>
         </form>
         <aside className="support-aside">
-          <span className="entry-eyebrow">DAHA HIZLI ÇÖZÜM İÇİN</span>
+          <span className="entry-eyebrow">Daha hızlı çözüm için</span>
           <h2>Mesajına bunları ekle.</h2>
           <ul><li>Hangi ünite ve derste olduğunu</li><li>Ne yapmaya çalıştığını</li><li>Ekranda gördüğün hata mesajını</li><li>Kullandığın cihaz ve tarayıcıyı</li></ul>
           <div><strong>Destek ekibi</strong><span>MMA Academy Ekibi</span></div>
@@ -221,7 +221,7 @@ export function CreditsPage({ onBack }: { onBack: () => void }) {
     <section className="info-shell" aria-labelledby="credits-title">
       <button className="info-back" onClick={onBack}>← Programa dön</button>
       <header className="info-heading credits-heading">
-        <span className="entry-eyebrow">MMA ACADEMY · MARKETING AI CERTIFICATION (MAC)</span>
+        <span className="entry-eyebrow">MMA Academy · Marketing AI Certification</span>
         <h1 id="credits-title">Teşekkür ve Proje Ekibi</h1>
         <p>Bu program, NEXT! İstanbul kapsamında paylaşılan konuşmalar, vakalar ve sektör deneyimlerinden yararlanılarak hazırlandı.</p>
       </header>
@@ -230,7 +230,7 @@ export function CreditsPage({ onBack }: { onBack: () => void }) {
         <ul className="organization-grid" aria-label={`${organizations.length} kurum ve marka`}>{organizations.map((organization) => <li key={organization}>{organization}</li>)}</ul>
       </section>
       <section className="project-credits" aria-labelledby="project-credits-title">
-        <div className="editorial-heading"><span>02</span><div><h2 id="project-credits-title">Proje Ekibi</h2><p>Marketing AI Certification (MAC), MMA Academy / Marketing + Media Alliance kurumsal kimliği altında geliştirildi.</p></div></div>
+        <div className="editorial-heading"><span>02</span><div><h2 id="project-credits-title">Proje Ekibi</h2><p>Marketing AI Certification, MMA Academy / Marketing + Media Alliance kurumsal kimliği altında geliştirildi.</p></div></div>
         <div className="credit-list">{credits.map((credit, index) => <article className={index === 0 ? "is-lead" : ""} key={credit.name}><span>{String(index + 1).padStart(2, "0")}</span><div><h3>{credit.name}</h3><p>{credit.role}</p></div></article>)}</div>
       </section>
     </section>

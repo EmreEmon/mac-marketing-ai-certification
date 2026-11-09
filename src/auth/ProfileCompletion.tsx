@@ -119,7 +119,7 @@ function ProfileCompletionForIdentity({
 
   if (status === 'loading' || status === 'absent') {
     return <ProfileShell><section className="auth-card auth-entry" role="status" aria-live="polite">
-      <span className="entry-eyebrow">MARKETING AI CERTIFICATION</span>
+      <span className="entry-eyebrow">Marketing AI Certification</span>
       <h1>{status === 'loading' ? 'Profilin yükleniyor' : 'Oturum bekleniyor'}</h1>
       <p>{status === 'loading' ? 'Senin için her şeyi hazırlıyoruz.' : 'Doğrulanmış oturum bilgisi henüz hazır değil.'}</p>
     </section></ProfileShell>
@@ -127,7 +127,7 @@ function ProfileCompletionForIdentity({
 
   if (status === 'error') {
     return <ProfileShell showAccountAction={false}><section className="auth-card auth-entry">
-      <span className="entry-eyebrow">MARKETING AI CERTIFICATION</span>
+      <span className="entry-eyebrow">Marketing AI Certification</span>
       <h1>Profilin yüklenemedi</h1>
       <p className="form-error" role="alert">{error ?? 'Profil bilgilerin şu anda kontrol edilemiyor. Lütfen yeniden dene.'}</p>
       <button className="entry-primary" type="button" onClick={retry}>Yeniden dene</button>
@@ -139,7 +139,7 @@ function ProfileCompletionForIdentity({
     const orientationComplete = localOrientation || enrollment?.orientation_completed
     const destination = orientationComplete ? '#/course' : '#/introduction'
     return <ProfileShell><section className="auth-card auth-entry">
-      <span className="entry-eyebrow">KAYIT TAMAMLANDI</span>
+      <span className="entry-eyebrow">Kayıt tamamlandı</span>
       <h1>Programa hazırsın</h1>
       <p>Her şey hazır. Öğrenmeye başlayabilirsin.</p>
       <a className="entry-primary" href={destination}>{orientationComplete ? 'Programa devam et →' : 'Program tanıtımına geç →'}</a>
@@ -148,7 +148,7 @@ function ProfileCompletionForIdentity({
 
   if (draft?.p_accept_terms === true && !autoFailed) {
     return <ProfileShell><section className="auth-card auth-entry" role="status" aria-live="polite">
-      <span className="entry-eyebrow">MARKETING AI CERTIFICATION</span>
+      <span className="entry-eyebrow">Marketing AI Certification</span>
       <h1>Kaydın tamamlanıyor</h1>
       <p>Doğruladığın kayıt bilgileri güvenli biçimde programa aktarılıyor.</p>
     </section></ProfileShell>
@@ -198,7 +198,7 @@ function ProfileCompletionForIdentity({
   }
 
   return <ProfileShell><form className="auth-card auth-entry" onSubmit={handleSubmit} aria-labelledby="profile-completion-title" noValidate>
-    <span className="entry-eyebrow">MARKETING AI CERTIFICATION · ÜCRETSİZ KAYIT</span>
+    <span className="entry-eyebrow">Marketing AI Certification · Ücretsiz kayıt</span>
     <h1 id="profile-completion-title">Profilini tamamla</h1>
     <p>{status === 'missing-enrollment' ? 'Aktif program kaydını yeniden oluşturmak için bilgilerini ve güncel yasal kabulünü onayla.' : 'Son bir adım. Bilgilerini ekle, ardından doğrudan programa başla.'}</p>
     <div className="field-row">
