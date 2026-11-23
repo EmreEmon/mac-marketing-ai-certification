@@ -1,0 +1,150 @@
+MMA ACADEMY — FINAL LAUNCH HANDOFF
+23 November 2026
+
+Status
+The final-polish source and production artifacts have passed the local checks below.
+These new audit changes have not been deployed to Supabase or the current Netlify
+site. The earlier certificate-hold release remains the production baseline.
+Public launch still requires the web-team items below. This is not a guarantee
+that a website is free of all defects or security vulnerabilities.
+
+Publish only the production frontend directory (dist, or publish in the handoff).
+Keep this source tree, Supabase functions, private question banks, tests, outputs,
+.env files, credentials, and internal QA bundles outside the public webroot.
+
+REQUIRED DEPLOYMENT ORDER
+1. Back up the target schema and confirm the target project and migration ledger.
+   The intended existing backend is gredcpewaureuiizpxwq. The prior release applied
+   migrations through 20261123010000_claim_held_certificate_issuance.sql.
+2. Apply the two NEW migrations, in order, using the normal Supabase migration
+   workflow. Do not reset the database or reapply/edit historical migrations:
+   - 20261123020000_lock_unit_answer.sql
+   - 20261123030000_certification_progress.sql
+   Both new RPCs are service-role-only. Record both in the migration ledger.
+3. Deploy supabase/functions/certification using the same reviewed source:
+   supabase functions deploy certification --project-ref gredcpewaureuiizpxwq
+   Keep verify_jwt=true from supabase/config.toml. Do not pass --no-verify-jwt.
+   Confirm CERTIFICATE_ISSUANCE_ENABLED is false (or unset), then verify it using
+   the established secret-digest check and an authenticated eligible test user.
+   No certificate webhook or cohort release is needed to launch the learning site.
+4. Complete the public-launch configuration and consent approval described below.
+   Build and publish the frontend only AFTER the matching backend is deployed.
+   The new frontend needs the progress action and post-lock unit explanation.
+5. Run final-host acceptance checks using a controlled, authorized test account.
+   Do not email certificates or run tools/release_held_certificates.ts in apply mode.
+
+HOSTING: SUBDOMAIN OR FOLDER
+Use Node 24 and npm ci. Browser configuration contains only the public Supabase
+URL and publishable/anon key. Never put service-role keys, Certopus credentials,
+or the Zapier hook in VITE_* or a public file.
+
+Choose one supported build configuration:
+  Subdomain root: SITE_BASE_PATH=/
+                 PUBLIC_APP_URL=https://<chosen-subdomain>.mmamea.org/
+  Folder:         SITE_BASE_PATH=/<chosen-folder>/
+                 PUBLIC_APP_URL=https://mmamea.org/<chosen-folder>/
+  Portable:       SITE_BASE_PATH=./ with either exact PUBLIC_APP_URL above.
+
+The handoff publish directory is a portable production build. It was tested at
+both / and /ai-certification/ with every public file matching the artifact.
+The example folder/subdomain names are not a decision about the final address.
+Redirect the mount without a trailing slash to the canonical URL WITH a slash.
+The app uses hash routes; navigation does not require a broad SPA rewrite.
+Serve HTML without long-lived caching and hashed assets as immutable.
+
+The built _headers file is for compatible hosts such as Netlify. Apache/nginx and
+many institutional hosts do not interpret it: translate and verify its headers
+on the actual server. For folder hosting, scope these headers to the app mount;
+do not replace security policy for unrelated mmamea.org pages. Rebuilding with
+the fixed SITE_BASE_PATH emits the corresponding _headers path scope. Portable
+_headers defaults to /* and must be adjusted when mounted below a folder.
+Preserve the generated CSP, nosniff, frame protection, referrer policy and denied
+camera/microphone/geolocation permissions. Keep HTTPS and HSTS on the final host.
+The CSP permits the configured Supabase project and YouTube video integration.
+The host's own CSP must also allow these; multiple CSP headers are cumulative.
+No analytics or extra third-party scripts have been added by this audit.
+
+WEB-TEAM LAUNCH GATES
+- Supply approved HTTPS privacy, terms and cookie policy URLs through:
+    VITE_PRIVACY_POLICY_URL, VITE_TERMS_URL, VITE_COOKIE_POLICY_URL
+  These are build-time values: rebuild after supplying them. The review artifact
+  intentionally omits missing policy links. No placeholder policies are approved.
+- Supply the approved legal document version identifiers. The existing
+  complete_registration function contains terms-prelaunch-v1 and
+  privacy-prelaunch-v1. Use a NEW reviewed migration to replace these with the
+  approved identifiers, preserving its validation and grants. Do not rewrite old
+  acceptance history or claim that the prelaunch identifiers are final.
+- Set PUBLIC_APP_URL and use npm run build:launch for the final public build.
+  It runs npm run verify:launch before building, so missing policies/final URL
+  stop that command. This checks configuration, not remote auth/email or approval.
+- Configure Supabase Site URL and allow the exact final callback URL and the
+  same URL followed by ?auth_action=recovery. Do not add broad wildcard redirects.
+  Keep the existing Supabase Google provider callback; verify the final application
+  origin/branding against the provider settings. Start and finish a PKCE email
+  flow in the same browser and origin.
+- Confirm production SMTP/sender setup and perform controlled signup confirmation,
+  Google sign-in, password reset, sign-out/account switch, and cross-browser saved
+  progress checks on the selected final host. Check inbox delivery and errors.
+- Verify response headers, TLS, 404s, asset MIME types, mobile layout and lesson
+  playback on the actual host. Confirm applicable cookie/YouTube consent choices
+  with the approved policy implementation before launch.
+- Keep certificate issuance held. Test completion text/status without contacting
+  Zapier. After the design AND delivery email are approved, follow
+  CERTOPUS-INTEGRATION-RUNBOOK.md, beginning with the cohort dry run. Enabling the
+  flag alone does not email all prior completions. Queued means provider receipt,
+  not confirmed email delivery; ambiguous requests require reconciliation.
+
+WHAT CHANGED
+- Atomic first-answer locking prevents concurrent answer checks from overwriting
+  a submitted unit answer. Feedback uses the first persisted answer.
+- Server progress hydration restores completed lessons and submitted results when
+  a learner moves to the final domain. Orientation and unsent drafts remain local.
+- Auth callback credentials/errors are scrubbed; invalid callback inputs fail
+  closed. Delayed learner actions remain bound to the initiating account.
+- Video/load failures, lesson-save retries, immutable assessment submission retries,
+  completion status retries and unsafe certificate link handling are hardened.
+- Production question banks omit answer keys AND rationale strings. Unit feedback
+  explanations are released by the backend only after answer locking.
+- Dependencies are pinned and patched. The stale generated Vite JS config was
+  removed; builds explicitly load the tested TypeScript config. Build-time guards
+  reject server secrets, internal QA/answer-key payloads and unsafe base paths.
+- Security headers and root/folder asset support are generated with the build.
+- The nonfunctional support form is replaced by emre@mmaglobal.com. Missing policy
+  links no longer masquerade as homepage links.
+
+VERIFIED LOCALLY
+- 369 frontend tests passed, including auth/identity isolation, persistence,
+  submission/save retries, certificate hold UI, URL and production bundle guards.
+- 22 backend Deno tests passed.
+- All nine migrations applied to a disposable PostgreSQL 17 test database;
+  116 pgTAP assertions and nine concurrency checks passed. This test auth shim does
+  not emulate Supabase Auth/PostgREST or establish production integration parity.
+- npm audit reported zero known dependency vulnerabilities at audit time.
+- Production builds passed for /, ./ and /ai-certification/, including TypeScript,
+  question-bank validation and bundle security checks. Approved banks unchanged.
+- Browser checks passed at root and folder mounts, desktop and 390px mobile:
+  images loaded, no horizontal overflow, support/sign-in routes worked, no console
+  errors/warnings, and muted YouTube playback worked under the generated CSP.
+- Every public artifact file matched its HTTP response at both mounts; private
+  source and .env paths returned 404 in the isolated preview server.
+- Launch configuration check correctly rejects missing policies/final URL and
+  accepts synthetic subdomain/folder/portable examples. Example policy URLs used
+  in validation are fixtures only, not approved destinations in the artifact.
+
+LIMITS TO COMMUNICATE
+The current production baseline previously included rationale text in static
+assessment assets. The new build removes it; old downloads cannot be recalled.
+MMA should decide whether previously exposed assessment material needs rotation
+before credential release. Approved questions, thresholds and grading have not
+been changed by this audit. This is a learning assessment, not a proctored exam:
+lesson completion is an authenticated learner report, not server proof of viewing.
+Unsent drafts stay in their original browser; submitted results are server-backed.
+Final-host DNS, TLS, inbox delivery and operator configuration remain acceptance
+checks. No real learner data was deleted and no certificates were dispatched.
+
+ROLLBACK
+Retain the current frontend artifact and function version before deployment.
+The two migrations add service-only functions and do not delete learner records.
+For an application rollback, restore the previous frontend AND previous Edge
+Function together; leave additive SQL functions in place for operator review.
+Keep certificates held throughout. Never reset production to undo this release.

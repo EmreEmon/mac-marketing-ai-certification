@@ -8,6 +8,7 @@ import finalBankJson from "./_shared/final-question-bank.private.json" with {
 import {
   answerIsComplete,
   answerIsCorrect,
+  AnswerValidationError,
   finalBlueprint,
   normalizeAnswer,
   type PrivateQuestion,
@@ -41,17 +42,33 @@ const allQuestions = new Map(
 function json(status: number, body: unknown) {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { ...CORS, "content-type": "application/json" },
+    headers: {
+      ...CORS,
+      "cache-control": "no-store",
+      "content-type": "application/json",
+    },
   });
 }
 
-function safeError(error: unknown) {
-  return error instanceof Error ? error.message : "request_failed";
-}
+class InputError extends Error {}
 
 function requireString(value: unknown, code: string) {
-  if (typeof value !== "string" || !value.trim()) throw new Error(code);
+  if (typeof value !== "string" || !value.trim() || value.length > 100) {
+    throw new InputError(code);
+  }
   return value;
+}
+
+function requireAttemptId(value: unknown) {
+  const id = requireString(value, "invalid_attempt_id");
+  if (!/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(id)) {
+    throw new InputError("invalid_attempt_id");
+  }
+  return id;
+}
+
+function isObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 export function createCertificationHandler(deps = {
@@ -78,35 +95,35 @@ export function createCertificationHandler(deps = {
       return json(401, { error: "authentication_required" });
     }
 
-    const userClient = deps.createClient(url, anonKey, {
-      global: { headers: { Authorization: authorization } },
-      auth: { persistSession: false },
-    });
-    const service = deps.createClient(url, serviceKey, {
-      auth: { persistSession: false },
-    });
-    const { data: authData, error: authError } = await userClient.auth
-      .getUser();
-    if (authError || !authData.user) {
-      return json(401, { error: "authentication_required" });
-    }
-    const user = authData.user;
-
-    let body: Record<string, unknown>;
     try {
-      body = await request.json();
-    } catch {
-      return json(400, { error: "invalid_json" });
-    }
-    const action = body.action;
+      const userClient = deps.createClient(url, anonKey, {
+        global: { headers: { Authorization: authorization } },
+        auth: { persistSession: false },
+      });
+      const { data: authData, error: authError } = await userClient.auth
+        .getUser();
+      if (authError?.status && authError.status >= 500) throw authError;
+      if (authError || !authData.user) {
+        return json(401, { error: "authentication_required" });
+      }
+      const user = authData.user;
 
-    try {
-      const { data: enrollment } = await service.from("learner_course_state")
+      const body: unknown = await request.json().catch(() => null);
+      if (!isObject(body)) return json(400, { error: "invalid_json" });
+      const action = body.action;
+
+      const service = deps.createClient(url, serviceKey, {
+        auth: { persistSession: false },
+      });
+      const { data: enrollment, error: enrollmentError } = await service.from(
+        "learner_course_state",
+      )
         .select("enrollment_status")
         .eq("user_id", user.id).eq("course_id", COURSE_ID).eq(
           "enrollment_status",
           "active",
         ).maybeSingle();
+      if (enrollmentError) throw enrollmentError;
       if (!enrollment) {
         return json(403, { error: "active_enrollment_required" });
       }
@@ -114,7 +131,7 @@ export function createCertificationHandler(deps = {
       const issuanceEnabled = deps.env("CERTIFICATE_ISSUANCE_ENABLED") ===
         "true";
 
-      async function readCertificateStatus() {
+      const readCertificateStatus = async () => {
         const { data: eligibility, error } = await userClient.rpc(
           "get_certificate_eligibility",
         );
@@ -133,9 +150,9 @@ export function createCertificationHandler(deps = {
           ? { status: "pending" }
           : stored;
         return { eligibility, certificate, issuanceEnabled };
-      }
+      };
 
-      async function requestCertificate(retryFailed: boolean) {
+      const requestCertificate = async (retryFailed: boolean) => {
         // A deliberate hold must leave no claim or webhook side effect.
         if (!issuanceEnabled) {
           return {
@@ -151,9 +168,9 @@ export function createCertificationHandler(deps = {
           claimMode: retryFailed ? "explicit" : "automatic",
           fetcher: deps.fetch,
         });
-      }
+      };
 
-      async function automaticCertificate(passed: boolean) {
+      const automaticCertificate = async (passed: boolean) => {
         if (!passed) return null;
         try {
           const { body }: CertificateResult = await requestCertificate(false);
@@ -173,10 +190,22 @@ export function createCertificationHandler(deps = {
             }
             : null;
         }
-      }
+      };
 
       if (action === "status") {
         return json(200, await readCertificateStatus());
+      }
+
+      if (action === "progress") {
+        const { data, error } = await service.rpc(
+          "get_certification_progress",
+          {
+            p_user_id: user.id,
+          },
+        );
+        if (error) throw error;
+        if (!data) return json(403, { error: "active_enrollment_required" });
+        return json(200, data);
       }
 
       if (action === "record_lesson_completion") {
@@ -187,39 +216,58 @@ export function createCertificationHandler(deps = {
             p_lesson_id: lessonId,
           },
         );
+        if (error?.code === "22023") {
+          return json(400, { error: "invalid_lesson_id" });
+        }
+        if (error?.code === "42501") {
+          return json(403, { error: "active_enrollment_required" });
+        }
         if (error) throw error;
         return json(200, { lessonId, completedAt: data });
       }
 
       if (action === "start_unit") {
-        const unit = Number(body.unit);
-        if (!Number.isInteger(unit) || unit < 1 || unit > 6) {
+        const unit = body.unit;
+        if (
+          typeof unit !== "number" || !Number.isInteger(unit) || unit < 1 ||
+          unit > 6
+        ) {
           return json(400, { error: "invalid_unit" });
         }
-        const { data: required } = await service.from("course_lessons").select(
+        const { data: required, error: requiredError } = await service.from(
+          "course_lessons",
+        ).select(
           "lesson_id",
         )
           .eq("course_id", COURSE_ID).eq("unit_number", unit).eq(
             "required_for_completion",
             true,
           );
-        const { data: completed } = await service.from("learner_lesson_state")
+        if (requiredError) throw requiredError;
+        if (!required?.length) throw new Error("required_lessons_unavailable");
+        const { data: completed, error: completedError } = await service.from(
+          "learner_lesson_state",
+        )
           .select("lesson_id")
           .eq("user_id", user.id).eq("course_id", COURSE_ID).eq(
             "completed",
             true,
           )
           .eq("completion_source", "player");
+        if (completedError) throw completedError;
         const complete = new Set((completed ?? []).map((row) => row.lesson_id));
-        if ((required ?? []).some((row) => !complete.has(row.lesson_id))) {
+        if (required.some((row) => !complete.has(row.lesson_id))) {
           return json(409, { error: "unit_lessons_incomplete" });
         }
-        const { count } = await service.from("learner_assessment_attempts")
+        const { count, error: countError } = await service.from(
+          "learner_assessment_attempts",
+        )
           .select("id", { count: "exact", head: true })
           .eq("user_id", user.id).eq("course_id", COURSE_ID).eq(
             "assessment_kind",
             "unit",
           ).eq("unit_number", unit);
+        if (countError) throw countError;
         const blueprint = unitBlueprint(unit, unitQuestions);
         const { data: attempt, error } = await service.from(
           "learner_assessment_attempts",
@@ -247,17 +295,18 @@ export function createCertificationHandler(deps = {
       }
 
       if (action === "check_unit_answer") {
-        const attemptId = requireString(body.attemptId, "invalid_attempt_id");
+        const attemptId = requireAttemptId(body.attemptId);
         const questionId = requireString(
           body.questionId,
           "invalid_question_id",
         );
-        const { data: attempt } = await service.from(
+        const { data: attempt, error: attemptError } = await service.from(
           "learner_assessment_attempts",
-        ).select("*")
+        ).select("question_ids,unit_number")
           .eq("id", attemptId).eq("user_id", user.id).eq("course_id", COURSE_ID)
           .eq("assessment_kind", "unit").eq("status", "in_progress")
           .maybeSingle();
+        if (attemptError) throw attemptError;
         if (!attempt || !attempt.question_ids.includes(questionId)) {
           return json(404, { error: "active_attempt_not_found" });
         }
@@ -272,28 +321,37 @@ export function createCertificationHandler(deps = {
             !question.options.some((option) => option.id === id)
           )
         ) return json(400, { error: "incomplete_answer" });
-        const saved = attempt.answers?.[questionId] as unknown;
-        const locked = saved ? normalizeAnswer(saved) : answer;
-        if (!saved) {
-          const { error } = await service.from("learner_assessment_attempts")
-            .update({ answers: { ...attempt.answers, [questionId]: answer } })
-            .eq("id", attemptId).eq("status", "in_progress");
-          if (error) throw error;
+        const { data: lockedAnswer, error: lockError } = await service.rpc(
+          "lock_unit_answer",
+          {
+            p_user_id: user.id,
+            p_attempt_id: attemptId,
+            p_question_id: questionId,
+            p_answer: answer,
+          },
+        );
+        if (lockError) throw lockError;
+        if (lockedAnswer === null) {
+          return json(404, { error: "active_attempt_not_found" });
         }
+        const locked = normalizeAnswer(lockedAnswer);
         return json(200, {
           questionId,
+          answer: locked,
           correct: answerIsCorrect(question, locked),
           correctOptionIds: question.correctOptionIds,
+          rationale: question.rationale,
         });
       }
 
       if (action === "submit_unit") {
-        const attemptId = requireString(body.attemptId, "invalid_attempt_id");
-        const { data: attempt } = await service.from(
+        const attemptId = requireAttemptId(body.attemptId);
+        const { data: attempt, error: attemptError } = await service.from(
           "learner_assessment_attempts",
-        ).select("*")
+        ).select("status,score,passed,question_ids,answers")
           .eq("id", attemptId).eq("user_id", user.id).eq("course_id", COURSE_ID)
           .eq("assessment_kind", "unit").maybeSingle();
+        if (attemptError) throw attemptError;
         if (!attempt) return json(404, { error: "attempt_not_found" });
         if (attempt.status === "submitted") {
           return json(200, { score: attempt.score, passed: attempt.passed });
@@ -304,20 +362,34 @@ export function createCertificationHandler(deps = {
           allQuestions,
         );
         const passed = result.score >= 6;
-        const { error } = await service.from("learner_assessment_attempts")
+        const { data: saved, error } = await service.from(
+          "learner_assessment_attempts",
+        )
           .update({
             status: "submitted",
             score: result.score,
             passed,
             submitted_at: new Date().toISOString(),
             answers: result.answers,
-          }).eq("id", attemptId).eq("status", "in_progress");
+          }).eq("id", attemptId).eq("user_id", user.id).eq(
+            "course_id",
+            COURSE_ID,
+          )
+          .eq("assessment_kind", "unit").eq("status", "in_progress")
+          .select("score,passed").maybeSingle();
         if (error) throw error;
-        return json(200, { score: result.score, passed });
+        if (saved) return json(200, saved);
+        const { data: canonical, error: canonicalError } = await service.from(
+          "learner_assessment_attempts",
+        ).select("score,passed").eq("id", attemptId).eq("user_id", user.id)
+          .eq("course_id", COURSE_ID).eq("assessment_kind", "unit")
+          .eq("status", "submitted").single();
+        if (canonicalError) throw canonicalError;
+        return json(200, canonical);
       }
 
       if (action === "start_final") {
-        const { data: passes } = await service.from(
+        const { data: passes, error: passesError } = await service.from(
           "learner_assessment_attempts",
         )
           .select("unit_number")
@@ -325,10 +397,11 @@ export function createCertificationHandler(deps = {
             "assessment_kind",
             "unit",
           ).eq("status", "submitted").eq("passed", true);
+        if (passesError) throw passesError;
         if (new Set((passes ?? []).map((row) => row.unit_number)).size !== 6) {
           return json(409, { error: "unit_assessments_incomplete" });
         }
-        const { data: attempts } = await service.from(
+        const { data: attempts, error: attemptsError } = await service.from(
           "learner_assessment_attempts",
         ).select("*")
           .eq("user_id", user.id).eq("course_id", COURSE_ID).eq(
@@ -338,6 +411,7 @@ export function createCertificationHandler(deps = {
           .order("cycle", { ascending: false }).order("attempt_in_cycle", {
             ascending: false,
           });
+        if (attemptsError) throw attemptsError;
         if ((attempts ?? []).some((attempt) => attempt.passed)) {
           return json(409, { error: "final_already_passed" });
         }
@@ -358,13 +432,14 @@ export function createCertificationHandler(deps = {
           const areas = Array.isArray(latest?.weak_areas)
             ? latest.weak_areas as { unit: number }[]
             : [];
-          const { data: visits } = await service.from(
+          const { data: visits, error: visitsError } = await service.from(
             "learner_final_remediation_visits",
           ).select("unit_number")
             .eq("user_id", user.id).eq("course_id", COURSE_ID).eq(
               "cycle",
               cycle,
             );
+          if (visitsError) throw visitsError;
           const visitedUnits = new Set(
             (visits ?? []).map((row) => row.unit_number),
           );
@@ -404,16 +479,17 @@ export function createCertificationHandler(deps = {
       }
 
       if (action === "submit_final") {
-        const attemptId = requireString(body.attemptId, "invalid_attempt_id");
+        const attemptId = requireAttemptId(body.attemptId);
         const answers = body.answers;
-        if (!answers || typeof answers !== "object" || Array.isArray(answers)) {
+        if (!isObject(answers)) {
           return json(400, { error: "invalid_answers" });
         }
-        const { data: attempt } = await service.from(
+        const { data: attempt, error: attemptError } = await service.from(
           "learner_assessment_attempts",
         ).select("*")
           .eq("id", attemptId).eq("user_id", user.id).eq("course_id", COURSE_ID)
           .eq("assessment_kind", "final").maybeSingle();
+        if (attemptError) throw attemptError;
         if (!attempt) return json(404, { error: "attempt_not_found" });
         if (attempt.status === "submitted") {
           return json(200, {
@@ -431,7 +507,7 @@ export function createCertificationHandler(deps = {
         }
         const result = scoreAnswers(
           attempt.question_ids,
-          answers as Record<string, unknown>,
+          answers,
           allQuestions,
         );
         const areas = weakAreas(
@@ -450,19 +526,29 @@ export function createCertificationHandler(deps = {
             weak_areas: areas,
             submitted_at: new Date().toISOString(),
             answers: result.answers,
-          }).eq("id", attemptId).eq("status", "in_progress").select(
+          }).eq("id", attemptId).eq("user_id", user.id).eq(
+            "course_id",
+            COURSE_ID,
+          )
+          .eq("assessment_kind", "final").eq("status", "in_progress").select(
             "score,passed,weak_areas,attempt_in_cycle",
           ).maybeSingle();
         if (error) throw error;
         // A concurrent submission may have won. Return and dispatch from the stored result only.
-        const canonical = saved ??
-          (await service.from("learner_assessment_attempts")
+        let canonical = saved;
+        if (!canonical) {
+          const { data, error: canonicalError } = await service.from(
+            "learner_assessment_attempts",
+          )
             .select("score,passed,weak_areas,attempt_in_cycle")
             .eq("id", attemptId).eq("user_id", user.id).eq(
               "course_id",
               COURSE_ID,
             )
-            .eq("status", "submitted").single()).data;
+            .eq("assessment_kind", "final").eq("status", "submitted").single();
+          if (canonicalError) throw canonicalError;
+          canonical = data;
+        }
         if (!canonical) throw new Error("submitted_result_unavailable");
         return json(200, {
           score: canonical.score,
@@ -480,7 +566,7 @@ export function createCertificationHandler(deps = {
 
       if (action === "record_remediation_visit") {
         const lessonId = requireString(body.lessonId, "invalid_lesson_id");
-        const { data: latest } = await service.from(
+        const { data: latest, error: latestError } = await service.from(
           "learner_assessment_attempts",
         )
           .select("cycle,attempt_in_cycle,weak_areas")
@@ -492,6 +578,7 @@ export function createCertificationHandler(deps = {
             ascending: false,
           }).order("attempt_in_cycle", { ascending: false }).limit(1)
           .maybeSingle();
+        if (latestError) throw latestError;
         const unit = Number(lessonId.split(".")[0]);
         const areas = Array.isArray(latest?.weak_areas)
           ? latest.weak_areas as {
@@ -527,8 +614,19 @@ export function createCertificationHandler(deps = {
 
       return json(400, { error: "unknown_action" });
     } catch (error) {
-      console.error("certification function error", safeError(error));
-      return json(400, { error: safeError(error) });
+      if (
+        error instanceof InputError || error instanceof AnswerValidationError
+      ) {
+        return json(400, { error: error.message });
+      }
+      const databaseCode = isObject(error) && typeof error.code === "string"
+        ? error.code
+        : undefined;
+      console.error(
+        "certification function error",
+        databaseCode ?? "unexpected_error",
+      );
+      return json(500, { error: "request_failed" });
     }
   };
 }

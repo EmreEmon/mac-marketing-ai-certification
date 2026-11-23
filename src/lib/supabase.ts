@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js'
+import { isImplicitAuthCallback } from '../auth/auth-return'
 import type { Database } from './database.types'
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL?.trim()
@@ -22,7 +23,7 @@ try {
 export const supabase = createClient<Database>(supabaseUrl, supabasePublishableKey, {
   auth: {
     flowType: 'pkce',
-    detectSessionInUrl: true,
+    detectSessionInUrl: isImplicitAuthCallback,
     persistSession: true,
     autoRefreshToken: true,
   },

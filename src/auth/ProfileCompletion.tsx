@@ -1,4 +1,4 @@
-import AuthLayout from './AuthLayout'
+import AuthLayout, { RegistrationConsentCopy } from './AuthLayout'
 import { FormEvent, useEffect, useRef, useState, type ReactNode } from 'react'
 import type { User } from '@supabase/supabase-js'
 import AccountActions from './AccountActions'
@@ -213,7 +213,7 @@ function ProfileCompletionForIdentity({
     </select></label>
     {educationStatus === 'other' && <label>Lütfen belirtin<input name="statusOther" value={statusOther} onChange={event => setStatusOther(event.target.value)} required /></label>}
     <div className="consent-list">
-      <label className="consent-row"><input type="checkbox" name="terms" checked={acceptTerms} onChange={event => setAcceptTerms(event.target.checked)} /><span>Kullanım Koşulları’nı ve Gizlilik Politikası’nı okudum ve kabul ediyorum.</span></label>
+      <label className="consent-row"><input type="checkbox" name="terms" checked={acceptTerms} onChange={event => setAcceptTerms(event.target.checked)} /><RegistrationConsentCopy /></label>
       <label className="consent-row"><input type="checkbox" name="marketing" checked={marketingConsent} onChange={event => setMarketingConsent(event.target.checked)} /><span>MMA Academy’den yeni eğitimler, içerikler ve etkinliklerle ilgili e-posta almak istiyorum. (İsteğe bağlı)</span></label>
     </div>
     {(validationError || error) && <p className="form-error" role="alert">{validationError || error}</p>}

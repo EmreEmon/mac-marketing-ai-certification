@@ -179,7 +179,7 @@ export function HelpPage({ initialIdentity, onSubmitRequest, onBack }: HelpPageP
         <p>MMA Academy ekibi yardımcı olmak için burada. Yaşadığın sorunu paylaş; doğru ekibin inceleyebilmesi için gerekli bilgileri birlikte tamamlayalım.</p>
       </header>
       <div className="help-layout">
-        <form className="support-form" onSubmit={submit} noValidate>
+        {onSubmitRequest ? <form className="support-form" onSubmit={submit} noValidate>
           <div className="support-form-intro"><strong>Destek talebi</strong><span>Sorunu ve varsa ekran görüntülerini tek yerde paylaş.</span></div>
           {(identity.name || identity.email) && <div className="support-identity"><span>Talep sahibi</span>{identity.name && <strong>{identity.name}</strong>}{identity.email && <p>Yanıtı <b>{identity.email}</b> adresine göndereceğiz.</p>}</div>}
           {!identity.name && <label className="support-field">Ad Soyad<input aria-label="Ad Soyad" name="name" autoComplete="name" value={request.name} onChange={(event) => update("name", event.target.value)} aria-invalid={Boolean(errors.name)} aria-describedby={errors.name ? "support-name-error" : undefined} />{errors.name && <small id="support-name-error" className="field-error">{errors.name}</small>}</label>}
@@ -196,7 +196,13 @@ export function HelpPage({ initialIdentity, onSubmitRequest, onBack }: HelpPageP
           {(errors.name || errors.email || errors.category || errors.message) && <p className="support-error-summary" role="alert">Lütfen işaretlenen alanları kontrol et.</p>}
           {errors.submit && <p className="support-error-summary" role="alert">{errors.submit}</p>}
           <button className="entry-primary" type="submit" disabled={!onSubmitRequest || submitting}>{submitting ? "Gönderiliyor…" : "Destek talebi gönder"}</button>
-        </form>
+        </form> : <section className="support-form" aria-labelledby="support-contact-title">
+          <span className="entry-eyebrow">Destek ekibi</span>
+          <h2 id="support-contact-title">Bize e-posta gönder.</h2>
+          <p>Programla ilgili sorularını ve yaşadığın sorunları MMA Academy ekibine iletebilirsin.</p>
+          <a className="entry-primary" href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>
+          <p>E-posta uygulamanda mesajını yazabilir, gerekirse ekran görüntüsü ekleyebilirsin.</p>
+        </section>}
         <aside className="support-aside">
           <span className="entry-eyebrow">Daha hızlı çözüm için</span>
           <h2>Mesajına bunları ekle.</h2>

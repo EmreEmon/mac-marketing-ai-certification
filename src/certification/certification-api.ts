@@ -27,6 +27,33 @@ export type TrustedCertificateStatus = {
   issuanceEnabled?: boolean;
 };
 
+export type TrustedLearningProgress = {
+  userId: string;
+  lessons: { lessonId: string; completedAt: string }[];
+  units: {
+    unit: number;
+    attemptCount: number;
+    latestScore: number;
+    highestScore: number;
+    passed: boolean;
+    latestPassed: boolean;
+    attemptId: string;
+    submittedAt: string;
+  }[];
+  final: {
+    attemptId: string;
+    cycle: number;
+    attemptInCycle: number;
+    totalAttemptCount: number;
+    score: number;
+    highestScore: number;
+    passed: boolean;
+    weakAreas: FinalWeakArea[];
+    submittedAt: string;
+    visitedLessonIds: string[];
+  } | null;
+};
+
 const LEARNER_ERROR_MESSAGES: Record<string, string> = {
   active_enrollment_required: "Aktif program kaydın doğrulanamadı.",
   not_enrolled: "Aktif program kaydın doğrulanamadı.",
@@ -42,16 +69,25 @@ const LEARNER_ERROR_MESSAGES: Record<string, string> = {
 };
 
 export function learnerMessageForCertificationError(code: unknown): string {
-  if (typeof code !== "string") return "İşlem tamamlanamadı. Lütfen yeniden deneyin.";
-  return LEARNER_ERROR_MESSAGES[code] ?? "İşlem tamamlanamadı. Lütfen yeniden deneyin.";
+  if (typeof code === "string" && Object.prototype.hasOwnProperty.call(LEARNER_ERROR_MESSAGES, code)) {
+    return LEARNER_ERROR_MESSAGES[code];
+  }
+  return "İşlem tamamlanamadı. Lütfen yeniden deneyin.";
 }
 
-async function invoke<T>(action: string, payload: Record<string, unknown> = {}): Promise<T> {
+type RequestScope = { accessToken: string; signal?: AbortSignal; isActive?: () => boolean };
+
+async function invoke<T>(action: string, payload: Record<string, unknown> = {}, request?: RequestScope): Promise<T> {
   beginCertificationInvoke();
   try {
     const { supabase } = await import("../lib/supabase");
-    const { data, error } = await supabase.functions.invoke("certification", { body: { action, ...payload } });
-    if (error) throw new Error("Sertifika kaydı şu anda doğrulanamadı. Lütfen yeniden deneyin.");
+    if (request && (!request.accessToken || request.signal?.aborted || request.isActive?.() === false)) throw new Error("İstek iptal edildi.");
+    const { data, error } = await supabase.functions.invoke("certification", {
+      body: { action, ...payload },
+      ...(request && { headers: { Authorization: `Bearer ${request.accessToken}` }, signal: request.signal, timeout: 20_000 }),
+    });
+    if (request?.isActive?.() === false) throw new Error("İstek iptal edildi.");
+    if (error) throw new Error("Öğrenme kaydı şu anda doğrulanamadı. Lütfen yeniden deneyin.");
     if (data?.error) throw new Error(learnerMessageForCertificationError(data.error));
     return data as T;
   } finally {
@@ -59,16 +95,26 @@ async function invoke<T>(action: string, payload: Record<string, unknown> = {}):
   }
 }
 
-export const certificationApi = {
-  status: () => invoke<TrustedCertificateStatus>("status"),
-  recordLessonCompletion: (lessonId: string) => invoke<{ lessonId: string; completedAt: string }>("record_lesson_completion", { lessonId }),
-  startUnit: (unit: number) => invoke<{ attemptId: string; unit: number; questionIds: string[]; optionOrder: Record<string, StableOptionId[]>; startedAt: string; attemptNumber: number }>("start_unit", { unit }),
-  checkUnitAnswer: (attemptId: string, questionId: string, answer: StableOptionId[]) => invoke<{ correct: boolean; correctOptionIds: StableOptionId[] }>("check_unit_answer", { attemptId, questionId, answer }),
-  submitUnit: (attemptId: string) => invoke<{ score: number; passed: boolean }>("submit_unit", { attemptId }),
-  startFinal: () => invoke<{ attemptId: string; cycle: number; attemptInCycle: number; questionIds: string[]; optionOrder: Record<string, StableOptionId[]>; startedAt: string }>("start_final"),
-  submitFinal: (attemptId: string, answers: Record<string, StableOptionId[]>) => invoke<{ score: number; passed: boolean; weakAreas: FinalWeakArea[]; status: "passed" | "failed" | "remediation-required" }>("submit_final", { attemptId, answers }),
-  recordRemediationVisit: (lessonId: string) => invoke<{ recorded: boolean }>("record_remediation_visit", { lessonId }),
-  issue: () => invoke<TrustedCertificateStatus>("issue"),
-};
+function createCertificationApi(scope?: RequestScope) {
+  return {
+  progress: (accessToken: string, signal: AbortSignal) => invoke<TrustedLearningProgress>("progress", {}, { accessToken, signal }),
+  status: () => invoke<TrustedCertificateStatus>("status", {}, scope),
+  recordLessonCompletion: (lessonId: string) => invoke<{ lessonId: string; completedAt: string }>("record_lesson_completion", { lessonId }, scope),
+  startUnit: (unit: number) => invoke<{ attemptId: string; unit: number; questionIds: string[]; optionOrder: Record<string, StableOptionId[]>; startedAt: string; attemptNumber: number }>("start_unit", { unit }, scope),
+  checkUnitAnswer: (attemptId: string, questionId: string, answer: StableOptionId[]) => invoke<{ correct: boolean; correctOptionIds: StableOptionId[]; answer?: StableOptionId[]; rationale?: string }>("check_unit_answer", { attemptId, questionId, answer }, scope),
+  submitUnit: (attemptId: string) => invoke<{ score: number; passed: boolean }>("submit_unit", { attemptId }, scope),
+  startFinal: () => invoke<{ attemptId: string; cycle: number; attemptInCycle: number; questionIds: string[]; optionOrder: Record<string, StableOptionId[]>; startedAt: string }>("start_final", {}, scope),
+  submitFinal: (attemptId: string, answers: Record<string, StableOptionId[]>) => invoke<{ score: number; passed: boolean; weakAreas: FinalWeakArea[]; status: "passed" | "failed" | "remediation-required" }>("submit_final", { attemptId, answers }, scope),
+  recordRemediationVisit: (lessonId: string) => invoke<{ recorded: boolean }>("record_remediation_visit", { lessonId }, scope),
+  issue: () => invoke<TrustedCertificateStatus>("issue", {}, scope),
+  };
+}
+
+export const certificationApi = createCertificationApi();
+
+/** A delayed action retains the initiating session, never the next signed-in account. */
+export function bindCertificationApi(accessToken: string, isActive: () => boolean) {
+  return createCertificationApi({ accessToken, isActive });
+}
 
 export type CertificationApi = typeof certificationApi;

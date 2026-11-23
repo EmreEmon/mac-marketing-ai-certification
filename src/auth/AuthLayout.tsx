@@ -1,6 +1,13 @@
 import type { ReactNode } from 'react'
 import { CampaignImage, CertificateSticker } from '../brand/CampaignArt'
+import { policyLinks } from '../config/site'
 import './street-auth.css'
+
+export function RegistrationConsentCopy() {
+  const terms = policyLinks.terms ? <a href={policyLinks.terms}>Kullanım Koşulları’nı</a> : 'Kullanım Koşulları’nı'
+  const privacy = policyLinks.privacy ? <a href={policyLinks.privacy}>Gizlilik Politikası’nı</a> : 'Gizlilik Politikası’nı'
+  return <span>{terms} ve {privacy} okudum ve kabul ediyorum.</span>
+}
 
 export default function AuthLayout({ children, actions }: { children: ReactNode; actions?: ReactNode }) {
   return <main className="auth-page auth-flow auth-street-page"><div className="auth-street-shell">

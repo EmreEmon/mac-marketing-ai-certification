@@ -1,6 +1,7 @@
 import lessonManifest from "./lesson-manifest.json";
-import { analyzeWeakAreas, FINAL_ASSESSMENT_SIZE, FINAL_PASSING_SCORE, generateAttemptBlueprint, generateFinalAttemptBlueprint, getQuestion, getUnitQuestion, isAnswerComplete, isAnswerCorrect, materializeAttempt, scoreAttempt, validateFinalAttemptQuestions } from "../assessment/assessment-engine";
+import { analyzeWeakAreas, FINAL_ASSESSMENT_SIZE, FINAL_PASSING_SCORE, generateAttemptBlueprint, generateFinalAttemptBlueprint, getFinalQuestionBank, getQuestion, getUnitQuestion, isAnswerComplete, isAnswerCorrect, materializeAttempt, scoreAttempt } from "../assessment/assessment-engine";
 import type { FinalWeakArea, StableOptionId, StoredAssessmentAttempt, StoredFinalAssessmentAttempt } from "../assessment/types";
+import type { TrustedLearningProgress } from "../certification/certification-api";
 
 export const LEARNER_STATE_VERSION = 3;
 
@@ -37,6 +38,7 @@ export type FinalAssessmentProgress = {
 export type LearnerState = {
   schemaVersion: 3;
   lessons: ProgressState;
+  lessonCompletionPending?: ProgressState;
   lessonBriefings: LessonBriefingState;
   assessments: Record<string, UnitAssessmentProgress>;
   finalAssessment: FinalAssessmentProgress;
@@ -47,6 +49,33 @@ export type CourseProgressStorage = { read(): string | null; write(value: string
 
 const PROGRAM_LESSON_IDS = lessonManifest.units.flatMap((unit) => unit.lessons.map((lesson) => lesson.id));
 const VALID_LESSON_IDS = new Set(PROGRAM_LESSON_IDS);
+const FINAL_QUESTION_IDS = new Set(getFinalQuestionBank().map((question) => question.id));
+const SERVER_ATTEMPT_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+export function isServerAttemptId(id: string | undefined): boolean {
+  return typeof id === "string" && SERVER_ATTEMPT_ID.test(id);
+}
+
+function getCompatibleAttempt<T extends { id: string; startedAt: string; submittedAt?: string }>(attempt: T | undefined, latest: { attemptId: string; submittedAt: string } | undefined): T | undefined {
+  if (!attempt || !isServerAttemptId(attempt.id)) return undefined;
+  if (attempt.submittedAt) return latest?.attemptId === attempt.id ? attempt : undefined;
+  return !latest || (attempt.id !== latest.attemptId && Date.parse(attempt.startedAt) > Date.parse(latest.submittedAt)) ? attempt : undefined;
+}
+
+function isTrustedScore(score: number, maximum: number) {
+  return Number.isInteger(score) && score >= 0 && score <= maximum;
+}
+
+function sanitizeWeakAreas(input: unknown): FinalWeakArea[] {
+  if (!Array.isArray(input)) return [];
+  return input.filter((area): area is FinalWeakArea =>
+    area && typeof area === "object" && Number.isInteger(area.unit) && area.unit >= 1 && area.unit <= 6 &&
+    typeof area.unitLabel === "string" && Number.isInteger(area.missedQuestionCount) &&
+    Array.isArray(area.objectives) && area.objectives.every((objective: unknown) => typeof objective === "string") &&
+    Array.isArray(area.recommendedLessons) && area.recommendedLessons.every((lesson: FinalWeakArea["recommendedLessons"][number]) =>
+      lesson && VALID_LESSON_IDS.has(lesson.lessonId) && lesson.lessonId.startsWith(`${area.unit}.`) && typeof lesson.lessonTitle === "string")
+  );
+}
 
 function defaultFinalAssessment(): FinalAssessmentProgress {
   return { cycle: 1, attemptsInCycle: 0, totalAttemptCount: 0, latestScore: null, highestScore: null, passed: false, latestStatus: "not-started", weakAreas: [] };
@@ -99,26 +128,51 @@ function sanitizeAssessments(input: unknown): LearnerState["assessments"] {
 function sanitizeAttempt(input: unknown, unit: number): StoredAssessmentAttempt | null {
   if (!input || typeof input !== "object" || Array.isArray(input)) return null;
   const value = input as Partial<StoredAssessmentAttempt>;
-  if (!Array.isArray(value.questionIds) || value.questionIds.length !== 8 || !value.questionIds.every((id) => typeof id === "string" && getUnitQuestion(id)?.unit === unit)) return null;
+  if (!Array.isArray(value.questionIds) || value.questionIds.length !== 8 || new Set(value.questionIds).size !== 8 || !value.questionIds.every((id) => typeof id === "string" && getUnitQuestion(id)?.unit === unit)) return null;
   if (!value.optionOrder || typeof value.optionOrder !== "object" || !value.answers || typeof value.answers !== "object") return null;
-  const validOptionIds = new Set<StableOptionId>(["A", "B", "C", "D"]);
-  const answers = Object.fromEntries(Object.entries(value.answers).filter(([questionId, answer]) => value.questionIds!.includes(questionId) && Array.isArray(answer)).map(([questionId, answer]) => [questionId, answer.filter((id): id is StableOptionId => validOptionIds.has(id as StableOptionId))]));
+  const optionOrder: StoredAssessmentAttempt["optionOrder"] = {};
+  const answers: StoredAssessmentAttempt["answers"] = {};
+  const revealedCorrectOptionIds: StoredAssessmentAttempt["answers"] = {};
+  const revealedRationales: Record<string, string> = {};
+  const completeAnswerIds = new Set<string>();
+  for (const id of value.questionIds) {
+    const question = getUnitQuestion(id)!;
+    const validIds = new Set(question.options.map((option) => option.id));
+    const order = value.optionOrder[id];
+    // Keep the draft if only its option display order was damaged.
+    optionOrder[id] = Array.isArray(order) && order.length === validIds.size && new Set(order).size === validIds.size && order.every((optionId) => validIds.has(optionId))
+      ? order
+      : [...validIds];
+    const answer = value.answers[id];
+    if (Array.isArray(answer)) {
+      answers[id] = [...new Set(answer.filter((optionId) => validIds.has(optionId)))];
+      if (isAnswerComplete(question, answers[id])) completeAnswerIds.add(id);
+    }
+    const revealed = value.revealedCorrectOptionIds?.[id];
+    if (Array.isArray(revealed)) revealedCorrectOptionIds[id] = [...new Set(revealed.filter((optionId) => validIds.has(optionId)))];
+  }
   const rawSubmittedQuestionIds = Array.isArray(value.submittedQuestionIds) ? value.submittedQuestionIds : null;
   const hasSubmissionState = rawSubmittedQuestionIds !== null;
   const submittedQuestionIds = rawSubmittedQuestionIds
-    ? rawSubmittedQuestionIds.filter((id): id is string => typeof id === "string" && value.questionIds!.includes(id) && Boolean(answers[id]))
+    ? rawSubmittedQuestionIds.filter((id): id is string => typeof id === "string" && completeAnswerIds.has(id))
     : [];
   const submittedSet = new Set(submittedQuestionIds);
+  for (const id of submittedSet) {
+    const rationale = value.revealedRationales?.[id];
+    if (typeof rationale === "string" && rationale.length <= 4000) revealedRationales[id] = rationale;
+  }
   const earliestUnsubmittedIndex = value.questionIds.findIndex((id) => !submittedSet.has(id));
   const restoredIndex = Math.min(7, Math.max(0, Number.isInteger(value.currentQuestionIndex) ? value.currentQuestionIndex! : 0));
   const currentQuestionIndex = !hasSubmissionState ? 0 : earliestUnsubmittedIndex >= 0 && restoredIndex > earliestUnsubmittedIndex ? earliestUnsubmittedIndex : restoredIndex;
   return {
     id: typeof value.id === "string" ? value.id : `${unit}-restored`, unit,
     questionIds: value.questionIds,
-    optionOrder: value.optionOrder,
+    optionOrder,
     answers,
     submittedQuestionIds: [...new Set(submittedQuestionIds)],
-    revealedCorrectOptionIds: Object.fromEntries(Object.entries(value.revealedCorrectOptionIds ?? {}).filter(([questionId, ids]) => value.questionIds!.includes(questionId) && Array.isArray(ids)).map(([questionId, ids]) => [questionId, ids.filter((id): id is StableOptionId => validOptionIds.has(id as StableOptionId))])),
+    ...(value.pendingQuestionId && value.pendingQuestionId === value.questionIds[currentQuestionIndex] && completeAnswerIds.has(value.pendingQuestionId) && !submittedSet.has(value.pendingQuestionId) ? { pendingQuestionId: value.pendingQuestionId } : {}),
+    revealedCorrectOptionIds,
+    revealedRationales,
     currentQuestionIndex,
     startedAt: typeof value.startedAt === "string" ? value.startedAt : new Date(0).toISOString(),
     ...(typeof value.submittedAt === "string" ? { submittedAt: value.submittedAt } : {}),
@@ -130,9 +184,9 @@ function sanitizeAttempt(input: unknown, unit: number): StoredAssessmentAttempt 
 function sanitizeFinalAttempt(input: unknown): StoredFinalAssessmentAttempt | null {
   if (!input || typeof input !== "object" || Array.isArray(input)) return null;
   const value = input as Partial<StoredFinalAssessmentAttempt>;
-  if (!Array.isArray(value.questionIds) || value.questionIds.length !== FINAL_ASSESSMENT_SIZE || !value.questionIds.every((id) => typeof id === "string" && Boolean(getQuestion(id)))) return null;
+  if (!Array.isArray(value.questionIds) || value.questionIds.length !== FINAL_ASSESSMENT_SIZE || new Set(value.questionIds).size !== FINAL_ASSESSMENT_SIZE ||
+    !value.questionIds.every((id) => typeof id === "string" && FINAL_QUESTION_IDS.has(id))) return null;
   const attemptQuestions = value.questionIds.map((id) => getQuestion(id)!);
-  if (validateFinalAttemptQuestions(attemptQuestions).length) return null;
   if (!value.optionOrder || typeof value.optionOrder !== "object" || !value.answers || typeof value.answers !== "object") return null;
   for (const question of attemptQuestions) {
     const order = value.optionOrder[question.id];
@@ -158,7 +212,8 @@ function sanitizeFinalAttempt(input: unknown): StoredFinalAssessmentAttempt | nu
     ...(submittedAt ? { submittedAt } : {}),
     ...(submittedAt && typeof value.score === "number" ? { score: value.score } : {}),
     ...(submittedAt && typeof value.passed === "boolean" ? { passed: value.passed } : {}),
-    ...(submittedAt ? { weakAreas: Array.isArray(value.weakAreas) ? value.weakAreas as FinalWeakArea[] : analyzeWeakAreas(attemptQuestions, answers) } : {}),
+    ...(submittedAt ? { weakAreas: sanitizeWeakAreas(value.weakAreas) } : {}),
+    ...(!submittedAt && value.submissionPending === true && attemptQuestions.every((question) => isAnswerComplete(question, answers[question.id])) ? { submissionPending: true } : {}),
   };
 }
 
@@ -186,7 +241,7 @@ function sanitizeFinalAssessment(input: unknown): FinalAssessmentProgress {
     highestScore: typeof value.highestScore === "number" ? value.highestScore : null,
     passed: value.passed === true,
     latestStatus: statuses.includes(value.latestStatus as FinalAssessmentStatus) ? value.latestStatus! : "not-started",
-    weakAreas: currentAttempt?.submittedAt ? currentAttempt.weakAreas ?? [] : [],
+    weakAreas: currentAttempt?.submittedAt ? currentAttempt.weakAreas ?? [] : sanitizeWeakAreas(value.weakAreas),
     ...(currentAttempt ? { currentAttempt } : {}),
     ...(remediation ? { remediation } : {}),
   };
@@ -216,7 +271,9 @@ function readLearnerState(): LearnerState {
     if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return emptyState();
     const candidate = parsed as Partial<LearnerState> & { schemaVersion?: number };
     if (candidate.schemaVersion === LEARNER_STATE_VERSION || candidate.schemaVersion === 2) {
-      const state: LearnerState = { schemaVersion: LEARNER_STATE_VERSION, lessons: sanitizeLessons(candidate.lessons), lessonBriefings: sanitizeLessonBriefings(candidate.lessonBriefings), assessments: sanitizeAssessments(candidate.assessments), finalAssessment: sanitizeFinalAssessment(candidate.finalAssessment), certificateEligible: false };
+      const state: LearnerState = { schemaVersion: LEARNER_STATE_VERSION, lessons: sanitizeLessons(candidate.lessons), lessonBriefings: sanitizeLessonBriefings(candidate.lessonBriefings), assessments: sanitizeAssessments(candidate.assessments), finalAssessment: sanitizeFinalAssessment(candidate.finalAssessment), certificateEligible: false,
+        ...(candidate.lessonCompletionPending ? { lessonCompletionPending: sanitizeLessons(candidate.lessonCompletionPending) } : {}),
+      };
       state.certificateEligible = deriveCertificateEligible(state);
       return state;
     }
@@ -226,7 +283,102 @@ function readLearnerState(): LearnerState {
   } catch { return emptyState(); }
 }
 
+function applyTrustedProgress(snapshot: TrustedLearningProgress) {
+  if (!snapshot || !Array.isArray(snapshot.lessons) || !Array.isArray(snapshot.units) ||
+    (snapshot.final !== null && (!snapshot.final || !Array.isArray(snapshot.final.weakAreas) || !Array.isArray(snapshot.final.visitedLessonIds)))) {
+    throw new Error("Invalid trusted learning progress.");
+  }
+  const previous = readLearnerState();
+  const state = emptyState();
+  state.lessonBriefings = previous.lessonBriefings;
+  for (const lesson of snapshot.lessons) {
+    if (!lesson || !VALID_LESSON_IDS.has(lesson.lessonId) || typeof lesson.completedAt !== "string" || !Number.isFinite(Date.parse(lesson.completedAt))) {
+      throw new Error("Invalid trusted lesson completion.");
+    }
+    state.lessons[lesson.lessonId] = { completedAt: lesson.completedAt };
+  }
+  if (previous.lessonCompletionPending) {
+    state.lessonCompletionPending = Object.fromEntries(Object.entries(previous.lessonCompletionPending).filter(([id]) => !state.lessons[id]));
+  }
+  const submittedUnits = new Map<number, TrustedLearningProgress["units"][number]>();
+  for (const unit of snapshot.units) {
+    if (!unit || !Number.isInteger(unit.unit) || unit.unit < 1 || unit.unit > 6 || submittedUnits.has(unit.unit) ||
+      !isServerAttemptId(unit.attemptId) || !Number.isFinite(Date.parse(unit.submittedAt)) ||
+      !Number.isInteger(unit.attemptCount) || unit.attemptCount < 1 || !isTrustedScore(unit.latestScore, 8) || !isTrustedScore(unit.highestScore, 8) ||
+      unit.highestScore < unit.latestScore || unit.latestPassed !== (unit.latestScore >= 6) || unit.passed !== (unit.highestScore >= 6)) {
+      throw new Error("Invalid trusted unit result.");
+    }
+    submittedUnits.set(unit.unit, unit);
+  }
+  for (const { unit } of lessonManifest.units) {
+    const summary = submittedUnits.get(unit);
+    const saved = getUnitAssessmentProgress(unit, previous);
+    const compatibleAttempt = getCompatibleAttempt(saved.currentAttempt, summary);
+    const currentAttempt = compatibleAttempt?.submittedAt && summary
+      ? { ...compatibleAttempt, score: summary.latestScore, passed: summary.latestPassed, submittedAt: summary.submittedAt }
+      : compatibleAttempt;
+    if (!summary && !currentAttempt) continue;
+    const inProgress = currentAttempt && !currentAttempt.submittedAt;
+    state.assessments[String(unit)] = {
+      attemptCount: inProgress ? Math.max(saved.attemptCount, (summary?.attemptCount ?? 0) + 1) : summary!.attemptCount,
+      latestScore: summary?.latestScore ?? null,
+      highestScore: summary?.highestScore ?? null,
+      passed: summary?.passed === true,
+      latestStatus: inProgress ? "in-progress" : summary!.latestPassed ? "passed" : "failed",
+      ...(currentAttempt ? { currentAttempt } : {}),
+    };
+  }
+  const final = snapshot.final;
+  if (final && (!isServerAttemptId(final.attemptId) || !Number.isFinite(Date.parse(final.submittedAt)) ||
+    !Number.isInteger(final.cycle) || final.cycle < 1 || (final.attemptInCycle !== 1 && final.attemptInCycle !== 2) ||
+    final.totalAttemptCount !== (final.cycle - 1) * 2 + final.attemptInCycle ||
+    !isTrustedScore(final.score, FINAL_ASSESSMENT_SIZE) || !isTrustedScore(final.highestScore, FINAL_ASSESSMENT_SIZE) ||
+    final.highestScore < final.score || final.passed !== (final.score >= FINAL_PASSING_SCORE))) throw new Error("Invalid trusted final result.");
+  const draft = getCompatibleAttempt(previous.finalAssessment.currentAttempt, final ?? undefined);
+  const inProgress = draft && !draft.submittedAt && !final?.passed ? draft : undefined;
+  if (final || inProgress) {
+    const weakAreas = inProgress || final?.passed ? [] : sanitizeWeakAreas(final?.weakAreas);
+    const submitted = final && draft?.submittedAt
+      ? { ...draft, score: final.score, passed: final.passed, submittedAt: final.submittedAt, weakAreas }
+      : undefined;
+    const currentAttempt = inProgress ?? submitted;
+    const remediationRequired = !inProgress && final && !final.passed && final.attemptInCycle === 2;
+    if (remediationRequired && (!weakAreas.length || weakAreas.some((area) => !area.recommendedLessons.length))) throw new Error("Invalid trusted remediation requirements.");
+    state.finalAssessment = {
+      cycle: inProgress?.cycle ?? final!.cycle,
+      attemptsInCycle: inProgress?.attemptInCycle ?? final!.attemptInCycle,
+      totalAttemptCount: inProgress ? (inProgress.cycle - 1) * 2 + inProgress.attemptInCycle : final!.totalAttemptCount,
+      latestScore: final?.score ?? null,
+      highestScore: final?.highestScore ?? null,
+      passed: final?.passed === true,
+      latestStatus: inProgress ? "in-progress" : final!.passed ? "passed" : remediationRequired ? "remediation-required" : "failed",
+      weakAreas,
+      ...(currentAttempt ? { currentAttempt } : {}),
+      ...(remediationRequired ? {
+        remediation: {
+          requiredLessonsByUnit: Object.fromEntries(weakAreas.map((area) => [String(area.unit), area.recommendedLessons.map((lesson) => lesson.lessonId)])),
+          visitedLessonIds: [...new Set(final.visitedLessonIds.filter((id) => VALID_LESSON_IDS.has(id)))],
+          startedAt: final.submittedAt,
+        },
+      } : {}),
+    };
+  }
+  state.certificateEligible = deriveCertificateEligible(state);
+  return JSON.stringify(state) === JSON.stringify(previous) ? previous : persist(state);
+}
+
 function readProgress(): ProgressState { return readLearnerState().lessons; }
+
+function hasPendingLessonCompletion(lessonId: string) {
+  return Boolean(readLearnerState().lessonCompletionPending?.[lessonId]);
+}
+
+function stageLessonCompletion(lessonId: string) {
+  const state = readLearnerState();
+  if (!VALID_LESSON_IDS.has(lessonId) || state.lessons[lessonId] || state.lessonCompletionPending?.[lessonId]) return;
+  state.lessonCompletionPending = { ...state.lessonCompletionPending, [lessonId]: { completedAt: new Date().toISOString() } };
+  persist(state);
+}
 
 function hasEnteredLessonBriefing(lessonId: string, state = readLearnerState()) {
   return Boolean(state.lessonBriefings[lessonId] || state.lessons[lessonId]);
@@ -242,11 +394,12 @@ function recordLessonBriefingEntry(lessonId: string): LessonBriefingState {
   return state.lessonBriefings;
 }
 
-function writeCompletion(lessonId: string): ProgressState {
+function writeCompletion(lessonId: string, completedAt = new Date().toISOString()): ProgressState {
   const state = readLearnerState();
   if (!VALID_LESSON_IDS.has(lessonId)) return state.lessons;
   if (!state.lessons[lessonId]) {
-    state.lessons[lessonId] = { completedAt: new Date().toISOString() };
+    state.lessons[lessonId] = { completedAt };
+    if (state.lessonCompletionPending) delete state.lessonCompletionPending[lessonId];
     persist(state);
   }
   return state.lessons;
@@ -289,6 +442,7 @@ function updateAssessmentAttempt(unit: number, updates: { answers?: Record<strin
   const progress = getUnitAssessmentProgress(unit, state);
   if (!progress.currentAttempt || progress.currentAttempt.submittedAt) return null;
   const locked = new Set(progress.currentAttempt.submittedQuestionIds);
+  if (progress.currentAttempt.pendingQuestionId) locked.add(progress.currentAttempt.pendingQuestionId);
   const answers = updates.answers ? { ...updates.answers } : progress.currentAttempt.answers;
   for (const questionId of locked) answers[questionId] = progress.currentAttempt.answers[questionId];
   const nextIndex = typeof updates.currentQuestionIndex === "number"
@@ -300,15 +454,34 @@ function updateAssessmentAttempt(unit: number, updates: { answers?: Record<strin
   return progress.currentAttempt;
 }
 
-function submitAssessmentQuestion(unit: number, questionId: string): StoredAssessmentAttempt {
+function stageTrustedAssessmentQuestion(unit: number, attemptId: string, questionId: string): StoredAssessmentAttempt {
   const state = readLearnerState();
   const progress = getUnitAssessmentProgress(unit, state);
   const attempt = progress.currentAttempt;
-  if (!attempt || attempt.submittedAt) throw new Error(`Unit ${unit} has no active attempt.`);
+  const question = getUnitQuestion(questionId);
+  if (!attempt || attempt.id !== attemptId || attempt.submittedAt || attempt.questionIds[attempt.currentQuestionIndex] !== questionId || !question || !isAnswerComplete(question, attempt.answers[questionId])) {
+    throw new Error("Yanıt kaydın değişti. Değerlendirmeye dönüp yeniden aç.");
+  }
+  attempt.pendingQuestionId = questionId;
+  persist(state);
+  return attempt;
+}
+
+function submitAssessmentQuestion(unit: number, questionId: string, trusted?: { attemptId: string; correctOptionIds: StableOptionId[]; answer?: StableOptionId[]; rationale?: string }): StoredAssessmentAttempt {
+  const state = readLearnerState();
+  const progress = getUnitAssessmentProgress(unit, state);
+  const attempt = progress.currentAttempt;
+  if (!attempt || attempt.submittedAt || (trusted && attempt.id !== trusted.attemptId)) throw new Error(`Unit ${unit} has no active attempt.`);
   if (attempt.questionIds[attempt.currentQuestionIndex] !== questionId) throw new Error(`Question ${questionId} is not the current question.`);
   if (attempt.submittedQuestionIds.includes(questionId)) return attempt;
   const question = getQuestion(questionId);
   if (!question || !isAnswerComplete(question, attempt.answers[questionId])) throw new Error(`Question ${questionId} does not have a complete answer.`);
+  if (trusted) {
+    attempt.revealedCorrectOptionIds = { ...attempt.revealedCorrectOptionIds, [questionId]: [...trusted.correctOptionIds] };
+    if (trusted.answer) attempt.answers[questionId] = [...trusted.answer];
+    if (typeof trusted.rationale === "string" && trusted.rationale.length <= 4000) attempt.revealedRationales = { ...attempt.revealedRationales, [questionId]: trusted.rationale };
+  }
+  delete attempt.pendingQuestionId;
   attempt.submittedQuestionIds = [...attempt.submittedQuestionIds, questionId];
   progress.currentAttempt = attempt;
   state.assessments[String(unit)] = progress;
@@ -316,20 +489,11 @@ function submitAssessmentQuestion(unit: number, questionId: string): StoredAsses
   return attempt;
 }
 
-function recordTrustedAssessmentQuestion(unit: number, questionId: string, correctOptionIds: StableOptionId[]): StoredAssessmentAttempt {
-  const attempt = submitAssessmentQuestion(unit, questionId);
+function submitAssessmentAttempt(unit: number, score: number, options: { allowIncomplete?: boolean; attemptId?: string } = {}): UnitAssessmentProgress {
   const state = readLearnerState();
   const progress = getUnitAssessmentProgress(unit, state);
-  progress.currentAttempt = { ...attempt, revealedCorrectOptionIds: { ...(attempt.revealedCorrectOptionIds ?? {}), [questionId]: [...correctOptionIds] } };
-  state.assessments[String(unit)] = progress;
-  persist(state);
-  return progress.currentAttempt;
-}
-
-function submitAssessmentAttempt(unit: number, score: number, options: { allowIncomplete?: boolean } = {}): UnitAssessmentProgress {
-  const state = readLearnerState();
-  const progress = getUnitAssessmentProgress(unit, state);
-  if (!progress.currentAttempt) throw new Error(`Unit ${unit} has no current attempt.`);
+  if (!progress.currentAttempt || (options.attemptId && progress.currentAttempt.id !== options.attemptId)) throw new Error(`Unit ${unit} has no current attempt.`);
+  if (progress.currentAttempt.submittedAt) return progress;
   if (!options.allowIncomplete && !progress.currentAttempt.questionIds.every((questionId) => progress.currentAttempt!.submittedQuestionIds.includes(questionId))) {
     throw new Error(`Unit ${unit} cannot be finalized before all questions are submitted.`);
   }
@@ -344,10 +508,9 @@ function submitAssessmentAttempt(unit: number, score: number, options: { allowIn
   return progress;
 }
 
-function recordTrustedAssessmentResult(unit: number, result: { score: number; passed: boolean }): UnitAssessmentProgress {
-  const progress = getUnitAssessmentProgress(unit);
+function recordTrustedAssessmentResult(unit: number, attemptId: string, result: { score: number; passed: boolean }): UnitAssessmentProgress {
   if (result.passed !== (result.score >= 6)) throw new Error("Trusted unit result is inconsistent.");
-  return submitAssessmentAttempt(unit, result.score);
+  return submitAssessmentAttempt(unit, result.score, { attemptId });
 }
 
 function forceAssessmentResult(unit: number, score: number) {
@@ -430,7 +593,7 @@ function beginTrustedFinalAssessmentAttempt(input: { id: string; cycle: number; 
 function updateFinalAssessmentAttempt(updates: { answers?: Record<string, StableOptionId[]>; currentQuestionIndex?: number }): StoredFinalAssessmentAttempt | null {
   const state = readLearnerState();
   const progress = getFinalAssessmentProgress(state);
-  if (!progress.currentAttempt || progress.currentAttempt.submittedAt) return null;
+  if (!progress.currentAttempt || progress.currentAttempt.submittedAt || progress.currentAttempt.submissionPending) return null;
   progress.currentAttempt = {
     ...progress.currentAttempt,
     ...(updates.answers ? { answers: { ...updates.answers } } : {}),
@@ -471,11 +634,25 @@ function submitFinalAssessmentAttempt(): FinalAssessmentProgress {
   return progress;
 }
 
-function recordTrustedFinalAssessmentResult(result: { score: number; passed: boolean; weakAreas: FinalWeakArea[]; status: "passed" | "failed" | "remediation-required" }): FinalAssessmentProgress {
+function stageTrustedFinalSubmission(attemptId: string): StoredFinalAssessmentAttempt {
+  const state = readLearnerState();
+  const attempt = getFinalAssessmentProgress(state).currentAttempt;
+  if (!attempt || attempt.id !== attemptId || attempt.submittedAt || !materializeAttempt(attempt).every((question) => isAnswerComplete(question, attempt.answers[question.id]))) {
+    throw new Error("Yanıt kaydın değişti. Final değerlendirmesine dönüp yeniden aç.");
+  }
+  attempt.submissionPending = true;
+  attempt.currentQuestionIndex = FINAL_ASSESSMENT_SIZE - 1;
+  persist(state);
+  return attempt;
+}
+
+function recordTrustedFinalAssessmentResult(attemptId: string, result: { score: number; passed: boolean; weakAreas: FinalWeakArea[]; status: "passed" | "failed" | "remediation-required" }): FinalAssessmentProgress {
   const state = readLearnerState();
   const progress = getFinalAssessmentProgress(state);
   const attempt = progress.currentAttempt;
-  if (!attempt || attempt.submittedAt || result.passed !== (result.score >= FINAL_PASSING_SCORE)) throw new Error("Trusted final result is inconsistent.");
+  if (!attempt || attempt.id !== attemptId || result.passed !== (result.score >= FINAL_PASSING_SCORE)) throw new Error("Trusted final result is inconsistent.");
+  if (attempt.submittedAt) return progress;
+  delete attempt.submissionPending;
   progress.currentAttempt = { ...attempt, submittedAt: new Date().toISOString(), score: result.score, passed: result.passed, weakAreas: result.weakAreas };
   progress.latestScore = result.score;
   progress.highestScore = Math.max(progress.highestScore ?? 0, result.score);
@@ -560,16 +737,19 @@ function getProgressCounts(progress: ProgressState = readProgress(), state = rea
 
 return {
   readLearnerState,
+  applyTrustedProgress,
   readProgress,
   hasEnteredLessonBriefing,
+  hasPendingLessonCompletion,
+  stageLessonCompletion,
   recordLessonBriefingEntry,
   writeCompletion,
   getUnitAssessmentProgress,
   beginAssessmentAttempt,
   beginTrustedAssessmentAttempt,
   updateAssessmentAttempt,
+  stageTrustedAssessmentQuestion,
   submitAssessmentQuestion,
-  recordTrustedAssessmentQuestion,
   submitAssessmentAttempt,
   recordTrustedAssessmentResult,
   forceAssessmentResult,
@@ -582,6 +762,7 @@ return {
   beginTrustedFinalAssessmentAttempt,
   updateFinalAssessmentAttempt,
   submitFinalAssessmentAttempt,
+  stageTrustedFinalSubmission,
   recordTrustedFinalAssessmentResult,
   recordFinalRemediationVisit,
   resetFinalAssessment,

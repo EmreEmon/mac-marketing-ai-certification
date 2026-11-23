@@ -3,6 +3,9 @@ import { releaseHeldCertificates } from "../../../tools/release_held_certificate
 import bank from "./_shared/final-question-bank.private.json" with {
   type: "json",
 };
+import unitBank from "./_shared/unit-question-bank.private.json" with {
+  type: "json",
+};
 
 function equal(actual: unknown, expected: unknown) {
   if (JSON.stringify(actual) !== JSON.stringify(expected)) {
@@ -15,6 +18,10 @@ const questions = bank.questions.slice(0, 24);
 const answers = Object.fromEntries(
   questions.map((q) => [q.id, q.correctOptionIds]),
 );
+const ATTEMPT_ID = "40000000-0000-4000-8000-000000000001";
+const unitQuestion = unitBank.questions.find((question) =>
+  question.type === "Single-select"
+)!;
 
 type Row = Record<string, any>;
 function harness(
@@ -27,12 +34,15 @@ function harness(
     unauthenticated?: boolean;
     unenrolled?: boolean;
     saveError?: boolean;
+    requiredLessonsError?: boolean;
+    progressError?: boolean;
+    unitLock?: { answer: string[] | null };
     enabled?: string | null;
     existingCertificate?: Row;
   } = {},
 ) {
   let attempt: Row = {
-    id: "attempt",
+    id: ATTEMPT_ID,
     user_id: "user",
     course_id: "course",
     assessment_kind: "final",
@@ -80,7 +90,21 @@ function harness(
       if (this.table === "profiles") {
         return { data: { first_name: "Test", last_name: "Learner" } };
       }
+      if (this.table === "course_lessons" && options.requiredLessonsError) {
+        return {
+          data: null,
+          error: { code: "42501", message: "database details" },
+        };
+      }
       if (this.table === "learner_assessment_attempts") {
+        if (options.unitLock) {
+          return {
+            data: {
+              question_ids: [unitQuestion.id],
+              unit_number: unitQuestion.unit,
+            },
+          };
+        }
         if (this.patch) {
           if (options.saveError) {
             return { data: null, error: new Error("database_write_failed") };
@@ -126,6 +150,27 @@ function harness(
     },
     from: (table: string) => new Query(table),
     rpc: async (name: string, args: Row = {}) => {
+      if (name === "get_certification_progress") {
+        return options.progressError
+          ? {
+            data: null,
+            error: { code: "42501", message: "database details" },
+          }
+          : {
+            data: {
+              userId: args.p_user_id,
+              lessons: [],
+              units: [],
+              final: null,
+            },
+          };
+      }
+      if (name === "lock_unit_answer" && options.unitLock) {
+        equal(args.p_attempt_id, ATTEMPT_ID);
+        equal(args.p_question_id, unitQuestion.id);
+        equal(args.p_answer, unitQuestion.correctOptionIds);
+        return { data: options.unitLock.answer, error: null };
+      }
       if (
         name === "get_certificate_eligibility" ||
         name === "get_certificate_eligibility_for_user"
@@ -150,7 +195,13 @@ function harness(
     createClient: ((_url: string, key: string) => ({
       ...client,
       rpc: async (name: string, args: Row = {}) => {
-        if (name === "claim_certificate_issuance") {
+        if (
+          [
+            "claim_certificate_issuance",
+            "get_certification_progress",
+            "lock_unit_answer",
+          ].includes(name)
+        ) {
           equal(key, "service-test-key");
           equal(args.p_user_id, "user");
         }
@@ -177,24 +228,29 @@ function harness(
       return new Response("test", { status: options.webhookStatus ?? 200 });
     }) as typeof fetch,
   });
+  async function send(body: string) {
+    const response = await handler(
+      new Request("https://example.invalid", {
+        method: "POST",
+        headers: {
+          authorization: "Bearer test",
+          "content-type": "application/json",
+        },
+        body,
+      }),
+    );
+    return { status: response.status, body: await response.json() };
+  }
+
   return {
-    async submit(extra: Row = {}) {
-      const response = await handler(
-        new Request("https://example.invalid", {
-          method: "POST",
-          headers: {
-            authorization: "Bearer test",
-            "content-type": "application/json",
-          },
-          body: JSON.stringify({
-            action: "submit_final",
-            attemptId: "attempt",
-            answers,
-            ...extra,
-          }),
-        }),
-      );
-      return { status: response.status, body: await response.json() };
+    send,
+    submit(extra: Row = {}) {
+      return send(JSON.stringify({
+        action: "submit_final",
+        attemptId: ATTEMPT_ID,
+        answers,
+        ...extra,
+      }));
     },
     setEnabled: (value: string | null) => {
       enabled = value;
@@ -231,8 +287,76 @@ Deno.test("failed final and failed database save never dispatch", async () => {
   equal((await failed.submit()).body.passed, false);
   equal(failed.posts(), 0);
   const save = harness({ saveError: true });
-  equal((await save.submit()).status, 400);
+  equal(await save.submit(), {
+    status: 500,
+    body: { error: "request_failed" },
+  });
   equal(save.posts(), 0);
+});
+
+Deno.test("invalid bodies and IDs return input errors, failed prerequisite reads block unit starts", async () => {
+  const h = harness({ requiredLessonsError: true });
+  for (const body of ["null", "[]", "42", "{"]) {
+    equal(await h.send(body), { status: 400, body: { error: "invalid_json" } });
+  }
+  equal(await h.submit({ attemptId: "invalid" }), {
+    status: 400,
+    body: { error: "invalid_attempt_id" },
+  });
+  equal(await h.send(JSON.stringify({ action: "start_unit", unit: true })), {
+    status: 400,
+    body: { error: "invalid_unit" },
+  });
+  equal(await h.send(JSON.stringify({ action: "start_unit", unit: 1 })), {
+    status: 500,
+    body: { error: "request_failed" },
+  });
+  equal(h.posts(), 0);
+});
+
+Deno.test("progress uses the verified learner and read failures disclose no database details", async () => {
+  const request = JSON.stringify({ action: "progress", userId: "other-user" });
+  const allowed = harness();
+  equal(await allowed.send(request), {
+    status: 200,
+    body: { userId: "user", lessons: [], units: [], final: null },
+  });
+  equal((await harness({ unauthenticated: true }).send(request)).status, 401);
+  equal((await harness({ unenrolled: true }).send(request)).status, 403);
+  equal(await harness({ progressError: true }).send(request), {
+    status: 500,
+    body: { error: "request_failed" },
+  });
+  equal(allowed.retries, []);
+  equal(allowed.posts(), 0);
+});
+
+Deno.test("unit answer feedback reflects the stored choice and requires an active lock", async () => {
+  const checkedAnswer = [
+    unitQuestion.options.find((option) =>
+      !unitQuestion.correctOptionIds.includes(option.id)
+    )!.id,
+  ];
+  const request = JSON.stringify({
+    action: "check_unit_answer",
+    attemptId: ATTEMPT_ID,
+    questionId: unitQuestion.id,
+    answer: unitQuestion.correctOptionIds,
+  });
+  equal(await harness({ unitLock: { answer: checkedAnswer } }).send(request), {
+    status: 200,
+    body: {
+      questionId: unitQuestion.id,
+      answer: checkedAnswer,
+      correct: false,
+      correctOptionIds: unitQuestion.correctOptionIds,
+      rationale: unitQuestion.rationale,
+    },
+  });
+  equal(await harness({ unitLock: { answer: null } }).send(request), {
+    status: 404,
+    body: { error: "active_attempt_not_found" },
+  });
 });
 Deno.test("webhook failure preserves pass and is not automatically retried", async () => {
   for (const webhookStatus of [400, 500]) {

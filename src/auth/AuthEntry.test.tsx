@@ -153,7 +153,7 @@ describe('password and Google entry', () => {
     await waitFor(() => expect(mocks.resend).toHaveBeenCalledWith({ type: 'signup', email, options: { emailRedirectTo: window.location.origin + '/mac/' } }))
   })
 
-  it.each(['over_email_send_rate_limit', 'email_address_not_authorized', 'user_not_found'])('handles reset failure %s without raw details or locking other addresses', async code => {
+  it.each(['over_email_send_rate_limit', 'email_address_not_authorized'])('handles reset failure %s without raw details or locking other addresses', async code => {
     mocks.reset.mockResolvedValue({ error: { code, message: 'private details' } })
     render(<AuthEntry />); fillLogin()
     fireEvent.click(screen.getByRole('button', { name: 'Parolamı unuttum' }))
@@ -161,6 +161,15 @@ describe('password and Google entry', () => {
     expect(await screen.findByRole('alert')).not.toHaveTextContent('private')
     expect(screen.getByLabelText('E-posta adresi')).toBeEnabled()
     expect(screen.queryByText(/sayaç/)).not.toBeInTheDocument()
+  })
+
+  it.each(['user_not_found', 'user_banned', 'email_not_confirmed'])('uses the same reset response for account state %s', async code => {
+    mocks.reset.mockResolvedValue({ error: { code, message: 'private details' } })
+    render(<AuthEntry initialMode="forgot" />)
+    fireEvent.change(screen.getByLabelText('E-posta adresi'), { target: { value: email } })
+    fireEvent.click(screen.getByRole('button', { name: 'Sıfırlama bağlantısı gönder' }))
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Bu adresle bir hesap varsa'))
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 
   it('ignores a stale rejection after an identity change', async () => {

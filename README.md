@@ -1,15 +1,17 @@
-# Phase D Localhost QA App
+# MMA Academy Marketing AI Certification
 
-Standalone Vite/React harness for manual browser QA of all 35 MAC — Marketing AI Certification lessons.
+Vite/React learner site for the 35-lesson MAC — Marketing AI Certification program, with Supabase authentication, trusted assessment scoring, saved progress, and held certificate delivery.
+
+See [FINAL-LAUNCH-HANDOFF.txt](FINAL-LAUNCH-HANDOFF.txt) for deployment order, root/subdomain/folder hosting, verified checks, and the remaining web-team launch gates. The final-polish changes require two new database migrations and the matching certification function before publishing the new frontend.
 
 ## Run
 
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
-Open the localhost URL shown by Vite (normally http://127.0.0.1:5173/).
+Open the localhost URL shown by Vite (normally http://127.0.0.1:5173/). Use Node 24 (see `.nvmrc`). Copy `.env.example` to `.env.local` and set the public Supabase configuration first. Only publish a production `dist` directory; source, private question banks, QA fixtures, and credentials stay outside the public webroot.
 
 ## Street Poster redesign
 
@@ -32,11 +34,11 @@ See [STREET-POSTER-AUDIT.md](STREET-POSTER-AUDIT.md) for test results, responsiv
 - Course progress: `mac:learner:<userId>:course:<courseId>:v1:progress`
 - QA verdicts: `ainm:v1:phase-d-qa`
 
-Both are browser-local by design.
+Orientation and unsent assessment drafts are browser-local. Completed lessons and submitted assessment summaries are restored from the authenticated learner's Supabase evidence before course access. QA verdicts remain browser-local. Browser caches are isolated by learner and course and never establish certificate eligibility.
 
 ## Trusted certificate boundary
 
-The learner experience remains local-first, but local progress is never sufficient to issue a certificate. The additive Supabase migrations under `supabase/migrations/` provide catalog-backed lesson evidence, server-owned assessment attempts, derived eligibility, and a unique learner/course issuance record. `supabase/functions/certification/` owns assessment scoring and sends trusted issuance requests to a server-only Zapier webhook; Zapier owns the existing Certopus connection. Its private question-bank copies are not imported by the Vite application. Production builds also remove `correctOptionIds` from the browser question payloads.
+The learner experience remains local-first, but local progress is never sufficient to issue a certificate. The additive Supabase migrations under `supabase/migrations/` provide catalog-backed lesson evidence, server-owned assessment attempts, derived eligibility, and a unique learner/course issuance record. `supabase/functions/certification/` owns assessment scoring and sends trusted issuance requests to a server-only Zapier webhook; Zapier owns the existing Certopus connection. Its private question-bank copies are not imported by the Vite application. Production builds remove answer keys and explanations from browser question payloads. Unit explanations are returned only after the server atomically locks an answer; final answer keys and explanations remain server-side.
 
 Apply and verify migrations in an isolated Supabase project before considering the linked shared project. This repository does not auto-deploy or mutate the linked project.
 
@@ -103,7 +105,7 @@ Use a separate, access-restricted QA site:
 - Base directory: this app's repository root (the directory containing this `package.json`)
 - Build command: `npm run build:qa`
 - Publish directory: `dist`
-- Build environment: `NODE_VERSION=22`; keep `NODE_ENV` unset or `production`
+- Build environment: `NODE_VERSION=24`; keep `NODE_ENV` unset or `production`
 - Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` for the intended test backend, scoped to this QA site. Never add a service-role key, Certopus key, or Zapier webhook as a browser variable.
 - Allow the QA site's authentication callback URL in the corresponding Supabase Auth configuration; use the existing `/` callback convention. No hash-route rewrite is required for course navigation.
 - Apply deployment access protection covering HTML and assets before sharing the URL.

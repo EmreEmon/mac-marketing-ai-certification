@@ -1,5 +1,6 @@
 import { afterEach, expect, it, vi } from 'vitest'
 import { createClient } from '@supabase/supabase-js'
+import { isImplicitAuthCallback } from '../auth/auth-return'
 
 vi.mock('@supabase/supabase-js', () => ({
   createClient: vi.fn(() => ({})),
@@ -22,7 +23,7 @@ it('creates the client with explicit PKCE and session options', async () => {
     {
       auth: {
         flowType: 'pkce',
-        detectSessionInUrl: true,
+        detectSessionInUrl: isImplicitAuthCallback,
         persistSession: true,
         autoRefreshToken: true,
       },

@@ -7,8 +7,8 @@ const render = (ui: ReactElement) => rtlRender(ui, { wrapper: LearningTestProvid
 const { forceAssessmentResult, forceFinalAssessmentResult, writeCompletion } = testCache.progress;
 import type { AuthContextValue } from "./auth/AuthProvider";
 import { createEntryFlow } from "./auth/auth-entry-state";
-const { useAuthMock, useProfileMock } = vi.hoisted(() => ({ useAuthMock: vi.fn(), useProfileMock: vi.fn() }));
-vi.mock("./lib/supabase", () => ({ supabase: { functions: { invoke: vi.fn().mockResolvedValue({ data: {}, error: null }) } } }));
+const { useAuthMock, useProfileMock, invokeMock } = vi.hoisted(() => ({ useAuthMock: vi.fn(), useProfileMock: vi.fn(), invokeMock: vi.fn() }));
+vi.mock("./lib/supabase", () => ({ supabase: { functions: { invoke: invokeMock } } }));
 vi.mock("./auth/AuthProvider", () => ({ useAuth: useAuthMock }));
 vi.mock("./auth/LearnerProfileProvider", async importOriginal => ({ ...await importOriginal<typeof import("./auth/LearnerProfileProvider")>(), useLearnerProfile: useProfileMock }));
 function mockAuthenticatedLearner() {
@@ -86,6 +86,7 @@ async function navigate(route: string) {
 describe("application progression wiring", () => {
   beforeEach(() => {
     localStorage.clear();
+    invokeMock.mockReset().mockResolvedValue({ data: {}, error: null });
     vi.mocked(window.matchMedia).mockImplementation(query => ({ matches: false, media: query, addEventListener: vi.fn(), removeEventListener: vi.fn() } as unknown as MediaQueryList));
     mockAuthenticatedLearner();
     prepareLearner();
@@ -274,8 +275,10 @@ describe("application progression wiring", () => {
     expect(screen.queryByText(/kısa ders sol menüde hazır/i)).not.toBeInTheDocument();
   });
 
-  it("navigates to the canonical next lesson only after the learner presses the button", () => {
+  it("requires a trusted save and an explicit next action before advancing a lesson", async () => {
     vi.useFakeTimers();
+    invokeMock.mockResolvedValueOnce({ data: null, error: new Error("connection dropped") });
+    invokeMock.mockResolvedValueOnce({ data: { lessonId: "1.1", completedAt: "2026-11-23T12:00:00Z" }, error: null });
     window.location.hash = "#/lesson/1.1";
     render(<App />);
     expect(MockYouTubePlayer.instances).toHaveLength(0);
@@ -285,16 +288,50 @@ describe("application progression wiring", () => {
     if (!player) throw new Error("YouTube player was not created");
 
     player.currentTime = 901;
-    act(() => {
+    await act(async () => {
       player.options.events.onStateChange({ data: 1 });
       vi.advanceTimersByTime(200);
     });
 
     expect(window.location.hash).toBe("#/lesson/1.1");
-    expect(localStorage.getItem(PROGRESS_KEY)).toContain("1.1");
+    expect(testCache.progress.readProgress()).not.toHaveProperty("1.1");
+    expect(screen.getByRole("alert")).toHaveTextContent("Ders tamamlama kaydın doğrulanamadı.");
+    expect(screen.queryByRole("button", { name: "Sonraki derse geç" })).not.toBeInTheDocument();
+
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Tamamlamayı yeniden kaydet" })));
+    expect(invokeMock.mock.calls.map(([, options]) => options.body)).toEqual([
+      { action: "record_lesson_completion", lessonId: "1.1" },
+      { action: "record_lesson_completion", lessonId: "1.1" },
+    ]);
+    expect(testCache.progress.readProgress()["1.1"].completedAt).toBe("2026-11-23T12:00:00Z");
+    expect(window.location.hash).toBe("#/lesson/1.1");
     fireEvent.click(screen.getByRole("button", { name: "Sonraki derse geç" }));
     expect(window.location.hash).toBe("#/lesson/1.2");
     vi.useRealTimers();
+  });
+
+  it("retries a required remediation visit before recording it locally", async () => {
+    for (const unit of lessonManifest.units) {
+      for (const lesson of unit.lessons) writeCompletion(lesson.id);
+      forceAssessmentResult(unit.unit, 6);
+    }
+    forceFinalAssessmentResult(17);
+    forceFinalAssessmentResult(17);
+    const lessonId = Object.values(testCache.progress.getFinalAssessmentProgress().remediation!.requiredLessonsByUnit)[0][0];
+    invokeMock.mockResolvedValueOnce({ data: null, error: new Error("connection dropped") });
+    invokeMock.mockResolvedValueOnce({ data: { recorded: true }, error: null });
+    window.location.hash = `#/lesson/${lessonId}`;
+    render(<App />);
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("Final için gereken ders ziyareti kaydedilemedi.");
+    expect(testCache.progress.getFinalAssessmentProgress().remediation?.visitedLessonIds).toEqual([]);
+    fireEvent.click(screen.getByRole("button", { name: "Ziyareti yeniden kaydet" }));
+    await waitFor(() => expect(testCache.progress.getFinalAssessmentProgress().remediation?.visitedLessonIds).toEqual([lessonId]));
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(invokeMock.mock.calls.map(([, options]) => options.body)).toEqual([
+      { action: "record_remediation_visit", lessonId },
+      { action: "record_remediation_visit", lessonId },
+    ]);
   });
 
   it("restores normal locks and redirects an invalid future route when God Mode is disabled", async () => {
@@ -488,20 +525,20 @@ describe("application progression wiring", () => {
     fireEvent.click(screen.getByRole("button", { name: "Yardım" }));
     await waitFor(() => expect(window.location.hash).toBe("#/help"));
     expect(screen.getByRole("heading", { name: "Bir sorun mu yaşıyorsun?" })).toBeInTheDocument();
-    expect(screen.getByText("Test Learner")).toBeInTheDocument();
-    expect(screen.getByText(/test@example.com/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "emre@mmaglobal.com" })).toHaveAttribute("href", "mailto:emre@mmaglobal.com");
+    expect(screen.queryByText(/test@example.com/)).not.toBeInTheDocument();
     expect(screen.queryByLabelText("E-posta")).not.toBeInTheDocument();
     expect(localStorage.getItem(PROGRESS_KEY)).toBe(progressBefore);
   });
 
-  it("shows identity fields when Help is opened without authentication", () => {
+  it("offers the approved support email when Help is opened without authentication", () => {
     useAuthMock.mockReturnValue({ ...useAuthMock(), session: null, user: null });
     localStorage.removeItem(REGISTRATION_KEY);
     window.location.hash = "#/help";
     render(<App />);
-    expect(screen.getByLabelText("Ad Soyad")).toBeInTheDocument();
-    expect(screen.getByLabelText("E-posta")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Destek talebi gönder" })).toBeDisabled();
+    expect(screen.getByRole("link", { name: "emre@mmaglobal.com" })).toHaveAttribute("href", "mailto:emre@mmaglobal.com");
+    expect(screen.queryByLabelText("E-posta")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Destek talebi gönder" })).not.toBeInTheDocument();
   });
 
   it("loads Credits directly and exposes the exact project team", () => {

@@ -35,7 +35,9 @@ export type StoredAssessmentAttempt = AttemptBlueprint & {
   unit: number;
   answers: Record<string, StableOptionId[]>;
   submittedQuestionIds: string[];
+  pendingQuestionId?: string;
   revealedCorrectOptionIds?: Record<string, StableOptionId[]>;
+  revealedRationales?: Record<string, string>;
   currentQuestionIndex: number;
   startedAt: string;
   submittedAt?: string;
@@ -62,4 +64,5 @@ export type StoredFinalAssessmentAttempt = AttemptBlueprint & {
   score?: number;
   passed?: boolean;
   weakAreas?: FinalWeakArea[];
+  submissionPending?: boolean;
 };

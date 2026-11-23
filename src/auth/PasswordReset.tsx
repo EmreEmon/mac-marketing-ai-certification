@@ -8,10 +8,10 @@ const updateError = 'Parolan şu anda güncellenemedi. Lütfen yeniden dene.'
 
 export default function PasswordReset() {
   const auth = useAuth()
-  const identity = auth.user?.id ?? 'absent'
+  const userId = auth.session?.access_token && auth.session.user.id === auth.user?.id ? auth.user.id : null
   return <PasswordResetForIdentity
-    key={identity}
-    userId={auth.user?.id ?? null}
+    key={userId ?? 'absent'}
+    userId={userId}
     session={auth.session}
     finish={auth.finishPasswordRecovery ?? (() => undefined)}
   />

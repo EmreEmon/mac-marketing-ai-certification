@@ -406,10 +406,10 @@ describe('confirmed callback cleanup', () => {
     expect(screen.getByTestId('children')).toHaveTextContent('user: none')
     fireEvent.click(screen.getByRole('button', { name: 'Restart' }))
     expect(auth.signOut).toHaveBeenCalledTimes(1)
-    expect(window.location.search).toContain('code=bad')
+    expect(new URLSearchParams(window.location.search)).toEqual(new URLSearchParams('campaign=keep&auth_callback_failed=1'))
     await act(async () => signOut.resolve({ error: null }))
     expect(auth.getSession).toHaveBeenCalledTimes(1)
-    expect(window.location.search).toContain('code=bad')
+    expect(window.location.search).toContain('auth_callback_failed=1')
     await act(async () => verify.resolve({ data: { session: null }, error: null }))
     await ready()
     expect(screen.getByTestId('recovery')).toHaveTextContent('confirmed')
@@ -438,7 +438,7 @@ describe('confirmed callback cleanup', () => {
     try {
       await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Restart' })))
       expect(reload).not.toHaveBeenCalled()
-      expect(actualWindow.location.search).toBe('?error=denied&campaign=keep')
+      expect(actualWindow.location.search).toBe('?campaign=keep&auth_callback_failed=1')
       expect(actualWindow.location.hash).toBe('#/register')
       expect(auth.signOut.mock.calls.every(([options]) => options.scope === 'local')).toBe(true)
     } finally { vi.unstubAllGlobals() }
@@ -476,7 +476,7 @@ describe('confirmed callback cleanup', () => {
     await act(async () => signOut.resolve({ error: null }))
     expect(auth.getSession).not.toHaveBeenCalled()
     expect(renderObserver).toHaveBeenCalledTimes(renders)
-    expect(window.location.search).toBe('?code=bad')
+    expect(window.location.search).toBe('?auth_callback_failed=1')
   })
 
   it.each(['error=access_denied', 'error_code=expired', 'error_description=private-detail'])('cleans the recognized fragment %s only after session cleanup', async fragment => {
@@ -577,12 +577,17 @@ describe('password recovery callback authority', () => {
       const url = new URL(window.location.href)
       url.searchParams.delete('code')
       window.history.replaceState(window.history.state, '', url.toString())
-      authCallback?.('PASSWORD_RECOVERY', recovered)
       return { error: null }
     })
-    // This read is stale; the subscribed recovery event must win.
-    auth.getSession.mockResolvedValue({ data: { session: null }, error: null })
+    const read = deferred<unknown>()
+    auth.getSession.mockReturnValue(read.promise)
     renderProvider()
+    await waitFor(() => expect(auth.getSession).toHaveBeenCalled())
+    // The subscribed recovery event is newer than this pending read.
+    await act(async () => {
+      authCallback?.('PASSWORD_RECOVERY', recovered)
+      read.resolve({ data: { session: null }, error: null })
+    })
     await ready()
     expect(screen.getByTestId('callback')).toHaveTextContent('succeeded')
     expect(screen.getByTestId('children')).toHaveTextContent('user: recovered')
@@ -592,6 +597,24 @@ describe('password recovery callback authority', () => {
     expect(screen.getByTestId('password-recovery')).toHaveTextContent('false')
     expect(window.location.search).toBe('?campaign=keep')
     expect(window.location.hash).toBe('#/password-reset')
+  })
+
+  it('cannot resurrect a recovery session superseded by sign-out during initialization', async () => {
+    window.history.replaceState(null, '', '/?code=test&auth_action=recovery#/reset-password')
+    auth.initialize.mockImplementation(sdkConsumesCode)
+    const read = deferred<unknown>()
+    auth.getSession.mockReturnValueOnce(read.promise)
+    renderProvider()
+    await waitFor(() => expect(auth.getSession).toHaveBeenCalled())
+    await act(async () => {
+      authCallback?.('PASSWORD_RECOVERY', sessionFor('recovered'))
+      authCallback?.('SIGNED_OUT', null)
+      read.resolve({ data: { session: sessionFor('recovered') }, error: null })
+    })
+    await ready()
+    expect(screen.getByTestId('children')).toHaveTextContent('user: none')
+    expect(screen.getByTestId('password-recovery')).toHaveTextContent('false')
+    expect(screen.getByTestId('callback')).toHaveTextContent('failed')
   })
 
   it('preserves recovery across same-user refreshes and clears it on an identity transition', async () => {

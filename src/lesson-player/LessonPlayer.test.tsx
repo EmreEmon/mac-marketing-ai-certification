@@ -71,6 +71,51 @@ describe("LessonPlayer Phase D regression", () => {
     installYouTubeMock();
   });
 
+  it("keeps completion pending on a failed server save and retries without replaying the lesson", async () => {
+    const savedAt = "2026-11-23T10:00:00Z";
+    const saveCompletion = vi.fn().mockRejectedValueOnce(new Error("offline")).mockResolvedValueOnce({ completedAt: savedAt });
+    const onComplete = vi.fn();
+    const view = render(<LessonPlayer lessonId="1.1" saveCompletion={saveCompletion} onComplete={onComplete} />);
+    const player = latestPlayer();
+    act(() => player.play());
+    tick(player, 901);
+    await act(async () => {});
+    expect(screen.getByRole("alert")).toHaveTextContent("tamamlama kaydın doğrulanamadı");
+    expect(testCache.progress.readProgress()).not.toHaveProperty("1.1");
+    expect(testCache.progress.hasPendingLessonCompletion("1.1")).toBe(true);
+    expect(onComplete).not.toHaveBeenCalled();
+    view.unmount();
+
+    render(<LessonPlayer lessonId="1.1" saveCompletion={saveCompletion} onComplete={onComplete} />);
+    expect(screen.getByRole("button", { name: "Tamamlamayı yeniden kaydet" })).toBeInTheDocument();
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Tamamlamayı yeniden kaydet" })));
+    expect(screen.getByRole("heading", { name: "Ders tamamlandı" })).toBeInTheDocument();
+    expect(testCache.progress.readProgress()["1.1"].completedAt).toBe(savedAt);
+    expect(saveCompletion).toHaveBeenCalledTimes(2);
+    expect(onComplete).toHaveBeenCalledExactlyOnceWith("1.1");
+  });
+
+  it("handles a native video-ended event between polling samples", () => {
+    render(<LessonPlayer lessonId="1.1" />);
+    const player = latestPlayer();
+    act(() => player.play());
+    player.currentTime = 901;
+    act(() => player.options.events.onStateChange({ data: 0 }));
+    expect(screen.getByRole("heading", { name: "Ders tamamlandı" })).toBeInTheDocument();
+    expect(testCache.progress.readProgress()).toHaveProperty("1.1");
+  });
+
+  it("shows a recoverable video error instead of an indefinite loading state", () => {
+    render(<LessonPlayer lessonId="1.1" />);
+    act(() => vi.advanceTimersByTime(15_000));
+    expect(screen.getByRole("alert")).toHaveTextContent("Video şu anda oynatılamıyor");
+    const previousCount = MockYouTubePlayer.instances.length;
+    fireEvent.click(screen.getByRole("button", { name: "Videoyu yeniden yükle" }));
+    expect(MockYouTubePlayer.instances.length).toBe(previousCount + 1);
+    act(() => latestPlayer().ready());
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
   it("tracks and completes a single-segment lesson from its manifest window", () => {
     const onComplete = vi.fn();
     render(<LessonPlayer lessonId="1.1" onComplete={onComplete} />);

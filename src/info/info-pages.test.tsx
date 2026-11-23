@@ -26,16 +26,25 @@ describe("learner information pages", () => {
   });
 
   it("uses a compact registered identity and preserves all categories", () => {
-    render(<HelpPage initialIdentity={{ name: "Test Learner", email: "test@example.com" }} onBack={vi.fn()} />);
+    render(<HelpPage initialIdentity={{ name: "Test Learner", email: "test@example.com" }} onSubmitRequest={vi.fn()} onBack={vi.fn()} />);
     expect(screen.getByRole("heading", { name: "Bir sorun mu yaşıyorsun?" })).toBeInTheDocument();
     expect(screen.getByText("Test Learner")).toBeInTheDocument();
     expect(screen.getByText(/test@example.com/)).toBeInTheDocument();
     expect(screen.queryByLabelText("Ad Soyad")).not.toBeInTheDocument();
     expect(screen.queryByLabelText("E-posta")).not.toBeInTheDocument();
     for (const category of SUPPORT_CATEGORIES) expect(screen.getByRole("option", { name: category })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Destek talebi gönder" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Destek talebi gönder" })).toBeEnabled();
     expect(screen.queryByText(/E-posta uygulamasında hazırla/i)).not.toBeInTheDocument();
     expect(document.querySelector("a[href^='mailto:']")).toBeNull();
+  });
+
+  it("provides the approved email contact when no receiving form service exists", () => {
+    render(<HelpPage onBack={vi.fn()} />);
+    expect(screen.getByRole("link", { name: SUPPORT_EMAIL })).toHaveAttribute("href", `mailto:${SUPPORT_EMAIL}`);
+    expect(screen.getByRole("heading", { name: "Bize e-posta gönder." })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Destek talebi gönder" })).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Mesaj")).not.toBeInTheDocument();
+    expect(screen.queryByText(/başarıyla gönderildi/i)).not.toBeInTheDocument();
   });
 
   it("shows only missing identity fields and accessible validation", async () => {
