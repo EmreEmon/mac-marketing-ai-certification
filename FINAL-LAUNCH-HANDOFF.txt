@@ -3,9 +3,10 @@ MMA ACADEMY — FINAL LAUNCH HANDOFF
 
 Status
 The final-polish source and production artifacts have passed the local checks below.
-These new audit changes have not been deployed to Supabase or the current Netlify
-site. The earlier certificate-hold release remains the production baseline.
-Public launch still requires the web-team items below. This is not a guarantee
+Deployment status is recorded in the release evidence accompanying this handoff.
+The existing Netlify site is the release target until the web team selects and
+configures the final mmamea.org address. Public launch there still requires the
+web-team items below. This is not a guarantee
 that a website is free of all defects or security vulnerabilities.
 
 Publish only the production frontend directory (dist, or publish in the handoff).
