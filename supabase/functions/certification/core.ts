@@ -251,23 +251,32 @@ export type ZapierCertificateRequest = {
   course: { id: string; title: string };
 };
 
-export async function dispatchCertificateToZapier(
-  webhookUrl: string,
-  request: ZapierCertificateRequest,
-  fetcher: typeof fetch = fetch,
-  signal?: AbortSignal,
-) {
+export function validateCertificateWebhook(webhookUrl: string) {
   let url: URL;
   try {
     url = new URL(webhookUrl);
   } catch {
     throw new Error("zapier_webhook_invalid");
   }
-  if (url.protocol !== "https:" || url.hostname !== "hooks.zapier.com") {
+  if (
+    url.protocol !== "https:" || url.host !== "hooks.zapier.com" ||
+    url.username || url.password
+  ) {
     throw new Error("zapier_webhook_invalid");
   }
+  return url;
+}
+
+export async function dispatchCertificateToZapier(
+  webhookUrl: string,
+  request: ZapierCertificateRequest,
+  fetcher: typeof fetch = fetch,
+  signal?: AbortSignal,
+) {
+  const url = validateCertificateWebhook(webhookUrl);
   const response = await fetcher(url, {
     method: "POST",
+    redirect: "error",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({
       schemaVersion: 1,

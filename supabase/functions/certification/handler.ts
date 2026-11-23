@@ -8,7 +8,6 @@ import finalBankJson from "./_shared/final-question-bank.private.json" with {
 import {
   answerIsComplete,
   answerIsCorrect,
-  dispatchCertificateToZapier,
   finalBlueprint,
   normalizeAnswer,
   type PrivateQuestion,
@@ -17,10 +16,16 @@ import {
   weakAreas,
 } from "./core.ts";
 
-const COURSE_ID = "d31e2a90-b648-4c77-9a3b-04d8e6f12001";
+import {
+  type CertificateResult,
+  COURSE_ID,
+  isHeldCertificateCandidate,
+  issueCertificate,
+} from "./issuance.ts";
 const CORS = {
   "access-control-allow-origin": "*",
-  "access-control-allow-headers": "authorization, x-client-info, apikey, content-type",
+  "access-control-allow-headers":
+    "authorization, x-client-info, apikey, content-type",
   "access-control-allow-methods": "POST, OPTIONS",
 };
 const unitQuestions =
@@ -106,149 +111,72 @@ export function createCertificationHandler(deps = {
         return json(403, { error: "active_enrollment_required" });
       }
 
-      async function issueCertificate(retryFailed = true) {
-        const { data: claim, error: claimError } = await service.rpc(
-          "claim_certificate_issuance",
-          { p_user_id: user.id, p_retry_failed: retryFailed },
-        );
-        if (claimError) throw claimError;
-        if (!claim?.claimed) {
-          const eligibility = typeof claim?.eligible === "boolean"
-            ? claim
-            : (await userClient.rpc("get_certificate_eligibility")).data;
-          const certificate = claim?.status
-            ? {
-              status: claim.status,
-              provider_certificate_id: claim.providerCertificateId ?? null,
-              verification_url: claim.verificationUrl ?? null,
-              pdf_url: claim.pdfUrl ?? null,
-            }
-            : null;
-          return json(200, { eligibility, certificate });
-        }
-        const issuanceId = claim.issuanceId as string;
-        const claimToken = claim.claimToken as string;
-        const webhookUrl = deps.env("ZAPIER_CERTIFICATE_WEBHOOK_URL");
-        if (!webhookUrl) {
-          await service.from("certificate_issuances").update({
-            status: "failed",
-            claim_token: null,
-            last_error_code: "configuration_missing",
-            last_error_message: "Zapier certificate webhook is not configured.",
-          }).eq("id", issuanceId).eq("claim_token", claimToken);
-          return json(503, { error: "certificate_service_not_configured" });
-        }
-        const { data: profile } = await service.from("profiles").select(
-          "first_name,last_name",
-        ).eq("id", user.id).single();
-        const learnerName = profile
-          ? `${profile.first_name ?? ""} ${profile.last_name ?? ""}`.trim()
-          : "";
-        if (!profile || !user.email || !learnerName) {
-          await service.from("certificate_issuances").update({
-            status: "failed",
-            claim_token: null,
-            last_error_code: "learner_identity_incomplete",
-            last_error_message: "Certificate identity is incomplete.",
-          }).eq("id", issuanceId).eq("claim_token", claimToken);
-          return json(422, { error: "learner_identity_incomplete" });
-        }
-        const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), 12000);
-        try {
-          await dispatchCertificateToZapier(
-            webhookUrl,
-            {
-              issuanceId,
-              idempotencyKey: issuanceId,
-              learner: {
-                email: user.email,
-                name: learnerName,
-              },
-              course: {
-                id: COURSE_ID,
-                title: "Marketing AI Certification",
-              },
-            },
-            deps.fetch,
-            controller.signal,
-          );
-          const { data: stored, error } = await service.from(
-            "certificate_issuances",
-          ).update({
-            status: "queued",
-            claim_token: null,
-            last_error_code: null,
-            last_error_message: null,
-          }).eq("id", issuanceId).eq("claim_token", claimToken).select(
-            "status,provider_certificate_id,verification_url,pdf_url,image_url,issued_at",
-          ).single();
-          if (error) throw Object.assign(error, { ambiguous: true });
-          return json(200, {
-            eligibility: { eligible: true, reason: "eligible" },
-            certificate: stored,
-          });
-        } catch (error) {
-          const responseReceived = Boolean(
-            (error as { responseReceived?: boolean }).responseReceived,
-          );
-          const providerStatus = Number(
-            (error as { status?: number }).status ?? 0,
-          );
-          const status =
-            responseReceived && providerStatus > 0 && providerStatus < 500
-              ? "failed"
-              : "reconciliation_required";
-          const code = safeError(error).slice(0, 80);
-          await service.from("certificate_issuances").update({
-            status,
-            claim_token: null,
-            last_error_code: code,
-            last_error_message: status === "failed"
-              ? "Certificate issuance failed. Retry is available."
-              : "The provider result must be reconciled before retrying.",
-          }).eq("id", issuanceId).eq("claim_token", claimToken);
-          return json(200, {
-            eligibility: { eligible: true, reason: "eligible" },
-            certificate: { status, last_error_code: code },
-          });
-        } finally {
-          clearTimeout(timeout);
-        }
-      }
+      const issuanceEnabled = deps.env("CERTIFICATE_ISSUANCE_ENABLED") ===
+        "true";
 
-      async function automaticCertificate(passed: boolean) {
-        if (!passed) return null;
-        try {
-          const response = await issueCertificate(false);
-          const result = await response.json();
-          return result.certificate ??
-            {
-              status: "failed",
-              last_error_code: result.error ?? "issuance_unavailable",
-            };
-        } catch {
-          // A saved exam result remains valid even if issuance is unavailable.
-          return {
-            status: "reconciliation_required",
-            last_error_code: "issuance_unavailable",
-          };
-        }
-      }
-
-      if (action === "status") {
+      async function readCertificateStatus() {
         const { data: eligibility, error } = await userClient.rpc(
           "get_certificate_eligibility",
         );
         if (error) throw error;
-        const { data: certificate } = await service.from(
+        const { data: stored, error: statusError } = await service.from(
           "certificate_issuances",
         )
           .select(
             "status,provider_certificate_id,verification_url,pdf_url,image_url,issued_at,last_error_code",
           )
           .eq("user_id", user.id).eq("course_id", COURSE_ID).maybeSingle();
-        return json(200, { eligibility, certificate });
+        if (statusError) throw statusError;
+        const certificate = eligibility?.eligible === true &&
+            (!stored ||
+              (!issuanceEnabled && isHeldCertificateCandidate(stored)))
+          ? { status: "pending" }
+          : stored;
+        return { eligibility, certificate, issuanceEnabled };
+      }
+
+      async function requestCertificate(retryFailed: boolean) {
+        // A deliberate hold must leave no claim or webhook side effect.
+        if (!issuanceEnabled) {
+          return {
+            httpStatus: 200,
+            claimed: false,
+            body: await readCertificateStatus(),
+          };
+        }
+        return await issueCertificate({
+          service,
+          learner: user,
+          webhookUrl: deps.env("ZAPIER_CERTIFICATE_WEBHOOK_URL"),
+          claimMode: retryFailed ? "explicit" : "automatic",
+          fetcher: deps.fetch,
+        });
+      }
+
+      async function automaticCertificate(passed: boolean) {
+        if (!passed) return null;
+        try {
+          const { body }: CertificateResult = await requestCertificate(false);
+          if ("error" in body) {
+            return {
+              status: "failed",
+              last_error_code: body.error,
+            };
+          }
+          return body.certificate;
+        } catch {
+          // A saved exam result remains valid even if issuance is unavailable.
+          return issuanceEnabled
+            ? {
+              status: "reconciliation_required",
+              last_error_code: "issuance_unavailable",
+            }
+            : null;
+        }
+      }
+
+      if (action === "status") {
+        return json(200, await readCertificateStatus());
       }
 
       if (action === "record_lesson_completion") {
@@ -497,6 +425,7 @@ export function createCertificationHandler(deps = {
               : attempt.attempt_in_cycle === 2
               ? "remediation-required"
               : "failed",
+            issuanceEnabled,
             certificate: await automaticCertificate(attempt.passed === true),
           });
         }
@@ -544,6 +473,7 @@ export function createCertificationHandler(deps = {
             : canonical.attempt_in_cycle === 2
             ? "remediation-required"
             : "failed",
+          issuanceEnabled,
           certificate: await automaticCertificate(canonical.passed === true),
         });
       }
@@ -590,7 +520,10 @@ export function createCertificationHandler(deps = {
         return json(200, { recorded: true, lessonId });
       }
 
-      if (action === "issue") return await issueCertificate();
+      if (action === "issue") {
+        const { httpStatus, body } = await requestCertificate(true);
+        return json(httpStatus, { ...body, issuanceEnabled });
+      }
 
       return json(400, { error: "unknown_action" });
     } catch (error) {

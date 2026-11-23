@@ -3,7 +3,7 @@
 .qa-toolbar { display: flex; justify-content: space-between; gap: 24px; align-items: end; padding: 28px 0 10px; }
 .qa-toolbar h1, .qa-panel h2 { margin: 0; letter-spacing: -.03em; }
 .qa-toolbar p { margin: 5px 0 0; color: #646464; }
-.qa-eyebrow { color: #8a5a00 !important; font-size: 12px; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
+.qa-eyebrow { color: #8a5a00 !important; font-size: 12px; font-weight: 800; letter-spacing: .13em; text-transform: none; }
 .qa-nav { display: flex; gap: 8px; }
 .qa-nav button, .qa-nav select, .qa-check button { min-height: 40px; border: 1px solid #d2d2d2; border-radius: 9px; background: white; padding: 8px 12px; font: inherit; }
 .qa-nav button:disabled { opacity: .4; }

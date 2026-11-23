@@ -335,7 +335,7 @@ describe("application progression wiring", () => {
     vi.useFakeTimers();
     window.location.hash = "#/lesson/1.1";
     const first = render(<App />);
-    expect(screen.getByText("DERSE HAZIRLIK · 1 DAKİKADAN KISA")).toBeInTheDocument();
+    expect(screen.getByText("Derse hazırlık · 1 dakikadan kısa")).toBeInTheDocument();
     expect(screen.getByText(/kurumsal AI dönüşümünü tartışıyor/)).toBeInTheDocument();
     expect(MockYouTubePlayer.instances).toHaveLength(0);
     fireEvent.click(screen.getByRole("button", { name: "Videoya geç →" }));
@@ -347,7 +347,7 @@ describe("application progression wiring", () => {
     first.unmount();
 
     render(<App />);
-    expect(screen.queryByText("DERSE HAZIRLIK · 1 DAKİKADAN KISA")).not.toBeInTheDocument();
+    expect(screen.queryByText("Derse hazırlık · 1 dakikadan kısa")).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "← Derse hazırlık" }));
     expect(screen.getByRole("heading", { name: "Where Enterprise AI Transformation Begins" })).toBeInTheDocument();
     vi.useRealTimers();
@@ -357,12 +357,12 @@ describe("application progression wiring", () => {
   it("opens the compact curriculum navigation and closes it after a route change", async () => {
     window.location.hash = "#/unit/1";
     render(<App />);
-    const toggle = screen.getByRole("button", { name: /ÖĞRENME ROTAM/ });
+    const toggle = screen.getByRole("button", { name: /Öğrenme rotam/ });
     expect(toggle).toHaveAttribute("aria-expanded", "false");
     fireEvent.click(toggle);
     expect(toggle).toHaveAttribute("aria-expanded", "true");
     await navigate("/lesson/1.1");
-    expect(screen.getByRole("button", { name: /ÖĞRENME ROTAM/ })).toHaveAttribute("aria-expanded", "false");
+    expect(screen.getByRole("button", { name: /Öğrenme rotam/ })).toHaveAttribute("aria-expanded", "false");
   });
   it("keeps the active unit lessons in the left curriculum rail and removes the lesson sidebar", () => {
     window.location.hash = "#/lesson/1.1";
@@ -396,7 +396,7 @@ describe("application progression wiring", () => {
 
     await waitFor(() => expect(window.location.hash).toBe("#/lesson/1.1"));
     expect(JSON.parse(localStorage.getItem(UNIT_INTRODUCTIONS_KEY) || "[]")).toContain(1);
-    expect(screen.getByText("DERSE HAZIRLIK · 1 DAKİKADAN KISA")).toBeInTheDocument();
+    expect(screen.getByText("Derse hazırlık · 1 dakikadan kısa")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Ders 1\.1Where Enterprise AI Transformation Begins/ })).toHaveClass("is-active");
   });
 
@@ -410,12 +410,12 @@ describe("application progression wiring", () => {
   });
 
   it.each([
-    [1, "READINESS", "Hazır Ol"],
-    [2, "CREATIVITY", "Fark Yarat"],
-    [3, "EXPERIENCE", "Müşteriyi Tanı"],
-    [4, "GROWTH", "Büyümeyi Hızlandır"],
-    [5, "ALLIANCE", "Gücünü Birleştir"],
-    [6, "TRUST", "Güveni Kazan"],
+    [1, "Readiness", "Hazır Ol"],
+    [2, "Creativity", "Fark Yarat"],
+    [3, "Experience", "Müşteriyi Tanı"],
+    [4, "Growth", "Büyümeyi Hızlandır"],
+    [5, "Alliance", "Gücünü Birleştir"],
+    [6, "Trust", "Güveni Kazan"],
   ])("contains the Unit %i cover identity %s and action name", async (unit, identity, action) => {
     localStorage.setItem(GOD_MODE_KEY, "1");
     localStorage.setItem(UNIT_INTRODUCTIONS_KEY, JSON.stringify([1, 2, 3, 4, 5, 6].filter((value) => value !== unit)));
@@ -439,12 +439,13 @@ describe("application progression wiring", () => {
     window.location.hash = "#/completion";
     render(<App />);
 
-    expect(screen.getByRole("heading", { name: "Tebrikler, Test." })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Tebrikler, Test" })).toBeInTheDocument();
     expect(screen.getByLabelText("6 / 6")).toBeInTheDocument();
     expect(screen.getByLabelText("20 / 24")).toBeInTheDocument();
-    expect(screen.getByText("Yerel ilerleme tek başına sertifika düzenlemez.")).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: /Güvenilir kayıtlar kontrol ediliyor/ })).toBeInTheDocument();
-    expect(screen.getByText(/gerçek sertifika için ders ve değerlendirme kanıtlarının sunucuda doğrulanması gerekir/)).toBeInTheDocument();
+    expect(screen.getByText("Derslerin ve değerlendirme sonuçların doğrulanmalı.")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /Tamamlama kaydın kontrol ediliyor/ })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Sertifikan e-posta ile gönderilecek." })).not.toBeInTheDocument();
+    expect(screen.getByText(/Tamamladığın dersler ve değerlendirme sonuçların doğrulanıyor/)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /indir|download|sertifika oluştur/i })).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /doğrula|verification/i })).not.toBeInTheDocument();
   });
@@ -457,7 +458,7 @@ describe("application progression wiring", () => {
     firstRender.unmount();
 
     render(<App />);
-    expect(screen.getByRole("heading", { name: "Tebrikler, Test." })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Tebrikler, Test" })).toBeInTheDocument();
     expect(screen.getByLabelText("19 / 24")).toBeInTheDocument();
     expect(window.location.hash).toBe("#/completion");
   });
@@ -468,7 +469,7 @@ describe("application progression wiring", () => {
     render(<App />);
     fireEvent.click(screen.getAllByRole("button", { name: /Kaldığın yerden devam et/ })[0]);
     await waitFor(() => expect(window.location.hash).toBe("#/completion"));
-    expect(screen.getByRole("heading", { name: "Tebrikler, Test." })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Tebrikler, Test" })).toBeInTheDocument();
   });
 
   it("resumes the next incomplete lesson from the prominent landing action", async () => {

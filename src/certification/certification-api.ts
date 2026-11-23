@@ -12,13 +12,19 @@ export type TrustedEligibility = {
 };
 
 export type TrustedCertificate = {
-  status: "issuing" | "queued" | "issued" | "failed" | "reconciliation_required";
+  status: "pending" | "issuing" | "queued" | "issued" | "failed" | "reconciliation_required";
   provider_certificate_id?: string | null;
   verification_url?: string | null;
   pdf_url?: string | null;
   image_url?: string | null;
   issued_at?: string | null;
   last_error_code?: string | null;
+};
+
+export type TrustedCertificateStatus = {
+  eligibility: TrustedEligibility;
+  certificate: TrustedCertificate | null;
+  issuanceEnabled?: boolean;
 };
 
 const LEARNER_ERROR_MESSAGES: Record<string, string> = {
@@ -54,7 +60,7 @@ async function invoke<T>(action: string, payload: Record<string, unknown> = {}):
 }
 
 export const certificationApi = {
-  status: () => invoke<{ eligibility: TrustedEligibility; certificate: TrustedCertificate | null }>("status"),
+  status: () => invoke<TrustedCertificateStatus>("status"),
   recordLessonCompletion: (lessonId: string) => invoke<{ lessonId: string; completedAt: string }>("record_lesson_completion", { lessonId }),
   startUnit: (unit: number) => invoke<{ attemptId: string; unit: number; questionIds: string[]; optionOrder: Record<string, StableOptionId[]>; startedAt: string; attemptNumber: number }>("start_unit", { unit }),
   checkUnitAnswer: (attemptId: string, questionId: string, answer: StableOptionId[]) => invoke<{ correct: boolean; correctOptionIds: StableOptionId[] }>("check_unit_answer", { attemptId, questionId, answer }),
@@ -62,7 +68,7 @@ export const certificationApi = {
   startFinal: () => invoke<{ attemptId: string; cycle: number; attemptInCycle: number; questionIds: string[]; optionOrder: Record<string, StableOptionId[]>; startedAt: string }>("start_final"),
   submitFinal: (attemptId: string, answers: Record<string, StableOptionId[]>) => invoke<{ score: number; passed: boolean; weakAreas: FinalWeakArea[]; status: "passed" | "failed" | "remediation-required" }>("submit_final", { attemptId, answers }),
   recordRemediationVisit: (lessonId: string) => invoke<{ recorded: boolean }>("record_remediation_visit", { lessonId }),
-  issue: () => invoke<{ eligibility: TrustedEligibility; certificate: TrustedCertificate | null }>("issue"),
+  issue: () => invoke<TrustedCertificateStatus>("issue"),
 };
 
 export type CertificationApi = typeof certificationApi;

@@ -37,9 +37,13 @@ INSERT INTO public.learner_assessment_attempts(user_id,course_id,assessment_kind
 VALUES ('40000000-0000-0000-0000-000000000001','d31e2a90-b648-4c77-9a3b-04d8e6f12001','final',1,1,1,'submitted',ARRAY(SELECT 'f'||n FROM generate_series(1,24)n),'{}','{}',18,24,18,true,now());
 """
     sql(fixture)
-    def race(retry):
+    def race(retry=False, *, held=False):
         # Each session holds a won row lock for 250ms, forcing real overlap.
-        query=f"BEGIN; SET LOCAL ROLE service_role; SELECT public.claim_certificate_issuance('40000000-0000-0000-0000-000000000001', {str(retry).lower()})->>'claimed'; SELECT pg_sleep(0.25); COMMIT;"
+        user_id = "40000000-0000-0000-0000-000000000001"
+        claim = f"public.claim_held_certificate_issuance('{user_id}')" if held else (
+            f"public.claim_certificate_issuance('{user_id}', {str(retry).lower()})"
+        )
+        query=f"BEGIN; SET LOCAL ROLE service_role; SELECT {claim}->>'claimed'; SELECT pg_sleep(0.25); COMMIT;"
         with concurrent.futures.ThreadPoolExecutor(max_workers=12) as pool: values=list(pool.map(lambda _:sql(query).strip(),range(12)))
         return values.count('true'),values.count('false')
     assert race(False)==(1,11), 'initial claim race must have exactly one winner'
@@ -52,6 +56,14 @@ VALUES ('40000000-0000-0000-0000-000000000001','d31e2a90-b648-4c77-9a3b-04d8e6f1
     assert race(True)==(0,12), 'ambiguous requests must not retry'
     assert sql('SELECT count(*)||\':\'||max(issue_attempts) FROM public.certificate_issuances;').strip()=='1:2'
     print('PASS reconciliation blocked; one issuance row, two claim attempts',flush=True)
+    assert race(held=True)==(0,12), 'held release must not retry ambiguous dispatch'
+    sql("UPDATE public.certificate_issuances SET status='failed', last_error_code='zapier_webhook_rejected', claim_token=NULL;")
+    assert race(held=True)==(0,12), 'held release must not retry another failure'
+    sql("UPDATE public.certificate_issuances SET last_error_code='configuration_missing';")
+    assert race(held=True)==(1,11), 'held release must have exactly one winner for a missing webhook'
+    sql("UPDATE public.certificate_issuances SET status='queued', claim_token=NULL;")
+    assert race(held=True)==(0,12), 'held release must not retry queued rows'
+    print('PASS held-release concurrency: 12 concurrent sessions, one missing-webhook claim, zero for queued/ambiguous/other failed rows',flush=True)
     print('Local evidence directory:',base)
 finally:
     if started: call('pg_ctl','-D',str(base/'data'),'-m','fast','-w','stop')

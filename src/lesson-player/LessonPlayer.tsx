@@ -370,7 +370,7 @@ export default function LessonPlayer({
           </span>
         </header>
 
-        <div className={`video-frame ${complete || bridgeTo !== null ? "has-overlay" : ""}`}>
+        <div className={`video-frame ${complete || bridgeTo !== null ? "has-overlay" : ""} ${complete ? "has-completion" : ""}`}>
           <div ref={mountRef} className="youtube-mount" aria-label={`${lesson.title} videosu`} />
           {bridgeTo !== null && (
             <div className="overlay bridge-overlay" role="dialog" aria-labelledby="bridge-title">
@@ -387,12 +387,15 @@ export default function LessonPlayer({
           {complete && (
             <div className="overlay completion" role="status" aria-live="polite">
               <div className="completion-content">
-                <span className="check" aria-hidden="true">✓</span>
-                <h2 ref={completionHeadingRef} tabIndex={-1}>Ders tamamlandı</h2>
+                <div className="completion-topline">
+                  <span className="completion-step"><span className="check" aria-hidden="true">✓</span>Bir adım daha</span>
+                  <span className="completion-lesson">Ders {lesson.id}</span>
+                </div>
+                <h2 ref={completionHeadingRef} tabIndex={-1}>Ders <mark>tamamlandı</mark></h2>
                 <p>Bu dersi tamamladınız.</p>
-                <div className="completion-actions">
+                <div className="lesson-completion-actions">
                   <button type="button" onClick={replayLesson} disabled={!ready}>Tekrar izle</button>
-                  {onNext && <button type="button" className="secondary" onClick={onNext}>{nextLabel}</button>}
+                  {onNext && <button type="button" className="secondary" onClick={onNext}>{nextLabel}<span aria-hidden="true">↗</span></button>}
                 </div>
               </div>
             </div>

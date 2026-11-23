@@ -178,7 +178,7 @@ export default function DevTools({
 
   return (
     <details className={`dev-tools ${godMode ? "is-active" : ""}`}>
-      <summary><span>INTERNAL QA</span><b>{godMode ? "GOD ON" : "GOD OFF"}</b></summary>
+      <summary><span>Internal QA</span><b>{godMode ? "God on" : "God off"}</b></summary>
       <div className="dev-tools-panel">
         <div className="dev-tools-heading"><strong>God Mode</strong><small>Disposable test state</small></div>
         <button className="dev-god-toggle" type="button" onClick={toggleGodMode} aria-pressed={godMode}>

@@ -21,7 +21,7 @@ describe("trusted certificate completion state", () => {
     const certification = api({ status: vi.fn(() => new Promise<{ eligibility: TrustedEligibility; certificate: null }>(() => undefined)) });
     render(<CompletionPage {...props} certification={certification} />);
     expect(screen.getByText("Doğrulanıyor")).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: /Güvenilir kayıtlar kontrol ediliyor/ })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /Tamamlama kaydın kontrol ediliyor/ })).toBeInTheDocument();
   });
 
   it("does not dispatch from browser eligibility or page mounting", async () => {
@@ -55,9 +55,57 @@ describe("trusted certificate completion state", () => {
     expect(certification.issue).not.toHaveBeenCalled();
   });
 
+  it("restores held completion after a refresh and explains later email delivery without dispatching", async () => {
+    const certification = api({ status: vi.fn().mockResolvedValue({ eligibility: eligible, certificate: { status: "pending", pdf_url: "https://example.com/unreleased.pdf" }, issuanceEnabled: false }) });
+    const firstVisit = render(<CompletionPage {...props} certification={certification} />);
+    expect(await screen.findByRole("heading", { name: "Sertifikan e-posta ile gönderilecek." })).toBeInTheDocument();
+    expect(screen.getByText(/Başarılı tamamlama kaydın saklandı/)).toHaveTextContent("Yeniden başvurmana veya değerlendirmeleri tekrarlamana gerek yok.");
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /PDF|Sertifikayı doğrula/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Yeniden dene|Sertifikamı hazırla/ })).not.toBeInTheDocument();
+    firstVisit.unmount();
+
+    render(<CompletionPage {...props} certification={certification} />);
+    expect(await screen.findByRole("heading", { name: "Sertifikan e-posta ile gönderilecek." })).toBeInTheDocument();
+    expect(certification.status).toHaveBeenCalledTimes(2);
+    expect(certification.issue).not.toHaveBeenCalled();
+  });
+
+  it("shows issued links when a held learner returns after release", async () => {
+    const certification = api({ status: vi.fn()
+      .mockResolvedValueOnce({ eligibility: eligible, certificate: { status: "pending" }, issuanceEnabled: false })
+      .mockResolvedValueOnce({ eligibility: { ...eligible, reason: "certificate_already_issued" }, certificate: { status: "issued", verification_url: "https://verify.example/cert-1", pdf_url: "https://verify.example/cert-1.pdf" }, issuanceEnabled: true }) });
+    const firstVisit = render(<CompletionPage {...props} certification={certification} />);
+    await screen.findByRole("heading", { name: "Sertifikan e-posta ile gönderilecek." });
+    firstVisit.unmount();
+
+    render(<CompletionPage {...props} certification={certification} />);
+    expect(await screen.findByRole("link", { name: "PDF’i aç" })).toHaveAttribute("href", "https://verify.example/cert-1.pdf");
+    expect(screen.getByRole("link", { name: "Sertifikayı doğrula →" })).toHaveAttribute("href", "https://verify.example/cert-1");
+    expect(screen.queryByRole("heading", { name: "Sertifikan e-posta ile gönderilecek." })).not.toBeInTheDocument();
+    expect(certification.issue).not.toHaveBeenCalled();
+  });
+
+  it.each([false, undefined])("does not offer retry unless issuance is explicitly enabled (flag: %s)", async (issuanceEnabled) => {
+    const certification = api({ status: vi.fn().mockResolvedValue({ eligibility: eligible, certificate: { status: "failed" }, issuanceEnabled }) });
+    render(<CompletionPage {...props} certification={certification} />);
+    expect(await screen.findByRole("heading", { name: "Sertifikan şu anda hazırlanamadı." })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Yeniden dene" })).not.toBeInTheDocument();
+    expect(screen.queryByText(/hazırlamak için yeniden deneyebilirsin/)).not.toBeInTheDocument();
+    expect(certification.issue).not.toHaveBeenCalled();
+  });
+
+  it("keeps a failed status check distinct from a confirmed certificate hold", async () => {
+    const certification = api({ status: vi.fn().mockRejectedValue(new Error("network failure")) });
+    render(<CompletionPage {...props} certification={certification} />);
+    expect(await screen.findByRole("alert")).toHaveTextContent("Sertifika durumun şu anda görüntülenemiyor");
+    expect(screen.queryByRole("heading", { name: "Sertifikan e-posta ile gönderilecek." })).not.toBeInTheDocument();
+    expect(certification.issue).not.toHaveBeenCalled();
+  });
+
   it("keeps a failed issuance retryable", async () => {
     const issue = vi.fn().mockRejectedValueOnce(new Error("provider failure")).mockResolvedValueOnce({ eligibility: eligible, certificate: { status: "issued", provider_certificate_id: "cert-2", verification_url: "https://verify.example/cert-2" } });
-    const certification = api({ issue, status: vi.fn().mockResolvedValue({ eligibility: eligible, certificate: { status: "failed" } }) });
+    const certification = api({ issue, status: vi.fn().mockResolvedValue({ eligibility: eligible, certificate: { status: "failed" }, issuanceEnabled: true }) });
     render(<CompletionPage {...props} certification={certification} />);
     await userEvent.click(await screen.findByRole("button", { name: "Yeniden dene" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("Sertifika düzenlenemedi");

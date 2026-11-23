@@ -1,4 +1,5 @@
 import { createCertificationHandler } from "./handler.ts";
+import { releaseHeldCertificates } from "../../../tools/release_held_certificates.ts";
 import bank from "./_shared/final-question-bank.private.json" with {
   type: "json",
 };
@@ -26,6 +27,8 @@ function harness(
     unauthenticated?: boolean;
     unenrolled?: boolean;
     saveError?: boolean;
+    enabled?: string | null;
+    existingCertificate?: Row;
   } = {},
 ) {
   let attempt: Row = {
@@ -40,7 +43,8 @@ function harness(
     passed: options.passed ?? true,
     weak_areas: [],
   };
-  let issuance: Row | null = null;
+  let issuance: Row | null = options.existingCertificate ?? null;
+  let enabled = options.enabled === undefined ? "true" : options.enabled;
   let posts = 0;
   const retries: boolean[] = [];
   class Query {
@@ -122,8 +126,13 @@ function harness(
     },
     from: (table: string) => new Query(table),
     rpc: async (name: string, args: Row = {}) => {
-      if (name === "get_certificate_eligibility") {
-        return { data: { eligible: attempt.passed } };
+      if (
+        name === "get_certificate_eligibility" ||
+        name === "get_certificate_eligibility_for_user"
+      ) {
+        return {
+          data: { eligible: attempt.status === "submitted" && attempt.passed },
+        };
       }
       if (name !== "claim_certificate_issuance") throw new Error(name);
       retries.push(args.p_retry_failed);
@@ -149,7 +158,9 @@ function harness(
       },
     })) as any,
     env: (key: string) =>
-      key === "ZAPIER_CERTIFICATE_WEBHOOK_URL"
+      key === "CERTIFICATE_ISSUANCE_ENABLED"
+        ? enabled ?? undefined
+        : key === "ZAPIER_CERTIFICATE_WEBHOOK_URL"
         ? options.missingConfig
           ? undefined
           : "https://hooks.zapier.com/hooks/catch/test/test/"
@@ -185,6 +196,10 @@ function harness(
       );
       return { status: response.status, body: await response.json() };
     },
+    setEnabled: (value: string | null) => {
+      enabled = value;
+    },
+    attempt: () => attempt,
     posts: () => posts,
     retries,
     issuance: () => issuance,
@@ -233,6 +248,18 @@ Deno.test("webhook failure preserves pass and is not automatically retried", asy
     equal(h.posts(), 1);
   }
 });
+Deno.test("a webhook 408 requires reconciliation and cannot be retried by a learner", async () => {
+  const h = harness({ webhookStatus: 408 });
+  const result = await h.submit();
+  equal(result.body.passed, true);
+  equal(result.body.certificate.status, "reconciliation_required");
+  equal(
+    (await h.submit({ action: "issue" })).body.certificate.status,
+    "reconciliation_required",
+  );
+  equal(h.posts(), 1);
+});
+
 Deno.test("missing webhook preserves pass without network calls", async () => {
   const h = harness({ missingConfig: true });
   equal((await h.submit()).body.passed, true);
@@ -261,16 +288,251 @@ Deno.test("claim identity comes from verified auth, ignoring browser-supplied id
 
 Deno.test("browser SDK preflight allows its client-info header without authentication", async () => {
   const handler = createCertificationHandler();
-  const response = await handler(new Request("https://example.invalid", {
-    method: "OPTIONS",
-    headers: {
-      origin: "https://marketing-ai-certification.netlify.app",
-      "access-control-request-method": "POST",
-      "access-control-request-headers": "authorization,x-client-info,apikey,content-type",
-    },
-  }));
+  const response = await handler(
+    new Request("https://example.invalid", {
+      method: "OPTIONS",
+      headers: {
+        origin: "https://marketing-ai-certification.netlify.app",
+        "access-control-request-method": "POST",
+        "access-control-request-headers":
+          "authorization,x-client-info,apikey,content-type",
+      },
+    }),
+  );
   equal(response.status, 200);
-  const allowed = response.headers.get("access-control-allow-headers")!.split(",").map(s => s.trim());
-  equal(["authorization", "x-client-info", "apikey", "content-type"].every(h => allowed.includes(h)), true);
+  const allowed = response.headers.get("access-control-allow-headers")!.split(
+    ",",
+  ).map((s) => s.trim());
+  equal(
+    ["authorization", "x-client-info", "apikey", "content-type"].every((h) =>
+      allowed.includes(h)
+    ),
+    true,
+  );
   equal(response.headers.get("access-control-allow-methods"), "POST, OPTIONS");
+});
+
+Deno.test("held final saves the pass and reports pending with or without a configured webhook", async () => {
+  for (const missingConfig of [true, false]) {
+    const h = harness({ enabled: null, missingConfig });
+    const result = await h.submit();
+    equal(result.status, 200);
+    equal(result.body.passed, true);
+    equal(result.body.score, 24);
+    equal(result.body.issuanceEnabled, false);
+    equal(result.body.certificate, { status: "pending" });
+    equal(h.attempt().status, "submitted");
+    equal(h.attempt().passed, true);
+    equal(typeof h.attempt().submitted_at, "string");
+    equal(h.issuance(), null);
+    equal(h.retries, []);
+    equal(h.posts(), 0);
+  }
+});
+
+Deno.test("held status and the explicit issue action reflect trusted eligibility without a claim", async () => {
+  const h = harness({ enabled: "TRUE" });
+  equal((await h.submit({ action: "status" })).body.certificate, null);
+  equal((await h.submit({ action: "issue" })).body.certificate, null);
+
+  await h.submit();
+  for (const action of ["status", "issue"]) {
+    const result = await h.submit({ action });
+    equal(result.status, 200);
+    equal(result.body.eligibility.eligible, true);
+    equal(result.body.certificate, { status: "pending" });
+    equal(result.body.issuanceEnabled, false);
+  }
+  equal(h.issuance(), null);
+  equal(h.retries, []);
+  equal(h.posts(), 0);
+});
+
+Deno.test("hold preserves existing dispatch outcomes and shows prior missing-webhook failures as pending", async () => {
+  for (
+    const certificate of [
+      { status: "issuing" },
+      { status: "queued" },
+      {
+        status: "issued",
+        pdf_url: "https://certificates.example.invalid/file.pdf",
+      },
+      { status: "reconciliation_required" },
+      { status: "failed", last_error_code: "zapier_webhook_rejected" },
+      { status: "failed", last_error_code: "configuration_missing" },
+    ]
+  ) {
+    const h = harness({
+      status: "submitted",
+      enabled: "false",
+      existingCertificate: certificate,
+    });
+    const visible = certificate.last_error_code === "configuration_missing"
+      ? { status: "pending" }
+      : certificate;
+    equal((await h.submit()).body.certificate, visible);
+    equal((await h.submit({ action: "status" })).body.certificate, visible);
+    equal((await h.submit({ action: "issue" })).body.certificate, visible);
+    equal(h.issuance(), certificate);
+    equal(h.retries, []);
+    equal(h.posts(), 0);
+  }
+});
+
+Deno.test("enabling resumes issuance for a saved pass and only one webhook is accepted", async () => {
+  const h = harness({ enabled: null });
+  equal((await h.submit()).body.certificate.status, "pending");
+  h.setEnabled("true");
+  const pending = await h.submit({ action: "status" });
+  equal(pending.body.issuanceEnabled, true);
+  equal(pending.body.certificate.status, "pending");
+  equal(h.posts(), 0);
+  const results = await Promise.all([h.submit(), h.submit()]);
+  equal(results.map((result) => result.body.passed), [true, true]);
+  equal(
+    (await h.submit({ action: "status" })).body.certificate.status,
+    "queued",
+  );
+  equal((await h.submit({ action: "issue" })).body.issuanceEnabled, true);
+  equal(h.posts(), 1);
+});
+
+Deno.test("held cohort dry-run is read-only and execution only claims known unsent learners", async () => {
+  const stored = new Map<string, Row>([
+    ["ambiguous", { status: "reconciliation_required" }],
+    ["failed", {
+      status: "failed",
+      last_error_code: "zapier_webhook_rejected",
+    }],
+    ["legacy", { status: "failed", last_error_code: "configuration_missing" }],
+    ["queued", { status: "queued" }],
+  ]);
+  const roster = [
+    "ambiguous",
+    "failed",
+    "ineligible",
+    "legacy",
+    "new",
+    "queued",
+  ];
+  const claimed: string[] = [];
+  let outbound = 0;
+  let authLookups = 0;
+  let profileLookup: "healthy" | "unavailable" | "incomplete" = "healthy";
+
+  class Query {
+    patch?: Row;
+    filters: Row = {};
+    constructor(readonly table: string) {}
+    select() {
+      return this;
+    }
+    eq(key: string, value: unknown) {
+      this.filters[key] = value;
+      return this;
+    }
+    order() {
+      return this;
+    }
+    limit() {
+      return Promise.resolve({ data: roster.map((user_id) => ({ user_id })) });
+    }
+    update(patch: Row) {
+      this.patch = patch;
+      return this;
+    }
+    maybeSingle() {
+      if (this.table === "profiles") {
+        if (profileLookup === "unavailable") {
+          return Promise.resolve({
+            data: null,
+            error: new Error("unavailable"),
+          });
+        }
+        return Promise.resolve({
+          data: profileLookup === "incomplete"
+            ? { first_name: " ", last_name: "" }
+            : { first_name: "Test", last_name: "Learner" },
+        });
+      }
+      return Promise.resolve({
+        data: stored.get(this.filters.user_id) ?? null,
+      });
+    }
+    single() {
+      const entry = [...stored].find(([, row]) => row.id === this.filters.id);
+      if (!entry || !this.patch) throw new Error("Unexpected issuance write");
+      const [userId, current] = entry;
+      equal(current.claim_token, this.filters.claim_token);
+      const updated = { ...current, ...this.patch };
+      stored.set(userId, updated);
+      return Promise.resolve({ data: updated });
+    }
+  }
+
+  const service = {
+    from: (table: string) => new Query(table),
+    auth: {
+      admin: {
+        getUserById: (userId: string) => {
+          authLookups++;
+          return Promise.resolve({
+            data: { user: { id: userId, email: "learner@example.invalid" } },
+          });
+        },
+      },
+    },
+    rpc: (name: string, { p_user_id: userId }: Row) => {
+      if (name === "get_certificate_eligibility_for_user") {
+        return Promise.resolve({ data: { eligible: userId !== "ineligible" } });
+      }
+      equal(name, "claim_held_certificate_issuance");
+      claimed.push(userId);
+      stored.set(userId, {
+        id: userId,
+        claim_token: "token",
+        status: "issuing",
+      });
+      return Promise.resolve({
+        data: { claimed: true, issuanceId: userId, claimToken: "token" },
+      });
+    },
+  } as any;
+  const fetcher = (() => {
+    outbound++;
+    return Promise.resolve(new Response("accepted"));
+  }) as typeof fetch;
+
+  const preview = await releaseHeldCertificates({ service, fetcher });
+  equal(preview, { candidates: 2, queued: 0, skipped: 4, stopped: false });
+  equal(claimed, []);
+  equal(outbound, 0);
+  equal(authLookups, 0);
+
+  const settings = {
+    service,
+    fetcher,
+    webhookUrl: "https://hooks.zapier.com/hooks/catch/test/test/",
+  };
+  for (const failure of ["unavailable", "incomplete"] as const) {
+    profileLookup = failure;
+    const blocked = await releaseHeldCertificates(settings);
+    equal(blocked, { candidates: 1, queued: 0, skipped: 3, stopped: true });
+    equal(claimed, []);
+    equal(outbound, 0);
+    equal(stored.get("legacy"), {
+      status: "failed",
+      last_error_code: "configuration_missing",
+    });
+  }
+  profileLookup = "healthy";
+  const result = await releaseHeldCertificates(settings);
+  equal(result, { candidates: 2, queued: 2, skipped: 4, stopped: false });
+  equal(claimed, ["legacy", "new"]);
+  equal(outbound, 2);
+  equal(authLookups, 4);
+
+  const rescan = await releaseHeldCertificates(settings);
+  equal(rescan, { candidates: 0, queued: 0, skipped: 6, stopped: false });
+  equal(outbound, 2);
 });

@@ -1,7 +1,7 @@
 BEGIN;
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET LOCAL search_path = public, extensions;
-SELECT plan(39);
+SELECT plan(51);
 
 SELECT has_table('public', 'learner_assessment_attempts', 'trusted assessment attempts exist');
 SELECT has_table('public', 'learner_final_remediation_visits', 'trusted remediation visits exist');
@@ -115,6 +115,39 @@ RESET ROLE;
 SET LOCAL ROLE service_role;
 SELECT is(public.claim_certificate_issuance('30000000-0000-0000-0000-000000000003', false)->>'reason', 'not_enrolled', 'service claims still enforce learner eligibility');
 SELECT throws_ok($$SELECT public.claim_certificate_issuance(NULL, false)$$, '42501', NULL, 'service claim requires a learner identity');
+RESET ROLE;
+SELECT has_function('public', 'claim_held_certificate_issuance', ARRAY['uuid'], 'held-release claim RPC exists');
+SELECT ok(pg_catalog.has_function_privilege('service_role', 'public.claim_held_certificate_issuance(uuid)', 'EXECUTE'), 'service role can execute the held-release claim');
+SET LOCAL ROLE anon;
+SELECT throws_ok($$SELECT public.claim_held_certificate_issuance('30000000-0000-0000-0000-000000000001')$$, '42501', NULL, 'anonymous held-release claim is denied');
+RESET ROLE;
+SET LOCAL ROLE authenticated;
+SELECT throws_ok($$SELECT public.claim_held_certificate_issuance('30000000-0000-0000-0000-000000000001')$$, '42501', NULL, 'learner held-release claim is denied');
+RESET ROLE;
+SET LOCAL ROLE service_role;
+SELECT is(public.claim_held_certificate_issuance('30000000-0000-0000-0000-000000000003')->>'reason', 'not_enrolled', 'held release still requires trusted eligibility');
+SELECT is(public.claim_held_certificate_issuance('30000000-0000-0000-0000-000000000001')->>'claimed', 'false', 'held release cannot retry ambiguous delivery');
+RESET ROLE;
+UPDATE public.certificate_issuances SET status='queued'
+WHERE user_id='30000000-0000-0000-0000-000000000001';
+SET LOCAL ROLE service_role;
+SELECT is(public.claim_held_certificate_issuance('30000000-0000-0000-0000-000000000001')->>'claimed', 'false', 'held release cannot retry a queued issuance');
+RESET ROLE;
+UPDATE public.certificate_issuances SET status='failed', last_error_code='zapier_webhook_rejected'
+WHERE user_id='30000000-0000-0000-0000-000000000001';
+SET LOCAL ROLE service_role;
+SELECT is(public.claim_held_certificate_issuance('30000000-0000-0000-0000-000000000001')->>'claimed', 'false', 'held release does not retry a webhook rejection');
+RESET ROLE;
+UPDATE public.certificate_issuances SET last_error_code='configuration_missing'
+WHERE user_id='30000000-0000-0000-0000-000000000001';
+SET LOCAL ROLE service_role;
+SELECT is(public.claim_held_certificate_issuance('30000000-0000-0000-0000-000000000001')->>'claimed', 'true', 'held release retries a prior missing-webhook failure');
+SELECT is(public.claim_held_certificate_issuance('30000000-0000-0000-0000-000000000001')->>'claimed', 'false', 'held release cannot claim the same issuance twice');
+RESET ROLE;
+SELECT is((SELECT issue_attempts FROM public.certificate_issuances WHERE user_id='30000000-0000-0000-0000-000000000001'), 3, 'held retry uses the existing atomic claim and keeps the attempt history');
+DELETE FROM public.certificate_issuances WHERE user_id='30000000-0000-0000-0000-000000000001';
+SET LOCAL ROLE service_role;
+SELECT is(public.claim_held_certificate_issuance('30000000-0000-0000-0000-000000000001')->>'claimed', 'true', 'held release can claim an eligible learner without an issuance row');
 RESET ROLE;
 SELECT * FROM finish();
 ROLLBACK;

@@ -147,7 +147,7 @@ export default function AuthEntry({ initialMode = 'login' }: { initialMode?: Mod
   const title = mode === 'signup' ? 'Hesabını oluştur' : mode === 'forgot' ? 'Parolanı sıfırla' : 'Programa giriş'
   return <AuthLayout>
     <section className="auth-card auth-entry" aria-labelledby="auth-entry-title">
-      <span className="entry-eyebrow">MARKETING AI CERTIFICATION</span>
+      <span className="entry-eyebrow">Marketing AI Certification</span>
       <h1 id="auth-entry-title">{title}</h1>
       {auth.isLoading ? <p role="status">{auth.callbackStatus === 'pending' ? 'Giriş bağlantınız doğrulanıyor…' : auth.recoveryStatus === 'pending' ? 'Oturumunuz kapatılıyor…' : 'Oturumunuz yükleniyor…'}</p>
         : auth.error ? <><p className="form-error" role="alert">{auth.error}</p><button className="entry-primary" type="button" disabled={auth.recoveryStatus === 'pending'} onClick={auth.restartAuthentication}>{auth.recoveryStatus === 'blocked' ? 'Oturum temizliğini yeniden dene' : 'Giriş işlemini yeniden başlat'}</button></>
