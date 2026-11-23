@@ -442,9 +442,10 @@ describe("application progression wiring", () => {
     expect(screen.getByRole("heading", { name: "Tebrikler, Test" })).toBeInTheDocument();
     expect(screen.getByLabelText("6 / 6")).toBeInTheDocument();
     expect(screen.getByLabelText("20 / 24")).toBeInTheDocument();
-    expect(screen.getByText("Yerel ilerleme tek başına sertifika düzenlemez.")).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: /Güvenilir kayıtlar kontrol ediliyor/ })).toBeInTheDocument();
-    expect(screen.getByText(/gerçek sertifika için ders ve değerlendirme kanıtlarının sunucuda doğrulanması gerekir/)).toBeInTheDocument();
+    expect(screen.getByText("Derslerin ve değerlendirme sonuçların doğrulanmalı.")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /Tamamlama kaydın kontrol ediliyor/ })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Sertifikan e-posta ile gönderilecek." })).not.toBeInTheDocument();
+    expect(screen.getByText(/Tamamladığın dersler ve değerlendirme sonuçların doğrulanıyor/)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /indir|download|sertifika oluştur/i })).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /doğrula|verification/i })).not.toBeInTheDocument();
   });

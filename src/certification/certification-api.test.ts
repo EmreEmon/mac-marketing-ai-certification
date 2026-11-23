@@ -13,6 +13,16 @@ beforeEach(() => {
 });
 
 describe("certification API learner errors", () => {
+  it("preserves a server-confirmed hold for status and explicit requests", async () => {
+    const result = { eligibility: { eligible: true }, certificate: { status: "pending" }, issuanceEnabled: false };
+    invokeMock.mockResolvedValue({ data: result, error: null });
+
+    expect(await certificationApi.status()).toEqual(result);
+    expect(await certificationApi.issue()).toEqual(result);
+    expect(invokeMock).toHaveBeenNthCalledWith(1, "certification", { body: { action: "status" } });
+    expect(invokeMock).toHaveBeenNthCalledWith(2, "certification", { body: { action: "issue" } });
+  });
+
   it("turns expected server codes into useful Turkish guidance", () => {
     expect(learnerMessageForCertificationError("unit_lessons_incomplete"))
       .toBe("Bu değerlendirmeye başlamadan önce ünitedeki dersleri tamamla.");

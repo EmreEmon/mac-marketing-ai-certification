@@ -47,6 +47,14 @@ The browser requires only:
 
 The Zapier Catch Hook URL belongs in Supabase Function secrets, never `.env.local` or any `VITE_*` variable. See `supabase/functions/README.md` for the exact secret name and controlled-test guidance.
 
+### Launch with certificates held
+
+Certificate delivery is held by default. Leave the server-only `CERTIFICATE_ISSUANCE_ENABLED` secret unset or set it to `false` while the certificate design is being finalized. Only the exact value `true` enables dispatch. This setting belongs to the Supabase certification function; it is not a browser or Netlify build variable.
+
+During the hold, lessons and assessments continue normally. Verified passing results remain in Supabase, and eligible learners see **“Sertifikan e-posta ile gönderilecek.”** Their certificate will be emailed to their registered address once available, with no new application or assessment required. The hold blocks both automatic issuance and learner retries before a certificate is claimed or a webhook is called. Refreshing the completion page derives its pending state from saved eligibility. Existing issued certificates and requests already sent retain their real status.
+
+Deploy the updated certification function alongside the production frontend before launch. After the final design and delivery email have been verified, use the dry-run-first release procedure in [CERTOPUS-INTEGRATION-RUNBOOK.md](CERTOPUS-INTEGRATION-RUNBOOK.md) to process eligible learners who completed during the hold. Merely enabling issuance does not backfill earlier completions. The release procedure uses the existing atomic issuance protection; accepted requests remain `queued` until their provider result is reconciled.
+
 Useful checks:
 
 ```bash

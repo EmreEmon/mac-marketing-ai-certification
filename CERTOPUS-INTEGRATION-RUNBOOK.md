@@ -35,7 +35,7 @@ npx supabase db reset
 npx supabase test db
 ```
 
-Run the complete migration chain, including `20260930010000_service_only_certificate_claim.sql`, and the 39-assertion trusted-evidence suite. Also test concurrent claims on real PostgreSQL; mocked concurrency tests are insufficient.
+Run the complete migration chain, including `20260930010000_service_only_certificate_claim.sql` and `20261123010000_claim_held_certificate_issuance.sql`, and the 51-assertion trusted-evidence suite. Also test concurrent claims on real PostgreSQL; mocked concurrency tests are insufficient.
 
 Then confirm the isolated project reference before running:
 
@@ -60,7 +60,7 @@ Do not create a `VITE_` variable for this URL. The browser must never receive it
 
 ## 5. Capture and map a safe sample
 
-The handoff records a synthetic trigger sample and dynamic name/email mappings already saved. Preserve those mappings. For an explicitly authorized delivery test, submit an eligible test learner’s final exam: a persisted pass automatically dispatches once. The completion page offers a retry only for a confirmed `failed` request. A real Certopus action test can consume a credit and create/publish/email a credential; obtain the exact recipient and approval first. Zapier should receive:
+The handoff records a synthetic trigger sample and dynamic name/email mappings already saved. Preserve those mappings. For an explicitly authorized delivery test, submit an eligible test learner’s final exam: a persisted pass automatically dispatches once while issuance is enabled. The completion page offers a retry only for a confirmed `failed` request. A real Certopus action test can consume a credit and create/publish/email a credential; obtain the exact recipient and approval first. Zapier should receive:
 
 ```json
 {
@@ -125,8 +125,43 @@ The initial integration records webhook acceptance as `queued`, not `issued`. A 
 ## 8. Release and rollback gates
 
 - Before approval: validate migrations/RLS/grants/concurrent claims on isolated PostgreSQL, compare remote migration history, retain a database backup, and review the exact pending migration list and function diff. Do not blindly reapply migrations.
-- Backend preparation: keep the Zap off; install only pending migrations in order, ending with the service-only claim migration, then deploy the matching handler. Configure the webhook only through server secrets. A preview using production Supabase still touches production data.
+- Backend preparation: keep the Zap off; install only pending migrations in order, including the service-only claim and held-release claim migrations, then deploy the matching handler with issuance held. Configure the webhook only through server secrets. A preview using production Supabase still touches production data.
 - Controlled test: obtain one recipient and permission to use a credit and create/publish/email one TEST credential. Verify name, email, credential, and actual email arrival separately.
-- Activation: approve final artwork and email content, assign an operations owner, resolve downstream replay behavior, and obtain approval for website deployment and publication of the correct Zap.
-- Incident stop: disable the correct Zap and remove the webhook secret to prevent new dispatches. Already accepted or running Zap executions require separate inspection; disabling the Zap does not prove cancellation. Preserve exam results and issuance rows.
+- Activation: approve final artwork and email content, assign an operations owner, resolve downstream replay behavior, and obtain approval to publish the correct Zap and release credentials.
+- Incident stop: set the Edge Function flag to `CERTIFICATE_ISSUANCE_ENABLED=false` and disable the correct Zap. Already accepted or running Zap executions require separate inspection; disabling the Zap does not prove cancellation. Preserve exam results and issuance rows.
 - Rollback: keep the service-only database permissions. Revert frontend changes if needed, but deploy only a handler compatible with the new RPC signature. Do not roll back to browser-owned claims or drop learner evidence. Reconcile any in-flight requests before reactivation.
+
+## 9. Launch with certificate issuance held
+
+1. Deploy the current database migrations and matching certification function. Leave the production Edge Function flag unset or explicitly set it to `false` using the confirmed project reference.
+
+   ```sh
+   npx supabase secrets set --project-ref YOUR_PROJECT_REF CERTIFICATE_ISSUANCE_ENABLED=false
+   ```
+
+2. Keep the production Zap unpublished until the certificate design and email are approved. In the isolated test environment, confirm a learner’s final pass persists, the completion page shows pending delivery, and neither final submission nor a request to retry creates an issuance row or Zap run. Existing queued, issued and reconciliation statuses are preserved.
+
+## 10. Release the held cohort
+
+1. Approve the design and email. Validate the full Zapier → Certopus flow with a controlled test credential, including actual receipt in the recipient’s inbox. Confirm the approved production Zap and its correct template and email settings before running the batch.
+2. Load `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` for the intended project into the authorized operator’s environment from a secret store. Substitute that project’s hostname for `YOUR_PROJECT_REF.supabase.co` below. Run the preview to get candidate and skipped counts without reading recipient details, claiming issuance, or contacting Zapier.
+
+   ```sh
+   deno run --allow-env=SUPABASE_URL,SUPABASE_SERVICE_ROLE_KEY \
+     --allow-net=YOUR_PROJECT_REF.supabase.co tools/release_held_certificates.ts
+   ```
+
+3. Keep the Edge Function held for the first batch. In the operator’s shell only, set `CERTIFICATE_ISSUANCE_ENABLED=true` and load `ZAPIER_CERTIFICATE_WEBHOOK_URL` from the secret store. Run the same command with explicit execution and access to the approved webhook host.
+
+   ```sh
+   deno run --allow-env=SUPABASE_URL,SUPABASE_SERVICE_ROLE_KEY,CERTIFICATE_ISSUANCE_ENABLED,ZAPIER_CERTIFICATE_WEBHOOK_URL \
+     --allow-net=YOUR_PROJECT_REF.supabase.co,hooks.zapier.com \
+     tools/release_held_certificates.ts --execute
+   ```
+
+4. The release scans the course’s saved final passes and rechecks trusted eligibility. It claims eligible learners with no previous issuance and retries the specific `configuration_missing` failure that never attempted dispatch. Queued, issued, issuing, ambiguous, and other failed requests are excluded. The database rechecks eligibility and retry state within the claim, so concurrent runs cannot claim the same issuance. The batch resolves the recipient name and email before claiming. A run stops on a profile lookup or issuance error so the operator can resolve it and resume. Check the database and Zap History before rerunning, using §7 for existing failure or reconciliation records.
+5. Verify Zap History, Certopus records, and actual email receipt for the controlled credential. The batch’s `queued` count reports Zapier acceptance only, even when the Zap is configured to email recipients. Once live issuance is ready, enable it on the Edge Function, then repeat the preview and execute as needed to catch learners who passed during the first batch.
+
+   ```sh
+   npx supabase secrets set --project-ref YOUR_PROJECT_REF CERTIFICATE_ISSUANCE_ENABLED=true
+   ```
