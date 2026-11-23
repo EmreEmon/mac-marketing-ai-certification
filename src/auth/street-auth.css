@@ -248,6 +248,11 @@
   line-height: 1.55;
 }
 
+.auth-street-content .consent-row a {
+  color: inherit;
+  text-decoration: underline;
+}
+
 .auth-street-content .consent-row input {
   width: 17px;
   height: 17px;

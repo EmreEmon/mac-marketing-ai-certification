@@ -9,8 +9,9 @@ import { LearnerProfileProvider } from './auth/LearnerProfileProvider'
 
 const auth = { initialize: vi.fn(), getSession: vi.fn(), signOut: vi.fn(), onAuthStateChange: vi.fn(), signInWithOAuth: vi.fn(), signInWithOtp: vi.fn() }
 const database = { from: vi.fn(), rpc: vi.fn() }
+const functions = { invoke: vi.fn() }
 const boundRead = (result: unknown) => ({ setHeader: vi.fn(() => result) })
-vi.mock('./lib/supabase', () => ({ supabase: { auth, ...database } }))
+vi.mock('./lib/supabase', () => ({ supabase: { auth, functions, ...database } }))
 const registered = { firstName: 'Stale', lastName: 'Identity', email: 'stale@example.test', status: 'member', marketingConsent: false }
 const currentSession = { access_token: 'test-only', user: { id: 'real-user', email: 'real@example.test', user_metadata: { full_name: 'Real Learner' } } } as unknown as Session
 function Probe() {
@@ -32,6 +33,7 @@ beforeEach(() => {
     return query
   })
   database.rpc.mockReset()
+  functions.invoke.mockReset().mockResolvedValue({ data: { userId: 'real-user', lessons: [], units: [], final: null }, error: null })
   auth.initialize.mockReset().mockResolvedValue({ error: null })
   auth.getSession.mockReset().mockResolvedValue({ data: { session: null }, error: null })
   auth.signOut.mockReset().mockImplementation(async () => {
@@ -71,8 +73,8 @@ describe('Checkpoint A public and session boundaries', () => {
     expect(window.location.search).toBe('')
     expect(write).not.toHaveBeenCalled()
     if (route === '/help') {
-      expect(screen.getByLabelText('Ad Soyad')).toHaveValue('')
-      expect(screen.getByLabelText('E-posta')).toHaveValue('')
+      expect(screen.getByRole('link', { name: 'emre@mmaglobal.com' })).toHaveAttribute('href', 'mailto:emre@mmaglobal.com')
+      expect(screen.queryByLabelText('E-posta')).not.toBeInTheDocument()
     }
   })
 
@@ -275,8 +277,8 @@ describe('Checkpoint A public and session boundaries', () => {
     await ready()
     fireEvent.click(screen.getAllByRole('button', { name: 'Oturumu kapat' })[0])
     expect(screen.getByRole('heading', { name: 'Bir sorun mu yaşıyorsun?' })).toBeInTheDocument()
-    expect(screen.getByLabelText('Ad Soyad')).toHaveValue('')
-    expect(screen.getByLabelText('E-posta')).toHaveValue('')
+    expect(screen.getByRole('link', { name: 'emre@mmaglobal.com' })).toHaveAttribute('href', 'mailto:emre@mmaglobal.com')
+    expect(screen.queryByLabelText('E-posta')).not.toBeInTheDocument()
     expect(screen.queryByText('real@example.test')).not.toBeInTheDocument()
     await waitFor(() => expect(auth.signOut).toHaveBeenCalledWith({ scope: 'local' }))
     auth.getSession.mockResolvedValue({ data: { session: null }, error: null })
@@ -285,14 +287,14 @@ describe('Checkpoint A public and session boundaries', () => {
     expect(await screen.findByRole('button', { name: 'Google ile devam et' })).toBeInTheDocument()
   })
 
-  it('uses current Auth identity on public Help instead of legacy registration identity', async () => {
+  it('offers public support without exposing current or legacy account identity', async () => {
     seedLegacy()
     window.history.replaceState(null, '', '/#/help')
     auth.getSession.mockResolvedValue({ data: { session: currentSession }, error: null })
     renderApp()
     await ready()
-    expect(screen.getByText('Real Learner')).toBeInTheDocument()
-    expect(screen.getByText('real@example.test')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'emre@mmaglobal.com' })).toHaveAttribute('href', 'mailto:emre@mmaglobal.com')
+    expect(screen.queryByText('real@example.test')).not.toBeInTheDocument()
     expect(screen.queryByText('Stale Identity')).not.toBeInTheDocument()
     expect(screen.queryByText('stale@example.test')).not.toBeInTheDocument()
   })

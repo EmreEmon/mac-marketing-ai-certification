@@ -1,5 +1,5 @@
 import { useState, useSyncExternalStore, type FormEvent } from 'react'
-import AuthLayout from './AuthLayout'
+import AuthLayout, { RegistrationConsentCopy } from './AuthLayout'
 import { useAuth } from './AuthProvider'
 import { getAuthReturnUrl } from './auth-return'
 import { emailSignInError } from './email-sign-in-error'
@@ -117,7 +117,9 @@ export default function AuthEntry({ initialMode = 'login' }: { initialMode?: Mod
     } catch (failure) {
       if (entryFlow.getGeneration() !== generation) return
       const code = failure && typeof failure === 'object' && 'code' in failure ? failure.code : undefined
-      if (requestMode === 'login' && code === 'email_not_confirmed') {
+      if (requestMode === 'forgot' && (code === 'user_not_found' || code === 'user_banned' || code === 'email_not_confirmed')) {
+        setNotice({ kind: 'reset', email: address })
+      } else if (requestMode === 'login' && code === 'email_not_confirmed') {
         setError('Giriş yapmadan önce e-posta adresini doğrula.')
         setNotice({ kind: 'confirmation', email: address })
       } else if (requestMode === 'login' && ['invalid_credentials', 'user_not_found', 'user_banned'].includes(String(code))) {
@@ -176,7 +178,7 @@ export default function AuthEntry({ initialMode = 'login' }: { initialMode?: Mod
               {mode === 'signup' ? <p id="password-guidance" className="auth-note">En az 8 karakter kullan.</p> : <button className="auth-change-email auth-forgot" type="button" disabled={busy} onClick={() => switchMode('forgot')}>Parolamı unuttum</button>}
             </>}
             {mode === 'signup' && <div className="consent-list">
-              <label className="consent-row"><input type="checkbox" checked={terms} onChange={e => setTerms(e.target.checked)} disabled={busy} /><span>Kullanım Koşulları’nı ve Gizlilik Politikası’nı okudum ve kabul ediyorum.</span></label>
+              <label className="consent-row"><input type="checkbox" checked={terms} onChange={e => setTerms(e.target.checked)} disabled={busy} /><RegistrationConsentCopy /></label>
               <label className="consent-row"><input type="checkbox" checked={marketing} onChange={e => setMarketing(e.target.checked)} disabled={busy} /><span>MMA Academy’den eğitim ve etkinlik haberleri almak istiyorum. (İsteğe bağlı)</span></label>
             </div>}
             <button className="entry-primary" type="submit" disabled={busy}>{busy ? 'Lütfen bekle…' : mode === 'signup' ? 'Ücretsiz hesap oluştur' : mode === 'forgot' ? 'Sıfırlama bağlantısı gönder' : 'Giriş yap'}</button>

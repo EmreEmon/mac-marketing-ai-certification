@@ -1,8 +1,10 @@
-import { fireEvent, render as testingRender, screen } from "@testing-library/react";
+import { act, fireEvent, render as testingRender, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { LearningTestProvider, testCache } from "../test/learning-cache";
 import FinalAssessment from "./FinalAssessment";
+import type { CertificationApi } from "../certification/certification-api";
+import { generateFinalAttemptBlueprint, materializeAttempt } from "./assessment-engine";
 
 function render(ui: ReactNode) {
   return testingRender(ui, { wrapper: LearningTestProvider });
@@ -14,6 +16,35 @@ function unlockFinal() {
 
 describe("final assessment UX", () => {
   beforeEach(() => localStorage.clear());
+
+  it("retries the same final submission after a lost response without editing answers or double posting", async () => {
+    unlockFinal();
+    const attempt = testCache.progress.beginTrustedFinalAssessmentAttempt({ ...generateFinalAttemptBlueprint(), id: "123e4567-e89b-42d3-a456-426614174000", cycle: 1, attemptInCycle: 1, startedAt: "2026-11-23T10:00:00Z" });
+    const answers = Object.fromEntries(materializeAttempt(attempt).map(question => [question.id, question.correctOptionIds]));
+    testCache.progress.updateFinalAssessmentAttempt({ answers, currentQuestionIndex: 23 });
+    let rejectFirst!: (error: Error) => void;
+    const submitFinal = vi.fn().mockImplementationOnce(() => new Promise((_resolve, reject) => { rejectFirst = reject; }))
+      .mockResolvedValueOnce({ score: 24, passed: true, weakAreas: [], status: "passed" });
+    const certification = { submitFinal } as unknown as CertificationApi;
+    const props = { onExit: vi.fn(), onPassed: vi.fn(), onProgress: vi.fn(), certification };
+    const visit = render(<FinalAssessment {...props} />);
+    const submit = screen.getByRole("button", { name: /Yanıtları gönder/ });
+    fireEvent.click(submit);
+    fireEvent.click(submit);
+    expect(submitFinal).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole("button", { name: /Önceki soru/ })).toBeDisabled();
+    await act(async () => rejectFirst(new Error("Response lost")));
+    expect(screen.getByRole("alert")).toHaveTextContent("Response lost");
+    visit.unmount();
+
+    render(<FinalAssessment {...props} />);
+    expect(screen.getByText(/Yanıtların bu tarayıcıda korunuyor/)).toBeInTheDocument();
+    expect(screen.getByRole("group")).toBeDisabled();
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: /Yanıtları gönder/ })));
+    expect(screen.getByRole("heading", { name: "Final değerlendirmesini geçtin" })).toBeInTheDocument();
+    expect(submitFinal).toHaveBeenNthCalledWith(1, attempt.id, answers);
+    expect(submitFinal).toHaveBeenNthCalledWith(2, attempt.id, answers);
+  });
 
   it("keeps correctness and rationales hidden while the summative attempt is in progress", () => {
     unlockFinal();

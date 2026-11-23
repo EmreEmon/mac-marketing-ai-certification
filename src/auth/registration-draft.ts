@@ -56,6 +56,20 @@ function parseStored(raw: string | null): StoredRegistrationDraft | null {
   }
 }
 
+function readCurrentDraft(): StoredRegistrationDraft | null {
+  const raw = window.localStorage.getItem(REGISTRATION_DRAFT_KEY)
+  const stored = parseStored(raw)
+  if (raw !== null && (!stored || stored.expiresAt <= Date.now())) {
+    window.localStorage.removeItem(REGISTRATION_DRAFT_KEY)
+    return null
+  }
+  return stored
+}
+
+export function pruneRegistrationDraft(): void {
+  try { readCurrentDraft() } catch { /* Storage may be unavailable. */ }
+}
+
 // localStorage is intentional: email confirmation may open in a new tab.
 // This transient draft is never admission authority; the server RPC and
 // confirmed profile/enrollment reads remain authoritative.
@@ -87,13 +101,8 @@ export function readRegistrationDraft(email: string): CompleteRegistrationArgs |
   const normalizedEmail = normalizeEmail(email)
   if (!normalizedEmail) return null
   try {
-    const stored = parseStored(window.localStorage.getItem(REGISTRATION_DRAFT_KEY))
-    if (!stored) return null
-    if (stored.expiresAt <= Date.now()) {
-      window.localStorage.removeItem(REGISTRATION_DRAFT_KEY)
-      return null
-    }
-    if (stored.email !== normalizedEmail) return null
+    const stored = readCurrentDraft()
+    if (stored?.email !== normalizedEmail) return null
     return { ...stored.args }
   } catch {
     return null
@@ -104,7 +113,7 @@ export function clearRegistrationDraft(email: string): void {
   const normalizedEmail = normalizeEmail(email)
   if (!normalizedEmail) return
   try {
-    const stored = parseStored(window.localStorage.getItem(REGISTRATION_DRAFT_KEY))
+    const stored = readCurrentDraft()
     if (stored?.email === normalizedEmail) window.localStorage.removeItem(REGISTRATION_DRAFT_KEY)
   } catch {
     // Storage denial falls back to the editable profile form.

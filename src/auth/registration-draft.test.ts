@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { CompleteRegistrationArgs } from './LearnerProfileProvider'
 import {
   clearRegistrationDraft,
+  pruneRegistrationDraft,
   readRegistrationDraft,
   REGISTRATION_DRAFT_KEY,
   REGISTRATION_DRAFT_TTL_MS,
@@ -55,6 +56,15 @@ describe('registration draft handoff', () => {
     expect(readRegistrationDraft('learner@example.test')).toEqual(args)
     vi.advanceTimersByTime(1)
     expect(readRegistrationDraft('learner@example.test')).toBeNull()
+    expect(localStorage.getItem(REGISTRATION_DRAFT_KEY)).toBeNull()
+  })
+
+  it('prunes an abandoned expired signup without a current email', () => {
+    saveRegistrationDraft('learner@example.test', args)
+    pruneRegistrationDraft()
+    expect(localStorage.getItem(REGISTRATION_DRAFT_KEY)).not.toBeNull()
+    vi.advanceTimersByTime(REGISTRATION_DRAFT_TTL_MS)
+    pruneRegistrationDraft()
     expect(localStorage.getItem(REGISTRATION_DRAFT_KEY)).toBeNull()
   })
 

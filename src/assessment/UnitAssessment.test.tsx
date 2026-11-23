@@ -1,10 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { render as testingRender, screen } from "@testing-library/react";
+import { act, fireEvent, render as testingRender, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ReactNode } from "react";
 import UnitAssessment from "./UnitAssessment";
 import { materializeAttempt } from "./assessment-engine";
 import type { AssessmentQuestion } from "./types";
+import type { CertificationApi } from "../certification/certification-api";
 import { LearningTestProvider, testCache } from "../test/learning-cache";
 
 function render(ui: ReactNode) {
@@ -57,6 +58,24 @@ async function completeAttempt(user: ReturnType<typeof userEvent.setup>, correct
 }
 
 describe("UnitAssessment immediate feedback", () => {
+  it("displays only the locked server explanation and preserves it after refresh", async () => {
+    localStorage.clear();
+    const blueprint = testCache.progress.beginAssessmentAttempt(1);
+    const attempt = testCache.progress.beginTrustedAssessmentAttempt(1, { ...blueprint, id: "123e4567-e89b-42d3-a456-426614174000", attemptNumber: 1 });
+    const question = materializeAttempt(attempt)[0];
+    testCache.progress.updateAssessmentAttempt(1, { answers: { [question.id]: question.correctOptionIds } });
+    const rationale = "Sunucudan gelen açıklama <script>alert(1)</script>";
+    const certification = { checkUnitAnswer: vi.fn().mockResolvedValue({ answer: question.correctOptionIds, correctOptionIds: question.correctOptionIds, correct: true, rationale }) } as unknown as CertificationApi;
+    const visit = render(<UnitAssessment {...props} certification={certification} />);
+    expect(screen.queryByText(rationale)).not.toBeInTheDocument();
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Cevabı kontrol et" })));
+    expect(screen.getByText(rationale)).toBeInTheDocument();
+    expect(document.querySelector("script")).toBeNull();
+    visit.unmount();
+    render(<UnitAssessment {...props} certification={certification} />);
+    expect(screen.getByText(rationale)).toBeInTheDocument();
+    expect(certification.checkUnitAnswer).toHaveBeenCalledTimes(1);
+  });
   beforeEach(() => { localStorage.clear(); vi.clearAllMocks(); });
 
   it("presents the unit-specific readiness flow before starting", () => {

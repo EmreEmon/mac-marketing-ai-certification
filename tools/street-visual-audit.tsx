@@ -18,7 +18,10 @@ import type { AuthContextValue } from '../src/auth/AuthProvider'
 const mocks = vi.hoisted(() => ({ auth: vi.fn(), profile: vi.fn(), status: vi.fn() }))
 vi.mock('../src/auth/AuthProvider', () => ({ useAuth: mocks.auth }))
 vi.mock('../src/auth/LearnerProfileProvider', async original => ({ ...await original<typeof import('../src/auth/LearnerProfileProvider')>(), useLearnerProfile: mocks.profile }))
-vi.mock('../src/certification/certification-api', () => ({ certificationApi: { status: mocks.status, recordRemediationVisit: async () => undefined, recordLessonCompletion: async () => undefined } }))
+vi.mock('../src/certification/certification-api', () => {
+  const fixture = { status: mocks.status, recordRemediationVisit: async () => ({ recorded: true }), recordLessonCompletion: async () => ({ completedAt: '2026-11-23T00:00:00Z' }) }
+  return { certificationApi: fixture, bindCertificationApi: () => fixture }
+})
 vi.mock('../src/lib/supabase', () => ({ supabase: { auth: {}, functions: { invoke: async () => ({data: {}, error: null}) } } }))
 
 it('renders isolated audit fixtures from real screens without contacting any service', async () => {

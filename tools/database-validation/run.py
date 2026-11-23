@@ -37,6 +37,28 @@ INSERT INTO public.learner_assessment_attempts(user_id,course_id,assessment_kind
 VALUES ('40000000-0000-0000-0000-000000000001','d31e2a90-b648-4c77-9a3b-04d8e6f12001','final',1,1,1,'submitted',ARRAY(SELECT 'f'||n FROM generate_series(1,24)n),'{}','{}',18,24,18,true,now());
 """
     sql(fixture)
+    sql("""
+INSERT INTO public.learner_assessment_attempts
+ (id,user_id,course_id,assessment_kind,unit_number,attempt_number,question_ids,option_order,question_count,passing_score)
+VALUES ('40000000-0000-0000-0000-000000000010','40000000-0000-0000-0000-000000000001','d31e2a90-b648-4c77-9a3b-04d8e6f12001','unit',1,2,
+ ARRAY['q1','q2','q3','q4','q5','q6','q7','q8'],'{}',8,6);
+""")
+    def lock_answer(question_id, answer):
+        query = f"""
+BEGIN;
+SET LOCAL ROLE service_role;
+SELECT public.lock_unit_answer('40000000-0000-0000-0000-000000000001','40000000-0000-0000-0000-000000000010','{question_id}',ARRAY['{answer}']);
+SELECT pg_sleep(0.25);
+COMMIT;
+"""
+        return sql(query).strip()
+    with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
+        lock_results = list(pool.map(lambda pair: lock_answer(*pair), [('q1','A'), ('q1','B'), ('q2','C'), ('q3','D')]))
+    assert lock_results[0] == lock_results[1] and lock_results[0] in ('["A"]', '["B"]'), lock_results
+    assert lock_results[2:] == ['["C"]', '["D"]'], lock_results
+    stored = sql("SELECT answers FROM public.learner_assessment_attempts WHERE id='40000000-0000-0000-0000-000000000010';").strip()
+    assert stored == f'{{"q1": {lock_results[0]}, "q2": ["C"], "q3": ["D"]}}', stored
+    print('PASS concurrency: four unit-answer requests preserve first and distinct answers',flush=True)
     def race(retry=False, *, held=False):
         # Each session holds a won row lock for 250ms, forcing real overlap.
         user_id = "40000000-0000-0000-0000-000000000001"

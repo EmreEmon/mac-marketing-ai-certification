@@ -5,6 +5,7 @@ export async function updatePasswordForAccessToken(accessToken: string, expected
 
   const response = await fetch(`${url.replace(/\/+$/, '')}/auth/v1/user`, {
     method: 'PUT',
+    redirect: 'error',
     headers: {
       apikey: publishableKey,
       Authorization: `Bearer ${accessToken}`,

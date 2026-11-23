@@ -13,8 +13,16 @@ export type PrivateQuestion = {
   remediation: { lessonId: string; lessonTitle: string };
 };
 
+export class AnswerValidationError extends Error {
+  constructor(
+    code: "invalid_answer" | "incomplete_answer" | "answer_outside_attempt",
+  ) {
+    super(code);
+  }
+}
+
 export function normalizeAnswer(value: unknown): OptionId[] {
-  if (!Array.isArray(value)) throw new Error("invalid_answer");
+  if (!Array.isArray(value)) throw new AnswerValidationError("invalid_answer");
   const allowed = new Set<OptionId>(["A", "B", "C", "D"]);
   const result = [
     ...new Set(
@@ -23,7 +31,9 @@ export function normalizeAnswer(value: unknown): OptionId[] {
       ),
     ),
   ];
-  if (result.length !== value.length) throw new Error("invalid_answer");
+  if (result.length !== value.length) {
+    throw new AnswerValidationError("invalid_answer");
+  }
   return result.sort();
 }
 
@@ -55,18 +65,18 @@ export function scoreAnswers(
     if (!question) throw new Error("unknown_question");
     const answer = normalizeAnswer(answers[id]);
     if (!answerIsComplete(question, answer)) {
-      throw new Error("incomplete_answer");
+      throw new AnswerValidationError("incomplete_answer");
     }
     if (
       answer.some((optionId) =>
         !question.options.some((option) => option.id === optionId)
       )
-    ) throw new Error("invalid_answer");
+    ) throw new AnswerValidationError("invalid_answer");
     normalized[id] = answer;
     if (answerIsCorrect(question, answer)) score += 1;
   }
   if (Object.keys(answers).some((id) => !questionIds.includes(id))) {
-    throw new Error("answer_outside_attempt");
+    throw new AnswerValidationError("answer_outside_attempt");
   }
   return { score, answers: normalized };
 }

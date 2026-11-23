@@ -71,6 +71,7 @@ describe('PasswordReset', () => {
     await waitFor(() => expect(request).toHaveBeenCalledTimes(1))
     expect(request).toHaveBeenCalledWith(expect.stringMatching(/\/auth\/v1\/user$/), expect.objectContaining({
       method: 'PUT',
+      redirect: 'error',
       headers: expect.objectContaining({ Authorization: 'Bearer test-token' }),
       body: JSON.stringify({ password: 'new-secure-password' }),
     }))
@@ -126,6 +127,14 @@ describe('PasswordReset', () => {
     render(<PasswordReset />)
     expect(screen.getByRole('alert')).toHaveTextContent('geçerli bir oturum gerekiyor')
     expect(screen.queryByLabelText('Yeni parola')).not.toBeInTheDocument()
+  })
+
+  it('does not present a password change form for a session belonging to a different account', () => {
+    auth = { ...auth, user: { id: 'user-b' } as AuthContextValue['user'] }
+    render(<PasswordReset />)
+    expect(screen.getByRole('alert')).toHaveTextContent('geçerli bir oturum gerekiyor')
+    expect(screen.queryByLabelText('Yeni parola')).not.toBeInTheDocument()
+    expect(request).not.toHaveBeenCalled()
   })
 
   it('accepts the current result after the StrictMode effect replay', async () => {

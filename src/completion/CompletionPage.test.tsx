@@ -17,6 +17,21 @@ function api(overrides: Partial<CertificationApi>): CertificationApi {
 }
 
 describe("trusted certificate completion state", () => {
+  it("rejects executable or credential-bearing provider links", async () => {
+    const certification = api({ status: vi.fn().mockResolvedValue({ eligibility: eligible, certificate: { status: "issued", verification_url: "javascript:alert(1)", pdf_url: "https://user:password@example.com/certificate.pdf" }, issuanceEnabled: true }) });
+    render(<CompletionPage {...props} certification={certification} />);
+    await screen.findByRole("heading", { name: "Sertifikan hazır." });
+    expect(screen.queryByRole("link", { name: /PDF|Sertifikayı doğrula/ })).not.toBeInTheDocument();
+    expect(screen.getByText(/Görüntüleme bağlantısı için destek/)).toBeInTheDocument();
+  });
+
+  it("recovers a failed status request without attempting issuance", async () => {
+    const certification = api({ status: vi.fn().mockRejectedValueOnce(new Error("Offline")).mockResolvedValueOnce({ eligibility: eligible, certificate: { status: "pending" }, issuanceEnabled: false }) });
+    render(<CompletionPage {...props} certification={certification} />);
+    await userEvent.click(await screen.findByRole("button", { name: "Durumu yeniden kontrol et" }));
+    expect(await screen.findByRole("heading", { name: "Sertifikan e-posta ile gönderilecek." })).toBeInTheDocument();
+    expect(certification.issue).not.toHaveBeenCalled();
+  });
   it("shows loading before trusted eligibility resolves", () => {
     const certification = api({ status: vi.fn(() => new Promise<{ eligibility: TrustedEligibility; certificate: null }>(() => undefined)) });
     render(<CompletionPage {...props} certification={certification} />);

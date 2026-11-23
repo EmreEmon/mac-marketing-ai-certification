@@ -4,38 +4,43 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite --host 127.0.0.1",
+    "dev": "vite --config vite.config.ts --host 127.0.0.1",
     "generate:assessment-data": "node tools/generate_assessment_data.mjs",
     "generate:curriculum-data": "node tools/generate_curriculum_data.mjs",
     "validate:assessment-data": "node tools/validate_assessment_data.mjs",
     "verify:certification-banks": "node tools/verify_certification_banks.mjs",
     "verify:certification": "npm test && npm run build && npm run verify:certification-banks && npm run verify:bundle-security && deno test --allow-env supabase/functions/certification/core_test.ts supabase/functions/certification/automatic_test.ts",
     "test": "vitest run",
-    "build": "node tools/validate_assessment_data.mjs && tsc -b && vite build --mode production && node tools/verify_bundle_security.mjs",
-    "build:qa": "node tools/validate_assessment_data.mjs && tsc -b && vite build --mode internal-qa && node tools/verify_bundle_security.mjs --qa",
+    "build": "node tools/validate_assessment_data.mjs && tsc -b && vite build --config vite.config.ts --mode production && node tools/verify_bundle_security.mjs",
+    "build:launch": "npm run verify:launch && npm run build",
+    "build:qa": "node tools/validate_assessment_data.mjs && tsc -b && vite build --config vite.config.ts --mode internal-qa && node tools/verify_bundle_security.mjs --qa",
     "verify:bundle-security": "node tools/verify_bundle_security.mjs",
     "verify:bundle-security:qa": "node tools/verify_bundle_security.mjs --qa",
-    "preview": "vite preview --host 127.0.0.1",
+    "preview": "vite preview --config vite.config.ts --host 127.0.0.1",
     "preview:auth": "vitest run --config auth-preview.config.ts",
     "audit:visual": "vitest run --config street-audit.config.ts",
-    "review:street": "npm run audit:visual && node tools/package_street_review.mjs"
+    "review:street": "npm run audit:visual && node tools/package_street_review.mjs",
+    "verify:launch": "node tools/check_launch.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.116.0",
-    "@vitejs/plugin-react": "latest",
-    "react": "latest",
-    "react-dom": "latest",
-    "typescript": "latest",
-    "vite": "latest"
+    "react": "19.2.8",
+    "react-dom": "19.2.8"
   },
   "devDependencies": {
-    "@testing-library/jest-dom": "^7.0.1",
-    "@testing-library/react": "^16.3.2",
-    "@testing-library/user-event": "^14.6.6",
-    "@types/node": "^26.2.0",
-    "@types/react": "latest",
-    "@types/react-dom": "latest",
-    "jsdom": "^30.0.1",
-    "vitest": "^4.1.11"
+    "@testing-library/jest-dom": "7.0.1",
+    "@testing-library/react": "16.3.2",
+    "@testing-library/user-event": "14.6.6",
+    "@types/node": "26.2.0",
+    "@types/react": "19.2.18",
+    "@types/react-dom": "19.2.4",
+    "jsdom": "30.0.1",
+    "vitest": "4.1.12",
+    "@vitejs/plugin-react": "6.1.0",
+    "typescript": "7.0.2",
+    "vite": "8.3.8"
+  },
+  "engines": {
+    "node": ">=24 <25"
   }
 }

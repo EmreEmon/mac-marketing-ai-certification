@@ -3,6 +3,7 @@ import { StrictMode } from 'react'
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { AuthProvider, useAuth } from './AuthProvider'
+import { isImplicitAuthCallback } from './auth-return'
 
 // The real installed SDK owns session persistence, PKCE, initialization and
 // local sign-out. Only transport and storage are synthetic; no live auth runs.
@@ -31,7 +32,7 @@ const storage = {
 }
 function makeClient() {
   const client = createClient('https://auth.example.test', 'synthetic-test-key', {
-    auth: { storageKey: 'checkpoint-sdk-test', storage, flowType: 'pkce', detectSessionInUrl: true, persistSession: true, autoRefreshToken: false },
+    auth: { storageKey: 'checkpoint-sdk-test', storage, flowType: 'pkce', detectSessionInUrl: isImplicitAuthCallback, persistSession: true, autoRefreshToken: false },
     global: { fetch: fixture.fetch },
   })
   fixture.clients.push(client)
@@ -111,6 +112,11 @@ describe('Supabase 2.116.0 public callback lifecycle', () => {
     ['expired code', '?code=expired&campaign=keep#/register', true],
     ['reused code', '?code=reused&campaign=keep#/register', true],
     ['malformed code', '?code=one&code=two&campaign=keep#/register', true],
+    ['query token', '?access_token=discard-me&campaign=keep#/register', true],
+    ['fragment code', '?campaign=keep#code=discard-me', true],
+    ['fragment tokens', '?campaign=keep#access_token=discard-me&refresh_token=discard-me', false],
+    ['router fragment code', '?campaign=keep#/lesson/1.1&code=discard-me', true],
+    ['previous failed cleanup', '?campaign=keep&auth_callback_failed=1#/register', false],
     ['missing verifier', '?code=missing&campaign=keep#/register', false],
     ['null session response', '?code=null-session&campaign=keep#/register', true],
   ])('locally clears the older account after %s, including after reinitialization', async (kind, suffix, withVerifier) => {
@@ -129,10 +135,10 @@ describe('Supabase 2.116.0 public callback lifecycle', () => {
     expect((await client.auth.getSession()).data.session).toBeNull()
     const requests = fixture.fetch.mock.calls.map(([input]) => new URL(String(input)))
     expect(requests.filter(url => url.pathname.endsWith('/logout')).map(url => url.searchParams.get('scope'))).toEqual(['local'])
-    expect(requests.filter(url => url.pathname.endsWith('/token'))).toHaveLength(withVerifier ? 1 : 0)
+    expect(requests.filter(url => url.pathname.endsWith('/token'))).toHaveLength(['expired code', 'reused code', 'null session response'].includes(kind) ? 1 : 0)
     expect(window.location.pathname).toBe('/academy/')
     expect(window.location.search).toBe('?campaign=keep')
-    expect(window.location.hash).toBe(kind === 'fragment error' ? '' : '#/register')
+    expect(window.location.hash).toBe(kind.includes('fragment') ? '' : '#/register')
 
     // A fresh module/client against the same SDK-managed storage simulates the
     // document reload the old permissive recovery test did not exercise.
@@ -145,6 +151,16 @@ describe('Supabase 2.116.0 public callback lifecycle', () => {
     expect(screen.getByTestId('callback')).toHaveTextContent('none')
     expect(screen.getByTestId('user')).toHaveTextContent('none')
     expect((await fixture.client!.auth.getSession()).data.session).toBeNull()
+  })
+
+  it('does not confuse a router fragment error parameter with an authentication error', async () => {
+    await prepareStoredAccount(false)
+    window.history.replaceState(null, '', '/academy/?campaign=keep#/lesson/1.1&error_code=not-an-auth-return')
+    renderProvider()
+    await waitFor(() => expect(screen.getByTestId('initialization')).toHaveTextContent('ready'))
+    expect(screen.getByTestId('callback')).toHaveTextContent('none')
+    expect(screen.getByTestId('user')).toHaveTextContent('older-account')
+    expect(fixture.client!.auth.signOut).not.toHaveBeenCalled()
   })
 
   it('lets constructor initialization exchange once and preserve a successful callback route', async () => {
@@ -168,7 +184,7 @@ describe('Supabase 2.116.0 public callback lifecycle', () => {
     renderProvider()
     await waitFor(() => expect(screen.getByTestId('recovery')).toHaveTextContent('blocked'))
     expect(screen.getByTestId('user')).toHaveTextContent('none')
-    expect(window.location.search).toContain('error=denied')
+    expect(window.location.search).toBe('?campaign=keep&auth_callback_failed=1')
     expect(screen.getByRole('alert')).not.toHaveTextContent('private')
     fixture.logoutFails = false
     const actualWindow = window

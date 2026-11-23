@@ -207,6 +207,23 @@ describe('LearnerProfileProvider reads', () => {
     expect(latest.profile?.id).toBe('user-a')
   })
 
+  it('keeps a verified learner mounted during token rotation and blocks again if verification fails', async () => {
+    auth = authFor('user-a')
+    queueRead({ data: profile(), error: null }, { data: enrollment(), error: null })
+    const view = renderProvider()
+    await waitFor(() => expect(latest.status).toBe('ready'))
+
+    const refresh = deferred<ReadResult<LearnerEnrollment>>()
+    queueRead({ data: profile(), error: null }, refresh.promise)
+    auth = { ...auth, session: { ...auth.session!, access_token: 'new-token' } }
+    view.rerender(<LearnerProfileProvider><Probe /></LearnerProfileProvider>)
+    await waitFor(() => expect(mocks.headers).toContainEqual({ table: 'learner_course_state', value: 'Bearer new-token' }))
+    expect(latest.status).toBe('ready')
+    await act(async () => refresh.resolve({ data: null, error: new Error('private error') }))
+    expect(latest.status).toBe('error')
+    expect(latest.profile).toBeNull()
+  })
+
   it('resets immediately on account switch and discards late Account A reads', async () => {
     auth = authFor('user-a')
     const aProfile = deferred<ReadResult<LearnerProfile>>()

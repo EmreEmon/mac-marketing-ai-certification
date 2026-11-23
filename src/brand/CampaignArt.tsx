@@ -1,6 +1,8 @@
+import { publicAsset } from '../config/site';
+
 /** Original Marcom campaign artwork, shared by the actual course screens. */
 export function CampaignImage({ name, className = '', alt = '' }: { name: string; className?: string; alt?: string }) {
-  return <img className={`campaign-image ${className}`.trim()} src={`/campaign/${name}.${name === 'creativityBolt' || name === 'blueAsterisk' ? 'svg' : 'webp'}`} alt={alt} aria-hidden={alt ? undefined : true} draggable={false} />;
+  return <img className={`campaign-image ${className}`.trim()} src={publicAsset(`campaign/${name}.${name === 'creativityBolt' || name === 'blueAsterisk' ? 'svg' : 'webp'}`)} alt={alt} aria-hidden={alt ? undefined : true} draggable={false} />;
 }
 
 export function CertificateSticker({ className = '' }: { className?: string }) {

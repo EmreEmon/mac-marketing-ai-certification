@@ -16,6 +16,7 @@ declare global {
           events: {
             onReady: () => void;
             onStateChange: (event: { data: number }) => void;
+            onError: () => void;
           };
         },
       ) => YouTubePlayer;
@@ -52,12 +53,15 @@ type YouTubePlayer = {
 type LessonPlayerProps = {
   lessonId: string;
   showTestControls?: boolean;
+  saveCompletion?: (lessonId: string) => Promise<{ completedAt: string }>;
   onComplete?: (lessonId: string) => void;
   onNext?: () => void;
   nextLabel?: string;
 };
 
 const POLL_MS = 200;
+const PLAYER_READY_TIMEOUT_MS = 15_000;
+const YOUTUBE_API_URL = "https://www.youtube.com/iframe_api";
 const PROGRAM_LESSONS = (
   lessonManifest as unknown as { units: Array<{ lessons: ManifestLesson[] }> }
 ).units.flatMap((unit) => unit.lessons);
@@ -80,11 +84,13 @@ function participantLabel(participant: Participant) {
 export default function LessonPlayer({
   lessonId,
   showTestControls = false,
+  saveCompletion,
   onComplete,
   onNext,
   nextLabel = "Sonraki derse geç",
 }: LessonPlayerProps) {
-  const { progress: { readProgress, writeCompletion } } = useLearningCache();
+  const cache = useLearningCache();
+  const { readProgress, writeCompletion, hasPendingLessonCompletion, stageLessonCompletion } = cache.progress;
   const lesson = useMemo(
     () => PROGRAM_LESSONS.find((item) => item.id === lessonId) ?? null,
     [lessonId],
@@ -93,16 +99,22 @@ export default function LessonPlayer({
   const mountRef = useRef<HTMLDivElement>(null);
   const bridgeButtonRef = useRef<HTMLButtonElement>(null);
   const completionHeadingRef = useRef<HTMLHeadingElement>(null);
+  const pendingHeadingRef = useRef<HTMLHeadingElement>(null);
   const playerRef = useRef<YouTubePlayer | null>(null);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const segmentIndexRef = useRef(0);
   const completionHandledRef = useRef(false);
-  const serverCompletionHandledRef = useRef(false);
+  const completionInFlightRef = useRef(false);
+  const playbackBlockedRef = useRef(false);
+  const onCompleteRef = useRef(onComplete);
   const finalSecondsAnnouncedRef = useRef(false);
   const [ready, setReady] = useState(false);
+  const [videoUnavailable, setVideoUnavailable] = useState(false);
+  const [playerRevision, setPlayerRevision] = useState(0);
   const [segmentIndex, setSegmentIndex] = useState(0);
   const [bridgeTo, setBridgeTo] = useState<number | null>(null);
   const [complete, setComplete] = useState(false);
+  const [saveStatus, setSaveStatus] = useState<"idle" | "pending" | "saving" | "failed">("idle");
   const [elapsedLessonTime, setElapsedLessonTime] = useState(0);
   const [endingSoon, setEndingSoon] = useState(false);
   const [progress, setProgress] = useState<ProgressState>({});
@@ -132,6 +144,8 @@ export default function LessonPlayer({
   const unitCompleted = countCompleted(progress, unitLessonIds);
   const programCompleted = countCompleted(progress, programLessonIds);
 
+  useEffect(() => { onCompleteRef.current = onComplete; }, [onComplete]);
+
   useEffect(() => {
     if (!lesson) return;
     const stored = readProgress();
@@ -139,8 +153,10 @@ export default function LessonPlayer({
       Object.entries(stored).filter(([storedLessonId]) => VALID_LESSON_IDS.has(storedLessonId)),
     ) as ProgressState;
     const alreadyComplete = Boolean(validProgress[lesson.id]);
+    const pendingCompletion = !alreadyComplete && hasPendingLessonCompletion(lesson.id);
     completionHandledRef.current = alreadyComplete;
-    serverCompletionHandledRef.current = false;
+    completionInFlightRef.current = false;
+    playbackBlockedRef.current = alreadyComplete || pendingCompletion;
     finalSecondsAnnouncedRef.current = false;
     segmentIndexRef.current = 0;
     setSegmentIndex(0);
@@ -148,9 +164,10 @@ export default function LessonPlayer({
     setReady(false);
     setProgress(validProgress);
     setComplete(alreadyComplete);
-    setElapsedLessonTime(alreadyComplete ? lessonTimeline.totalDuration : 0);
+    setSaveStatus(pendingCompletion ? "pending" : "idle");
+    setElapsedLessonTime(alreadyComplete || pendingCompletion ? lessonTimeline.totalDuration : 0);
     setEndingSoon(false);
-  }, [lesson, lessonTimeline.totalDuration, readProgress]);
+  }, [lesson, lessonTimeline.totalDuration, readProgress, hasPendingLessonCompletion]);
 
   const stopPolling = useCallback(() => {
     if (timerRef.current !== null) {
@@ -159,33 +176,47 @@ export default function LessonPlayer({
     }
   }, []);
 
-  const finishLesson = useCallback(() => {
-    if (!lesson) return;
+  const finishLesson = useCallback(async () => {
+    if (!lesson || completionInFlightRef.current) return;
+    playbackBlockedRef.current = true;
     setElapsedLessonTime(lessonTimeline.totalDuration);
     setEndingSoon(false);
-    setComplete(true);
-    if (!completionHandledRef.current) {
+    if (completionHandledRef.current) {
+      setComplete(true);
+      return;
+    }
+    completionInFlightRef.current = true;
+    try {
+      let completedAt: string | undefined;
+      if (saveCompletion) {
+        stageLessonCompletion(lesson.id);
+        setSaveStatus("saving");
+        ({ completedAt } = await saveCompletion(lesson.id));
+        if (typeof completedAt !== "string" || !Number.isFinite(Date.parse(completedAt))) throw new Error("Invalid lesson completion response.");
+      }
+      if (!cache.active) return;
+      const nextProgress = writeCompletion(lesson.id, completedAt);
       completionHandledRef.current = true;
-      const nextProgress = writeCompletion(lesson.id);
       setProgress(nextProgress);
+      setSaveStatus("idle");
+      setComplete(true);
       window.dispatchEvent(new CustomEvent("ainm:progress-changed", { detail: { lessonId: lesson.id } }));
+      onCompleteRef.current?.(lesson.id);
+    } catch {
+      setSaveStatus("failed");
+    } finally {
+      completionInFlightRef.current = false;
     }
-    if (!serverCompletionHandledRef.current) {
-      serverCompletionHandledRef.current = true;
-      onComplete?.(lesson.id);
-    }
-  }, [lesson, lessonTimeline.totalDuration, onComplete, writeCompletion]);
+  }, [cache, lesson, lessonTimeline.totalDuration, saveCompletion, stageLessonCompletion, writeCompletion]);
 
-  const startPolling = useCallback(() => {
-    if (!lesson) return;
-    stopPolling();
-    timerRef.current = setInterval(() => {
+  const checkPosition = useCallback((ended = false) => {
+      if (!lesson || playbackBlockedRef.current) return;
       const player = playerRef.current;
       if (!player) return;
       const current = player.getCurrentTime();
       const activeIndex = segmentIndexRef.current;
       const active = lesson.segments[activeIndex];
-      if (!active) return;
+      if (!active || !Number.isFinite(current)) return;
 
       const activeDuration = Math.max(0, active.end - active.start);
       const completedDuration = lessonTimeline.offsets[activeIndex] ?? 0;
@@ -202,7 +233,8 @@ export default function LessonPlayer({
       }
 
       if (current >= active.end) {
-        player.pauseVideo();
+        playbackBlockedRef.current = true;
+        if (!ended) player.pauseVideo();
         stopPolling();
         setElapsedLessonTime(Math.min(lessonTimeline.totalDuration, completedDuration + activeDuration));
         setEndingSoon(false);
@@ -212,23 +244,38 @@ export default function LessonPlayer({
           setSegmentIndex(nextIndex);
           setBridgeTo(nextIndex);
         } else {
-          finishLesson();
+          void finishLesson();
         }
-      } else if (current < active.start) {
+      } else if (!ended && current < active.start) {
         player.seekTo(active.start, true);
       }
-    }, POLL_MS);
   }, [finishLesson, lesson, lessonTimeline, stopPolling]);
 
   useEffect(() => {
     if (!lesson) return;
 
     let disposed = false;
+    let script: HTMLScriptElement | null = null;
     let apiReadyHandler: (() => void) | null = null;
     let previousReady: (() => void) | undefined;
+    const mount = mountRef.current;
+    if (!mount) return;
+    setReady(false);
+    setVideoUnavailable(false);
+    const showVideoError = () => {
+      if (disposed) return;
+      window.clearTimeout(readyTimeout);
+      stopPolling();
+      setReady(false);
+      setVideoUnavailable(true);
+    };
+    const readyTimeout = window.setTimeout(showVideoError, PLAYER_READY_TIMEOUT_MS);
     const createPlayer = () => {
-      if (disposed || !mountRef.current || !window.YT || playerRef.current) return;
-      playerRef.current = new window.YT.Player(mountRef.current, {
+      if (disposed || !window.YT?.Player || playerRef.current) return;
+      const playerMount = document.createElement("div");
+      mount.replaceChildren(playerMount);
+      try {
+        playerRef.current = new window.YT.Player(playerMount, {
         videoId: lesson.youtubeId,
         playerVars: {
           start: Math.floor(lesson.segments[0].start),
@@ -242,15 +289,28 @@ export default function LessonPlayer({
         },
         events: {
           onReady: () => {
-            if (!disposed) setReady(true);
+            if (disposed) return;
+            window.clearTimeout(readyTimeout);
+            const iframe = mount.querySelector("iframe");
+            if (iframe) iframe.title = `${lesson.title} videosu`;
+            setReady(true);
+            setVideoUnavailable(false);
           },
           onStateChange: (event) => {
             if (disposed) return;
-            if (event.data === window.YT?.PlayerState.PLAYING) startPolling();
-            else stopPolling();
+            stopPolling();
+            if (event.data === window.YT?.PlayerState.PLAYING && !playbackBlockedRef.current) {
+              timerRef.current = setInterval(checkPosition, POLL_MS);
+            } else if (event.data === window.YT?.PlayerState.ENDED) {
+              checkPosition(true);
+            }
           },
+          onError: showVideoError,
         },
-      });
+        });
+      } catch {
+        showVideoError();
+      }
     };
 
     if (window.YT?.Player) {
@@ -262,28 +322,38 @@ export default function LessonPlayer({
         createPlayer();
       };
       window.onYouTubeIframeAPIReady = apiReadyHandler;
-      if (!document.querySelector('script[src="https://www.youtube.com/iframe_api"]')) {
-        const script = document.createElement("script");
-        script.src = "https://www.youtube.com/iframe_api";
+      script = document.querySelector<HTMLScriptElement>(`script[src="${YOUTUBE_API_URL}"]`);
+      if (!script) {
+        script = document.createElement("script");
+        script.src = YOUTUBE_API_URL;
         script.async = true;
+        script.addEventListener("error", showVideoError);
         document.head.appendChild(script);
-      }
+      } else script.addEventListener("error", showVideoError);
     }
 
     return () => {
       disposed = true;
+      window.clearTimeout(readyTimeout);
+      script?.removeEventListener("error", showVideoError);
       stopPolling();
       if (apiReadyHandler && window.onYouTubeIframeAPIReady === apiReadyHandler) {
         window.onYouTubeIframeAPIReady = previousReady;
       }
       playerRef.current?.destroy();
       playerRef.current = null;
+      mount.replaceChildren();
     };
-  }, [lesson, startPolling, stopPolling]);
+  }, [checkPosition, lesson, playerRevision, stopPolling]);
 
   useEffect(() => {
     if (complete) completionHeadingRef.current?.focus();
   }, [complete]);
+
+  const completionPending = saveStatus !== "idle";
+  useEffect(() => {
+    if (completionPending) pendingHeadingRef.current?.focus();
+  }, [completionPending]);
 
   useEffect(() => {
     if (bridgeTo !== null) bridgeButtonRef.current?.focus();
@@ -307,6 +377,7 @@ export default function LessonPlayer({
   const playSegment = (index: number) => {
     const player = playerRef.current;
     if (!player) return;
+    playbackBlockedRef.current = false;
     segmentIndexRef.current = index;
     setSegmentIndex(index);
     setBridgeTo(null);
@@ -321,6 +392,7 @@ export default function LessonPlayer({
     const firstSegment = lesson.segments[0];
     if (!player || !firstSegment) return;
     stopPolling();
+    playbackBlockedRef.current = false;
     finalSecondsAnnouncedRef.current = false;
     segmentIndexRef.current = 0;
     setSegmentIndex(0);
@@ -330,6 +402,11 @@ export default function LessonPlayer({
     setElapsedLessonTime(0);
     player.seekTo(firstSegment.start, true);
     player.playVideo();
+  };
+
+  const retryVideo = () => {
+    if (!window.YT?.Player) document.querySelector(`script[src="${YOUTUBE_API_URL}"]`)?.remove();
+    setPlayerRevision((revision) => revision + 1);
   };
 
   const jumpNearEnd = () => {
@@ -370,8 +447,24 @@ export default function LessonPlayer({
           </span>
         </header>
 
-        <div className={`video-frame ${complete || bridgeTo !== null ? "has-overlay" : ""} ${complete ? "has-completion" : ""}`}>
-          <div ref={mountRef} className="youtube-mount" aria-label={`${lesson.title} videosu`} />
+        <div className={`video-frame ${complete || completionPending || videoUnavailable || bridgeTo !== null ? "has-overlay" : ""} ${complete || completionPending ? "has-completion" : ""}`}>
+          <div ref={mountRef} className="youtube-mount" inert={complete || completionPending || videoUnavailable || bridgeTo !== null} />
+          {videoUnavailable && !completionPending && !complete && (
+            <div className="overlay bridge-overlay">
+              <div className="bridge-content">
+                <h2 role="alert">Video şu anda oynatılamıyor.</h2>
+                <button type="button" onClick={retryVideo}>Videoyu yeniden yükle</button>
+              </div>
+            </div>
+          )}
+          {completionPending && (
+            <div className="overlay completion">
+              <div className="completion-content">
+                <h2 ref={pendingHeadingRef} tabIndex={-1}>Ders tamamlama kaydı</h2>
+                {saveStatus === "saving" ? <p role="status">Kaydediliyor…</p> : <><p role={saveStatus === "failed" ? "alert" : undefined}>{saveStatus === "failed" ? "Ders tamamlama kaydın doğrulanamadı. Bağlantını kontrol edip yeniden dene." : "Dersi izledin. Devam etmek için tamamlama kaydını gönder."}</p><div className="lesson-completion-actions"><button type="button" onClick={() => void finishLesson()}>Tamamlamayı yeniden kaydet</button></div></>}
+              </div>
+            </div>
+          )}
           {bridgeTo !== null && (
             <div className="overlay bridge-overlay" role="dialog" aria-labelledby="bridge-title">
               <div className="bridge-content">
@@ -394,7 +487,7 @@ export default function LessonPlayer({
                 <h2 ref={completionHeadingRef} tabIndex={-1}>Ders <mark>tamamlandı</mark></h2>
                 <p>Bu dersi tamamladınız.</p>
                 <div className="lesson-completion-actions">
-                  <button type="button" onClick={replayLesson} disabled={!ready}>Tekrar izle</button>
+                  {videoUnavailable ? <button type="button" onClick={retryVideo}>Videoyu yeniden yükle</button> : <button type="button" onClick={replayLesson} disabled={!ready}>Tekrar izle</button>}
                   {onNext && <button type="button" className="secondary" onClick={onNext}>{nextLabel}<span aria-hidden="true">↗</span></button>}
                 </div>
               </div>
@@ -431,7 +524,7 @@ export default function LessonPlayer({
             <button
               type="button"
               onClick={jumpNearEnd}
-              disabled={!ready || complete || bridgeTo !== null}
+              disabled={!ready || complete || completionPending || bridgeTo !== null}
             >
               {formatTime(testTarget)}’e atla ve test et
             </button>

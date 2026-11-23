@@ -1,6 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import type { Session, User } from '@supabase/supabase-js'
 import { createEntryFlow } from './auth-entry-state'
+import { captureAuthCallback, scrubAuthCallback } from './auth-return'
+import { pruneRegistrationDraft } from './registration-draft'
 
 export interface AuthContextValue {
   session: Session | null
@@ -25,28 +27,6 @@ const initializationError = 'Oturumunuz yüklenemedi. Lütfen yeniden deneyin.'
 const callbackError = 'Giriş bağlantısı doğrulanamadı. Bağlantının süresi dolmuş veya bağlantı daha önce kullanılmış olabilir. Giriş işlemini yeniden başlatın.'
 const cleanupError = 'Giriş bağlantısı doğrulanamadı. Önceki oturumun kapatıldığı doğrulanamadığı için giriş yeniden başlatılamıyor. Lütfen oturum temizliğini yeniden deneyin.'
 const signOutError = 'Oturum kapatılamadı. Yerel oturumun temizlendiği doğrulanamadı. Lütfen yeniden deneyin.'
-const callbackKeys = ['code', 'error', 'error_code', 'error_description', 'sb_flow_id', 'auth_action'] as const
-const errorKeys = ['error', 'error_code', 'error_description'] as const
-
-function isAuthErrorFragment(hash: string) {
-  if (!hash || hash.startsWith('#/')) return false
-  const params = new URLSearchParams(hash.slice(1))
-  return errorKeys.some(key => params.has(key))
-}
-
-function captureCallback() {
-  const params = new URLSearchParams(window.location.search)
-  const fragmentError = isAuthErrorFragment(window.location.hash)
-  const callbackPresent = fragmentError || ['code', 'error', 'error_code', 'error_description', 'sb_flow_id'].some(key => params.has(key))
-  return {
-    present: callbackPresent,
-    hasCode: params.has('code'),
-    validCode: params.getAll('code').length === 1 && Boolean(params.get('code')?.trim()),
-    hasError: fragmentError || errorKeys.some(key => params.has(key)),
-    fragmentError,
-    passwordRecovery: params.getAll('auth_action').length === 1 && params.get('auth_action') === 'recovery',
-  }
-}
 
 function removePasswordRecoveryMarker() {
   const url = new URL(window.location.href)
@@ -54,22 +34,9 @@ function removePasswordRecoveryMarker() {
   window.history.replaceState(window.history.state, '', url.toString())
 }
 
-function removeFailedCallback(callback: ReturnType<typeof captureCallback>) {
-  const url = new URL(window.location.href)
-  const previousHash = url.hash
-  for (const key of callbackKeys) url.searchParams.delete(key)
-  // A router hash (including one visited while cleanup was pending) is never an
-  // auth fragment. No implicit tokens are parsed or accepted here.
-  if (callback.fragmentError && isAuthErrorFragment(url.hash)) url.hash = ''
-  window.history.replaceState(window.history.state, '', url.toString())
-  // replaceState does not emit hashchange; keep the custom router in sync when
-  // removing an auth fragment, without adding a replayable history entry.
-  if (url.hash !== previousHash) window.dispatchEvent(new HashChangeEvent('hashchange'))
-}
-
 export function AuthProvider({ children }: { children: ReactNode }) {
   // Capture before the lazy import can initialize the SDK and consume its query.
-  const [callback] = useState(captureCallback)
+  const [callback] = useState(captureAuthCallback)
   const [entryFlow] = useState(createEntryFlow)
   const [state, setState] = useState<AuthState>(() => ({
     session: null, user: null, isLoading: true, error: null,
@@ -83,6 +50,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const finishPasswordRecoveryAction = useRef<(() => void) | null>(null)
 
   useEffect(() => {
+    pruneRegistrationDraft()
     let active = true
     let unsubscribe: (() => void) | undefined
     let authRevision = 0
@@ -97,7 +65,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     let callbackValidated = false
     let passwordRecoveryIdentity: string | null = null
     let passwordRecoveryFinished = false
-    let recoveryEventSession: Session | null = null
+    let recoveryEventIdentity: string | null = null
 
     function observeIdentity(session: Session | null) {
       const next = session?.user.id ?? null
@@ -110,6 +78,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       cleaning = true
       setState(current => ({ ...current, recoveryStatus: 'pending' }))
       try {
+        scrubAuthCallback(true)
         const { supabase } = await clientModule.current!
         if (!active) return false
         const signedOut = await supabase.auth.signOut({ scope: 'local' })
@@ -120,7 +89,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (error || data.session !== null) throw new Error('Local session cleanup not confirmed')
         // Keep the failed markers until local cleanup is confirmed. A reload
         // must never turn a failed account switch into ordinary session restore.
-        removeFailedCallback(callback)
+        scrubAuthCallback(false)
         setState(current => ({ ...current, error: callbackError, recoveryStatus: 'confirmed' }))
         return true
       } catch {
@@ -297,6 +266,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     async function initialize() {
       try {
+        // The SDK consumes callbacks when its client is constructed. Remove
+        // malformed inputs before the import can start an exchange.
+        if (callback.present && !callback.valid) scrubAuthCallback(true)
         clientModule.current ??= import('../lib/supabase')
         const { supabase } = await clientModule.current
         if (!active) return
@@ -305,9 +277,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           if (!active) return
           authRevision += 1
           latestSession = session
-          if (event === 'PASSWORD_RECOVERY' && session?.user.id && session.access_token) {
-            recoveryEventSession = session
-          }
+          if (event === 'PASSWORD_RECOVERY' && session?.access_token) recoveryEventIdentity = session.user.id
           // INITIAL_SESSION may contain an older account during a failed callback.
           // Buffer events until initialization/callback validation has passed.
           if (ready) {
@@ -336,7 +306,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (!active) return
         if (initialized.error) throw initialized.error
         if (callback.present && (
-          callback.hasError || !callback.hasCode || !callback.validCode ||
+          !callback.valid ||
           new URLSearchParams(window.location.search).has('code')
         )) throw new Error('Unprocessed authentication callback')
 
@@ -345,14 +315,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const { data: sessionData, error } = await supabase.auth.getSession()
         if (!active) return
         if (error) throw error
-        const session = callback.passwordRecovery && recoveryEventSession
-          ? recoveryEventSession
-          : authRevision === readRevision ? sessionData.session : latestSession
+        const session = authRevision === readRevision ? sessionData.session : latestSession
         if (callback.present && (!session?.user?.id || !session.access_token)) throw new Error('Callback produced no valid session')
 
         callbackValidated = true
-        if (callback.present && callback.passwordRecovery && session?.user.id && session.access_token) {
-          passwordRecoveryIdentity = session.user.id
+        if (callback.present && callback.passwordRecovery) {
+          if (session?.user.id && session.access_token && (!recoveryEventIdentity || recoveryEventIdentity === session.user.id)) {
+            passwordRecoveryIdentity = session.user.id
+          }
           // The durable reset route carries the authenticated session across a
           // reload. Do not leave the one-shot callback marker behind to be
           // mistaken for a new callback after the SDK consumes its code.

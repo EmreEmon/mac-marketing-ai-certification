@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import lessonManifest from "./lesson-manifest.json";
 import { materializeAttempt } from "../assessment/assessment-engine";
 import { createCourseProgress } from "./course-progress";
+import type { TrustedLearningProgress } from "../certification/certification-api";
 
 const TEST_PROGRESS_KEY = "test:course-progress";
 const progress = createCourseProgress({
@@ -18,6 +19,42 @@ const {
 
 describe("learner state and assessment gating", () => {
   beforeEach(() => localStorage.clear());
+
+  it("restores saved academic completion on a new origin without restoring an answer key", () => {
+    const submittedAt = "2026-11-23T10:00:00Z";
+    const snapshot: TrustedLearningProgress = {
+      userId: "learner",
+      lessons: lessonManifest.units.flatMap(unit => unit.lessons.map(lesson => ({ lessonId: lesson.id, completedAt: submittedAt }))),
+      units: lessonManifest.units.map(unit => ({ unit: unit.unit, attemptCount: 1, latestScore: 6, highestScore: 6, passed: true, latestPassed: true, attemptId: `123e4567-e89b-42d3-a456-42661417400${unit.unit}`, submittedAt })),
+      final: { attemptId: "123e4567-e89b-42d3-a456-426614174009", cycle: 1, attemptInCycle: 1, totalAttemptCount: 1, score: 20, highestScore: 20, passed: true, weakAreas: [], visitedLessonIds: [], submittedAt },
+    };
+    progress.applyTrustedProgress(snapshot);
+    expect(progress.readLearnerState().certificateEligible).toBe(true);
+    expect(progress.getResumeAction()).toEqual({ type: "complete" });
+    expect(progress.getFinalAssessmentProgress().latestScore).toBe(20);
+    expect(progress.getFinalAssessmentProgress().currentAttempt).toBeUndefined();
+    const stored = localStorage.getItem(TEST_PROGRESS_KEY);
+    expect(stored).not.toContain("correctOptionIds");
+    expect(() => progress.applyTrustedProgress({ ...snapshot, units: [{ ...snapshot.units[0], latestScore: 99 }] })).toThrow();
+    expect(localStorage.getItem(TEST_PROGRESS_KEY)).toBe(stored);
+  });
+
+  it("keeps a staged answer immutable across refresh and uses the server's original lock", () => {
+    const blueprint = progress.beginAssessmentAttempt(1);
+    const id = "123e4567-e89b-42d3-a456-426614174000";
+    const attempt = progress.beginTrustedAssessmentAttempt(1, { ...blueprint, id, attemptNumber: 1 });
+    const question = materializeAttempt(attempt)[0];
+    const initial = question.correctOptionIds;
+    progress.updateAssessmentAttempt(1, { answers: { [question.id]: initial } });
+    progress.stageTrustedAssessmentQuestion(1, id, question.id);
+    const alternate = question.options.filter(option => !initial.includes(option.id)).slice(0, initial.length).map(option => option.id);
+    progress.updateAssessmentAttempt(1, { answers: { [question.id]: alternate } });
+    expect(progress.getUnitAssessmentProgress(1).currentAttempt?.answers[question.id]).toEqual(initial);
+    expect(progress.getUnitAssessmentProgress(1).currentAttempt?.pendingQuestionId).toBe(question.id);
+    progress.submitAssessmentQuestion(1, question.id, { attemptId: id, correctOptionIds: initial, answer: alternate });
+    expect(progress.getUnitAssessmentProgress(1).currentAttempt?.answers[question.id]).toEqual(alternate);
+    expect(progress.getUnitAssessmentProgress(1).currentAttempt?.pendingQuestionId).toBeUndefined();
+  });
 
   it("migrates legacy lesson completion without data loss", () => {
     localStorage.setItem(TEST_PROGRESS_KEY, JSON.stringify({ "1.1": { completedAt: "2026-01-01T00:00:00.000Z" }, obsolete: { completedAt: "x" } }));

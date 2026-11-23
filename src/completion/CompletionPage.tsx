@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import type { CertificationApi, TrustedCertificate, TrustedEligibility } from "../certification/certification-api";
+import { useEffect, useRef, useState } from "react";
+import type { CertificationApi, TrustedCertificateStatus } from "../certification/certification-api";
 import { CampaignImage } from "../brand/CampaignArt";
 import "./completion-page.css";
 
@@ -14,36 +14,50 @@ type Props = {
   certification?: CertificationApi;
 };
 
+function certificateLink(value: string | null | undefined) {
+  if (!value) return null;
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" && !url.username && !url.password ? url.href : null;
+  } catch {
+    return null;
+  }
+}
+
 export default function CompletionPage({ learnerName, finalScore, units, onViewCourse, onViewFinalResult, certification }: Props) {
-  const [eligibility, setEligibility] = useState<TrustedEligibility | null>(null);
-  const [certificate, setCertificate] = useState<TrustedCertificate | null>(null);
-  const [issuanceEnabled, setIssuanceEnabled] = useState<boolean | null>(null);
+  const [status, setStatus] = useState<TrustedCertificateStatus | null>(null);
   const [loading, setLoading] = useState(Boolean(certification));
   const [issuing, setIssuing] = useState(false);
+  const issueInFlight = useRef(false);
+  const [statusRevision, setStatusRevision] = useState(0);
   const [error, setError] = useState("");
 
   useEffect(() => {
     if (!certification) return;
     let active = true;
+    setLoading(true);
+    setError("");
     certification.status().then((result) => {
-      if (!active) return;
-      setEligibility(result.eligibility); setCertificate(result.certificate); setIssuanceEnabled(result.issuanceEnabled ?? null); setError("");
+      if (active) setStatus(result);
     }).catch(() => { if (active) setError("Sertifika durumun şu anda görüntülenemiyor. Lütfen daha sonra yeniden dene."); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, [certification]);
+  }, [certification, statusRevision]);
 
   const issue = async () => {
-    if (!certification) return;
+    if (!certification || issueInFlight.current) return;
+    issueInFlight.current = true;
     setIssuing(true); setError("");
     try {
-      const result = await certification.issue();
-      setEligibility(result.eligibility); setCertificate(result.certificate); setIssuanceEnabled(result.issuanceEnabled ?? null);
+      setStatus(await certification.issue());
     } catch { setError("Sertifika düzenlenemedi. Biraz sonra yeniden deneyebilirsin."); }
-    finally { setIssuing(false); }
+    finally { issueInFlight.current = false; setIssuing(false); }
   };
 
+  const { eligibility, certificate, issuanceEnabled } = status ?? {};
   const issued = certificate?.status === "issued";
+  const verificationLink = issued ? certificateLink(certificate.verification_url) : null;
+  const pdfLink = issued ? certificateLink(certificate.pdf_url) : null;
   const pending = certificate?.status === "pending";
   const queued = certificate?.status === "queued";
   const trustedEligible = eligibility?.eligible === true;
@@ -58,9 +72,9 @@ export default function CompletionPage({ learnerName, finalScore, units, onViewC
     : certificate?.status === "issuing" ? "Sertifikan hazırlanıyor."
     : trustedEligible ? "Tamamlama kaydın onaylandı."
     : "Sertifika uygunluğun doğrulanmalı.";
-  const issuanceDescription = issued ? "Sertifikanı aşağıdaki bağlantılardan görüntüleyebilir veya indirebilirsin."
+  const issuanceDescription = issued ? verificationLink || pdfLink ? "Sertifikanı aşağıdaki bağlantılardan görüntüleyebilir veya indirebilirsin." : "Sertifikan düzenlendi. Görüntüleme bağlantısı için destek ekibimizle iletişime geçebilirsin."
     : loading ? "Tamamladığın dersler ve değerlendirme sonuçların doğrulanıyor."
-    : error && !eligibility ? "Sertifika durumunu görmek için daha sonra bu sayfayı tekrar ziyaret edebilirsin."
+    : error && !eligibility ? "Sertifika durumunu yeniden kontrol edebilirsin."
     : pending ? "Başarılı tamamlama kaydın saklandı. Sertifikan hazır olduğunda kayıtlı e-posta adresine gönderilecek. Yeniden başvurmana veya değerlendirmeleri tekrarlamana gerek yok."
     : queued ? "Sertifika isteğin alındı. Sertifikan hazırlandığında kayıtlı e-posta adresine gönderilecek. Yeniden başvurmana gerek yok."
     : certificate?.status === "failed" ? issuanceEnabled === true ? "Tamamlama kaydın korunuyor. Sertifikanı hazırlamak için yeniden deneyebilirsin." : "Tamamlama kaydın korunuyor. Sertifika durumunla ilgili yardım için destek ekibimizle iletişime geçebilirsin."
@@ -96,8 +110,9 @@ export default function CompletionPage({ learnerName, finalScore, units, onViewC
       <p>{issuanceDescription}</p>
       {eligibility && !trustedEligible && !issued && <p>{eligibility.lessonsCompleted} / {eligibility.lessonsRequired} ders · {eligibility.unitAssessmentsPassed} / 6 ünite değerlendirmesi · final {eligibility.finalPassed ? "geçildi" : "bekleniyor"}</p>}
       {error && <p className="assessment-error" role="alert">{error}</p>}
-      {issued && <div className="completion-actions">{certificate.verification_url && <a className="entry-primary" href={certificate.verification_url} target="_blank" rel="noreferrer">Sertifikayı doğrula →</a>}{certificate.pdf_url && <a className="text-button" href={certificate.pdf_url} target="_blank" rel="noreferrer">PDF’i aç</a>}</div>}
+      {(verificationLink || pdfLink) && <div className="completion-actions">{verificationLink && <a className="entry-primary" href={verificationLink} target="_blank" rel="noreferrer">Sertifikayı doğrula →</a>}{pdfLink && <a className="text-button" href={pdfLink} target="_blank" rel="noreferrer">PDF’i aç</a>}</div>}
 
+      {certification && !loading && error && !status && <button type="button" className="entry-primary" onClick={() => setStatusRevision((revision) => revision + 1)}>Durumu yeniden kontrol et</button>}
       {certificate?.status === "failed" && issuanceEnabled === true && trustedEligible && <button type="button" className="entry-primary" onClick={issue} disabled={issuing}>Yeniden dene</button>}
     </aside>
 

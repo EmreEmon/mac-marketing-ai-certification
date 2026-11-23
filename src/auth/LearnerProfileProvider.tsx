@@ -86,9 +86,10 @@ export function LearnerProfileProvider({ children }: { children: ReactNode }) {
     error: authError,
     initializationStatus,
     callbackStatus,
+    passwordRecovery,
     signOut: signOutAuth,
   } = useAuth()
-  const authResolved = !authLoading && !authError && initializationStatus === 'ready' &&
+  const authResolved = !authLoading && !authError && !passwordRecovery && initializationStatus === 'ready' &&
     callbackStatus !== 'pending' && callbackStatus !== 'failed'
   const accessToken = authResolved && user && session?.user.id === user.id && session.access_token
     ? session.access_token
@@ -154,7 +155,9 @@ export function LearnerProfileProvider({ children }: { children: ReactNode }) {
     )
 
     if (showLoading && current()) {
-      setState({
+      // Token rotation revalidates the same account in the background. The
+      // already authorized learner view can stay mounted until that result.
+      setState(previous => previous.userId === expectedUserId && previous.status === 'ready' ? previous : {
         userId: expectedUserId,
         status: 'loading',
         profile: null,
