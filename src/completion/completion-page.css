@@ -56,9 +56,12 @@
 .completion-credential-details { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 24px 0; gap: 0 28px; border-top: 1px solid var(--line); }
 .completion-credential-details > div { min-width: 0; padding: 17px 0; border-bottom: 1px solid var(--line); }
 .completion-credential-details dt { margin-bottom: 7px; color: var(--muted); font-size: 14px; }
-.completion-credential-details dd { margin: 0; font-size: 16px; font-weight: 600; line-height: 1.5; overflow-wrap: anywhere; user-select: text; }
+.completion-credential-details dd { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; margin: 0; font-size: 16px; font-weight: 600; line-height: 1.5; overflow-wrap: anywhere; user-select: text; }
+.credential-copy-button { min-height: 36px; border: 1px solid var(--line); border-radius: 4px; padding: 6px 10px; background: transparent; color: var(--ink); font-size: 13px; font-weight: 600; cursor: pointer; }
 .completion-linkedin .linkedin-profile-button { display: inline-flex; justify-content: center; text-decoration: none; background: #0a66c2; color: white; }
-.completion-linkedin .completion-linkedin-note { font-size: 14px; }
+.completion-linkedin .linkedin-profile-button:disabled { background: #eae4d9; color: #625b51; }
+.completion-linkedin .completion-linkedin-note { margin-bottom: 0; font-size: 14px; }
+.completion-linkedin .completion-linkedin-note:empty { margin: 0; }
 .completion-email-help { border-top: 1px solid var(--line); margin-top: 24px; padding-top: 19px; }
 .completion-email-help summary { cursor: pointer; font-size: 16px; font-weight: 600; }
 .completion-email-help a { color: inherit; text-decoration: underline; overflow-wrap: anywhere; }
