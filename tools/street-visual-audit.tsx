@@ -9,6 +9,7 @@ import LessonPlayer from '../src/lesson-player/LessonPlayer'
 import UnitAssessment from '../src/assessment/UnitAssessment'
 import FinalAssessment from '../src/assessment/FinalAssessment'
 import CompletionPage from '../src/completion/CompletionPage'
+import QaCompletion from '../src/dev/QaCompletion'
 import AuthEntry from '../src/auth/AuthEntry'
 import { createEntryFlow } from '../src/auth/auth-entry-state'
 import { createLearningCache, LearningCacheContext } from '../src/auth/LearningCacheProvider'
@@ -89,6 +90,7 @@ it('renders isolated audit fixtures from real screens without contacting any ser
     const status=async()=>({eligibility:{eligible:state!=='unverified',reason:state==='unverified'?'lessons_incomplete':'eligible',lessonsCompleted:state==='unverified'?20:35,lessonsRequired:35,unitAssessmentsPassed:6,finalPassed:true,issuanceStatus:state},certificate:['unverified','eligible'].includes(state)?null:{status:state,verification_url:state==='issued'?'https://example.invalid/certificate':null,pdf_url:state==='issued'?'https://example.invalid/certificate.pdf':null},issuanceEnabled:state!=='pending'})
     await mount(<CompletionPage learnerName="Deniz" finalScore={19} units={manifest.units} onViewCourse={()=>{}} onViewFinalResult={()=>{}} certification={{status,issue:status} as never}/>);capture('completion-'+state,'Completion · '+state,true)
   }
+  await mount(<QaCompletion learnerName="Deniz" finalScore={19} units={manifest.units} onViewCourse={()=>{}} onViewFinalResult={()=>{}}/>);capture('completion-internal-qa','Completion · internal QA sample',true)
   expect(network).not.toHaveBeenCalled()
   const cssFiles=['src/lesson-player/lesson-player.css','src/assessment/assessment.css','src/completion/completion-page.css','src/info/info-pages.css','src/app.css','src/auth/street-auth.css','src/street-poster.css']
   const css=cssFiles.map(f=>readFileSync(resolve(f),'utf8')).join('\n')

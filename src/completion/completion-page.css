@@ -48,7 +48,29 @@
 .completion-actions a { text-decoration: none; }
 .completion-page button:focus-visible, .completion-page a:focus-visible { outline: 3px solid var(--ink, #171717); outline-offset: 4px; }
 .completion-storage-note { max-width: 800px; margin: -11px 0 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
+.completion-linkedin { min-width: 0; border: 1px solid var(--ink); background: #fff9eb; padding: clamp(24px, 4vw, 38px); box-shadow: 5px 5px 0 var(--ink); margin-right: 5px; }
+.completion-linkedin-heading { display: flex; align-items: center; gap: 18px; }
+.completion-linkedin-icon { display: grid; place-items: center; width: 52px; height: 52px; flex-shrink: 0; border-radius: 4px; background: #0a66c2; color: white; font: 700 32px Arial, sans-serif; }
+.completion-linkedin h2 { margin: 9px 0 0; font-size: clamp(27px, 3.5vw, 39px); line-height: 1.1; letter-spacing: -.03em; }
+.completion-linkedin p { max-width: 780px; font-size: 16px; line-height: 1.65; color: var(--muted); }
+.completion-credential-details { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 24px 0; gap: 0 28px; border-top: 1px solid var(--line); }
+.completion-credential-details > div { min-width: 0; padding: 17px 0; border-bottom: 1px solid var(--line); }
+.completion-credential-details dt { margin-bottom: 7px; color: var(--muted); font-size: 14px; }
+.completion-credential-details dd { margin: 0; font-size: 16px; font-weight: 600; line-height: 1.5; overflow-wrap: anywhere; user-select: text; }
+.completion-linkedin .linkedin-profile-button { display: inline-flex; justify-content: center; text-decoration: none; background: #0a66c2; color: white; }
+.completion-linkedin .completion-linkedin-note { font-size: 14px; }
+.completion-email-help { border-top: 1px solid var(--line); margin-top: 24px; padding-top: 19px; }
+.completion-email-help summary { cursor: pointer; font-size: 16px; font-weight: 600; }
+.completion-email-help a { color: inherit; text-decoration: underline; overflow-wrap: anywhere; }
+.qa-completion-preview { max-width: 1080px; margin: 24px auto; border: 2px dashed var(--ink); padding: 24px; background: #fff1bc; }
+.qa-completion-preview h1 { font-size: 24px; }
+.qa-completion-preview p { font-size: 16px; line-height: 1.6; }
+.qa-completion-preview select { max-width: 100%; margin-top: 8px; padding: 10px; color: var(--ink); background: #fff9eb; font: inherit; }
 @media (max-width: 760px) {
+  .completion-credential-details { grid-template-columns: 1fr; }
+  .linkedin-profile-button { width: 100%; }
+  .completion-linkedin-heading { align-items: flex-start; gap: 12px; }
+  .completion-linkedin-icon { width: 42px; height: 42px; font-size: 27px; }
   .completion-page { gap: 27px; margin: 14px auto 35px; padding: 0 8px; }
   .completion-hero { display: block; padding-top: 28px; }
   .completion-hero h1 { margin: 21px 0 20px; padding-right: 0; font-size: clamp(37px, 10vw, 54px); }
