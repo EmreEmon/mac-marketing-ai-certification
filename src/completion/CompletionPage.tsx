@@ -15,6 +15,10 @@ type Props = {
   readOnlyPreview?: boolean;
 };
 
+const certificateName = "Marketing AI Certification";
+const issuingOrganization = "MMA ACADEMY";
+const issueDateFormat = new Intl.DateTimeFormat("tr-TR", { month: "long", year: "numeric", timeZone: "UTC" });
+
 function certificateLink(value: string | null | undefined) {
   if (!value) return null;
   try {
@@ -25,6 +29,29 @@ function certificateLink(value: string | null | undefined) {
   }
 }
 
+function certificateIssueDate(value: string | null | undefined) {
+  if (!value || !/^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2}))?$/.test(value)) return null;
+  const date = new Date(value);
+  const calendarDay = value.slice(0, 10);
+  if (new Date(calendarDay).toJSON()?.slice(0, 10) !== calendarDay || !Number.isFinite(date.getTime()) || date.getUTCFullYear() < 1) return null;
+  return date;
+}
+
+function linkedInCertificateLink(issueDate: Date | null, credentialId: string | undefined, verificationLink: string | null) {
+  const params = new URLSearchParams({
+    startTask: "CERTIFICATION_NAME",
+    name: certificateName,
+    organizationName: issuingOrganization,
+  });
+  if (issueDate) {
+    params.set("issueYear", String(issueDate.getUTCFullYear()));
+    params.set("issueMonth", String(issueDate.getUTCMonth() + 1));
+  }
+  if (credentialId) params.set("certId", credentialId);
+  if (verificationLink) params.set("certUrl", verificationLink);
+  return `https://www.linkedin.com/profile/add?${params}`;
+}
+
 export default function CompletionPage({ learnerName, finalScore, units, onViewCourse, onViewFinalResult, certification, readOnlyPreview = false }: Props) {
   const [status, setStatus] = useState<TrustedCertificateStatus | null>(null);
   const [loading, setLoading] = useState(Boolean(certification));
@@ -32,6 +59,7 @@ export default function CompletionPage({ learnerName, finalScore, units, onViewC
   const issueInFlight = useRef(false);
   const [statusRevision, setStatusRevision] = useState(0);
   const [error, setError] = useState("");
+  const [copyMessage, setCopyMessage] = useState("");
 
   useEffect(() => {
     if (!certification) return;
@@ -55,10 +83,23 @@ export default function CompletionPage({ learnerName, finalScore, units, onViewC
     finally { issueInFlight.current = false; setIssuing(false); }
   };
 
+  const copyCredential = async (value: string, label: string) => {
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopyMessage(`${label} kopyalandı.`);
+    } catch {
+      setCopyMessage("Bilgiyi seçip elle kopyalayabilirsin.");
+    }
+  };
+
   const { eligibility, certificate, issuanceEnabled } = status ?? {};
   const issued = certificate?.status === "issued";
-  const verificationLink = issued ? certificateLink(certificate.verification_url) : null;
-  const pdfLink = issued ? certificateLink(certificate.pdf_url) : null;
+  const issuedCertificate = issued && !readOnlyPreview ? certificate : null;
+  const verificationLink = certificateLink(issuedCertificate?.verification_url);
+  const pdfLink = certificateLink(issuedCertificate?.pdf_url);
+  const issueDate = certificateIssueDate(issuedCertificate?.issued_at);
+  const credentialId = issuedCertificate?.provider_certificate_id?.trim();
+  const linkedInLink = issuedCertificate ? linkedInCertificateLink(issueDate, credentialId, verificationLink) : null;
   const pending = certificate?.status === "pending";
   const queued = certificate?.status === "queued";
   const trustedEligible = eligibility?.eligible === true;
@@ -119,15 +160,29 @@ export default function CompletionPage({ learnerName, finalScore, units, onViewC
 
     {(trustedEligible || issued) && <section className="completion-linkedin" aria-labelledby="linkedin-title">
       <div className="completion-linkedin-heading"><span className="completion-linkedin-icon" aria-hidden="true">in</span><div><span className="entry-eyebrow">Başarını görünür kıl</span><h2 id="linkedin-title">LinkedIn profiline ekle.</h2></div></div>
-      <p>{issued ? "Sertifikanı LinkedIn profilindeki Lisanslar ve Sertifikalar bölümüne ekleyebilirsin." : "Sertifikan e-postana ulaştığında LinkedIn profilindeki Lisanslar ve Sertifikalar bölümüne ekleyebilirsin."} LinkedIn formunu açıp aşağıdaki bilgileri gir. Kaydetmeden önce sertifikandaki bilgileri kontrol et.</p>
-      <dl className="completion-credential-details">
-        <div><dt>Sertifika adı</dt><dd>Marketing AI Certification</dd></div>
-        <div><dt>Veren kuruluş</dt><dd>MMA ACADEMY</dd></div>
-        <div><dt>Veriliş tarihi</dt><dd>Sertifikanda yazan tarih</dd></div>
-        <div><dt>Belge bağlantısı</dt><dd>{verificationLink ?? "E-postandaki sertifika sayfasının bağlantısı"}</dd></div>
-      </dl>
-      {readOnlyPreview ? <button type="button" className="entry-primary linkedin-profile-button" disabled>LinkedIn’e ekle</button> : <a className="entry-primary linkedin-profile-button" href="https://www.linkedin.com/profile/add?startTask=CERTIFICATION_NAME" target="_blank" rel="noopener noreferrer">LinkedIn’e ekle</a>}
-      <p className="completion-linkedin-note">Düğme LinkedIn’de yeni bir sekme açar. Bilgiler otomatik doldurulmaz; profilini kaydetme adımını sen tamamlarsın.</p>
+      {linkedInLink ? <>
+        <p>LinkedIn’in Lisanslar ve Sertifikalar formu yeni bir sekmede açılır. Eksik alanları aşağıdaki bilgilerle doldur, ardından kontrol edip kaydet.</p>
+        <dl className="completion-credential-details">
+          {[
+            { label: "Sertifika adı", value: certificateName },
+            { label: "Veren kuruluş", value: issuingOrganization },
+            { label: "Veriliş tarihi", value: issueDate ? issueDateFormat.format(issueDate) : null, fallback: "Sertifikanda yazan tarih" },
+            { label: "Belge kimliği", value: credentialId },
+            { label: "Belge bağlantısı", value: verificationLink, fallback: "Sertifika e-postandaki doğrulama bağlantısı" },
+          ].filter(({ value, fallback }) => value || fallback).map(({ label, value, fallback }) => <div key={label}>
+            <dt>{label}</dt>
+            <dd>
+              <span>{value ?? fallback}</span>
+              {value && <button type="button" className="credential-copy-button" aria-label={`${label} alanını kopyala`} onClick={() => void copyCredential(value, label)}>Kopyala</button>}
+            </dd>
+          </div>)}
+        </dl>
+        <a className="entry-primary linkedin-profile-button" href={linkedInLink} target="_blank" rel="noopener noreferrer">LinkedIn’e ekle</a>
+        <p className="completion-linkedin-note" role="status">{copyMessage}</p>
+      </> : <>
+        <p>{readOnlyPreview ? "LinkedIn’e ekleme bu önizlemede devre dışı." : "Sertifikan düzenlendiğinde LinkedIn profilindeki Lisanslar ve Sertifikalar bölümüne ekleyebilirsin."}</p>
+        <button type="button" className="entry-primary linkedin-profile-button" disabled>LinkedIn’e ekle</button>
+      </>}
       <details className="completion-email-help"><summary>Sertifika e-postanı bulamıyor musun?</summary><p>Program hesabında kullandığın e-posta adresini, spam ve gereksiz posta klasörlerini kontrol et. Yardım için <a href="mailto:emre@mmaglobal.com">emre@mmaglobal.com</a> adresine yazabilirsin. Yeniden sınava girmene gerek yok.</p></details>
     </section>}
 
