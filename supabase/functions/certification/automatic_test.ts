@@ -1,4 +1,5 @@
 import { createCertificationHandler } from "./handler.ts";
+import { COURSE_ID } from "./issuance.ts";
 import { releaseHeldCertificates } from "../../../tools/release_held_certificates.ts";
 import bank from "./_shared/final-question-bank.private.json" with {
   type: "json",
@@ -39,6 +40,7 @@ function harness(
     unitLock?: { answer: string[] | null };
     enabled?: string | null;
     existingCertificate?: Row;
+    providerResult?: Row;
   } = {},
 ) {
   let attempt: Row = {
@@ -60,8 +62,10 @@ function harness(
   class Query {
     patch: Row | null = null;
     filters: [string, unknown][] = [];
+    columns: string[] = [];
     constructor(readonly table: string) {}
-    select() {
+    select(columns: string) {
+      this.columns = columns.split(",");
       return this;
     }
     eq(key: string, value: unknown) {
@@ -129,11 +133,24 @@ function harness(
         return { data: { ...attempt }, error: null };
       }
       if (this.table === "certificate_issuances") {
+        const scoped: Row = {
+          user_id: "user",
+          course_id: COURSE_ID,
+          ...issuance,
+        };
         if (
-          this.patch && issuance &&
-          this.filters.every(([key, value]) => issuance![key] === value)
-        ) issuance = { ...issuance, ...this.patch };
-        return { data: issuance, error: null };
+          !issuance ||
+          !this.filters.every(([key, value]) => scoped[key] === value)
+        ) {
+          return { data: null, error: null };
+        }
+        if (this.patch) issuance = { ...issuance, ...this.patch };
+        const data = Object.fromEntries(
+          Object.entries(issuance).filter(([key]) =>
+            this.columns.includes(key)
+          ),
+        );
+        return { data, error: null };
       }
       throw new Error(`Unexpected table ${this.table}`);
     }
@@ -183,7 +200,13 @@ function harness(
       retries.push(args.p_retry_failed);
       if (!attempt.passed) return { data: { eligible: false, claimed: false } };
       if (issuance && !(issuance.status === "failed" && args.p_retry_failed)) {
-        return { data: { claimed: false, status: issuance.status } };
+        return {
+          data: {
+            claimed: false,
+            issuanceId: issuance.id,
+            status: issuance.status,
+          },
+        };
       }
       issuance = { id: "issuance", claim_token: "token", status: "issuing" };
       return {
@@ -225,6 +248,14 @@ function harness(
         email: "learner@example.invalid",
         name: "Test Learner",
       });
+      if (options.providerResult) {
+        equal(issuance?.status, "issuing");
+        issuance = {
+          ...issuance,
+          ...options.providerResult,
+          claim_token: null,
+        };
+      }
       return new Response("test", { status: options.webhookStatus ?? 200 });
     }) as typeof fetch,
   });
@@ -269,6 +300,47 @@ Deno.test("passing final automatically queues one request; repeated and concurre
   equal((await h.submit()).body.certificate.status, "queued");
   equal(h.posts(), 1);
   equal(h.retries.every((retry) => retry === false), true);
+});
+Deno.test("a fast provider callback returns the issued credential even while the dispatch response is pending", async () => {
+  const providerResult = {
+    status: "issued",
+    provider_certificate_id: "8dbd239f6fce4179bd3c82ca0baab6a1",
+    verification_url: "https://certopus.com/c/8dbd239f6fce4179bd3c82ca0baab6a1",
+    issued_at: "2026-11-25T00:00:00Z",
+  };
+  for (const webhookStatus of [200, 500]) {
+    const h = harness({ providerResult, webhookStatus });
+    const result = await h.submit();
+    equal(result.status, 200);
+    equal(result.body.passed, true);
+    equal(result.body.certificate, providerResult);
+    equal((await h.submit()).body.certificate, providerResult);
+    equal(
+      (await h.submit({ action: "issue" })).body.certificate,
+      providerResult,
+    );
+    equal(h.issuance()?.claim_token, null);
+    equal(h.posts(), 1);
+  }
+});
+Deno.test("a lost dispatch claim only trusts an issued row for the same learner and course", async () => {
+  for (
+    const providerResult of [
+      { status: "queued" },
+      { status: "issued", user_id: "other-user" },
+      { status: "issued", course_id: "other-course" },
+    ]
+  ) {
+    const h = harness({ providerResult });
+    const result = await h.submit();
+    equal(result.body.passed, true);
+    equal(result.body.certificate, {
+      status: "reconciliation_required",
+      last_error_code: "issuance_unavailable",
+    });
+    equal(h.issuance()?.status, providerResult.status);
+    equal(h.posts(), 1);
+  }
 });
 Deno.test("persisted failed result wins over a concurrent passing submission", async () => {
   const h = harness({ lostRace: true });
@@ -579,18 +651,18 @@ Deno.test("held cohort dry-run is read-only and execution only claims known unse
             : { first_name: "Test", last_name: "Learner" },
         });
       }
+      if (this.patch) {
+        const entry = [...stored].find(([, row]) => row.id === this.filters.id);
+        if (!entry) throw new Error("Unexpected issuance write");
+        const [userId, current] = entry;
+        equal(current.claim_token, this.filters.claim_token);
+        const updated = { ...current, ...this.patch };
+        stored.set(userId, updated);
+        return Promise.resolve({ data: updated });
+      }
       return Promise.resolve({
         data: stored.get(this.filters.user_id) ?? null,
       });
-    }
-    single() {
-      const entry = [...stored].find(([, row]) => row.id === this.filters.id);
-      if (!entry || !this.patch) throw new Error("Unexpected issuance write");
-      const [userId, current] = entry;
-      equal(current.claim_token, this.filters.claim_token);
-      const updated = { ...current, ...this.patch };
-      stored.set(userId, updated);
-      return Promise.resolve({ data: updated });
     }
   }
 
