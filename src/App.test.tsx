@@ -130,6 +130,11 @@ describe("application progression wiring", () => {
     fireEvent.click(screen.getByText("Force final pass (18/24)"));
     await navigate("/completion");
     await screen.findByText(/QA modu: Bu ekran/);
+    expect(await screen.findByRole("heading", { name: "LinkedIn profiline ekle." })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "LinkedIn’e ekle" })).toBeDisabled();
+    fireEvent.change(screen.getByLabelText("Sertifika durumu önizlemesi"), { target: { value: "issued" } });
+    expect(await screen.findByRole("heading", { name: "Sertifikan hazır." })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "LinkedIn’e ekle" })).not.toBeInTheDocument();
     expect(localStorage.getItem(PROGRESS_KEY)).toBe(saved);
     fireEvent.click(screen.getByText("Reset orientation/onboarding"));
     await waitFor(() => expect(window.location.hash).toBe("#/introduction"));

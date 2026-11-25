@@ -11,7 +11,8 @@ type Props = {
   units: CompletedUnit[];
   onViewCourse: () => void;
   onViewFinalResult: () => void;
-  certification?: CertificationApi;
+  certification?: Pick<CertificationApi, "status" | "issue">;
+  readOnlyPreview?: boolean;
 };
 
 function certificateLink(value: string | null | undefined) {
@@ -24,7 +25,7 @@ function certificateLink(value: string | null | undefined) {
   }
 }
 
-export default function CompletionPage({ learnerName, finalScore, units, onViewCourse, onViewFinalResult, certification }: Props) {
+export default function CompletionPage({ learnerName, finalScore, units, onViewCourse, onViewFinalResult, certification, readOnlyPreview = false }: Props) {
   const [status, setStatus] = useState<TrustedCertificateStatus | null>(null);
   const [loading, setLoading] = useState(Boolean(certification));
   const [issuing, setIssuing] = useState(false);
@@ -115,6 +116,20 @@ export default function CompletionPage({ learnerName, finalScore, units, onViewC
       {certification && !loading && error && !status && <button type="button" className="entry-primary" onClick={() => setStatusRevision((revision) => revision + 1)}>Durumu yeniden kontrol et</button>}
       {certificate?.status === "failed" && issuanceEnabled === true && trustedEligible && <button type="button" className="entry-primary" onClick={issue} disabled={issuing}>Yeniden dene</button>}
     </aside>
+
+    {(trustedEligible || issued) && <section className="completion-linkedin" aria-labelledby="linkedin-title">
+      <div className="completion-linkedin-heading"><span className="completion-linkedin-icon" aria-hidden="true">in</span><div><span className="entry-eyebrow">Başarını görünür kıl</span><h2 id="linkedin-title">LinkedIn profiline ekle.</h2></div></div>
+      <p>{issued ? "Sertifikanı LinkedIn profilindeki Lisanslar ve Sertifikalar bölümüne ekleyebilirsin." : "Sertifikan e-postana ulaştığında LinkedIn profilindeki Lisanslar ve Sertifikalar bölümüne ekleyebilirsin."} LinkedIn formunu açıp aşağıdaki bilgileri gir. Kaydetmeden önce sertifikandaki bilgileri kontrol et.</p>
+      <dl className="completion-credential-details">
+        <div><dt>Sertifika adı</dt><dd>Marketing AI Certification</dd></div>
+        <div><dt>Veren kuruluş</dt><dd>MMA ACADEMY</dd></div>
+        <div><dt>Veriliş tarihi</dt><dd>Sertifikanda yazan tarih</dd></div>
+        <div><dt>Belge bağlantısı</dt><dd>{verificationLink ?? "E-postandaki sertifika sayfasının bağlantısı"}</dd></div>
+      </dl>
+      {readOnlyPreview ? <button type="button" className="entry-primary linkedin-profile-button" disabled>LinkedIn’e ekle</button> : <a className="entry-primary linkedin-profile-button" href="https://www.linkedin.com/profile/add?startTask=CERTIFICATION_NAME" target="_blank" rel="noopener noreferrer">LinkedIn’e ekle</a>}
+      <p className="completion-linkedin-note">Düğme LinkedIn’de yeni bir sekme açar. Bilgiler otomatik doldurulmaz; profilini kaydetme adımını sen tamamlarsın.</p>
+      <details className="completion-email-help"><summary>Sertifika e-postanı bulamıyor musun?</summary><p>Program hesabında kullandığın e-posta adresini, spam ve gereksiz posta klasörlerini kontrol et. Yardım için <a href="mailto:emre@mmaglobal.com">emre@mmaglobal.com</a> adresine yazabilirsin. Yeniden sınava girmene gerek yok.</p></details>
+    </section>}
 
     <div className="completion-actions"><button type="button" className="entry-primary" onClick={onViewCourse}>Programı yeniden görüntüle →</button><button type="button" className="text-button" onClick={onViewFinalResult}>Final sonucunu görüntüle</button></div>
     <p className="completion-storage-note">{trustedEligible || issued ? "Başarılı tamamlama kaydın saklanır. Sertifika durumunu bu sayfadan takip edebilirsin." : "Sertifika uygunluğun, tamamlanan dersler ve değerlendirme sonuçlarına göre doğrulanır."}</p>

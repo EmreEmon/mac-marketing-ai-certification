@@ -1,0 +1,105 @@
+MAC CERTIFICATE DESIGN + LINKEDIN — IMPLEMENTATION TASKS
+25 November 2026
+
+Chosen delivery path
+Use the existing trusted Supabase -> Zapier -> Certopus email workflow. Learners
+open their issued credential from the email and can use the credential page's
+LinkedIn option. The course completion page also opens LinkedIn's manual
+certification form and provides the program/issuer details. No new callback is
+required for this path. Do not promise autofill: LinkedIn's current guidance says
+members must enter the information themselves and save their own profile.
+
+1. Prepare the final certificate artwork
+   Obtain the approved master artwork, approved issuer name, signatures and any
+   required date/credential-ID text. Leave the recipient name and other dynamic
+   fields blank in the background artwork. Preserve the correct aspect ratio.
+   Certopus supports SVG, PNG and JPG backgrounds; its guide recommends vector
+   SVG without embedded raster images. If the supplied master is PDF, export an
+   approved supported background rather than flattening a sample recipient name.
+
+2. Select the correct Certopus category
+   Open the existing MMA ACADEMY organisation, MAC Certification event and
+   Completion recipient category. Reconfirm these names in the signed-in account.
+   Do not replace or reuse the separate MarTech Certification design.
+   Under Credential Design, choose Select Certificate Design -> YOUR CUSTOM
+   DESIGN. Set Change Layout to the artwork's page size and orientation.
+   Choose Change Background -> Import Images -> USE AS BACKGROUND, then save.
+
+3. Place dynamic fields
+   Add Certopus's Name variable, then any approved date, credential identifier
+   and verification/QR elements. Do not bake a learner's name into the artwork.
+   Ensure long names and Turkish characters render correctly. Check spelling,
+   fonts, alignment, print/PDF output, signature sharpness and QR verification.
+   If custom variables require data that the existing webhook does not send,
+   agree on their source before adding them; the current payload sends learner
+   name/email, course ID/title, issuance ID and idempotency key.
+
+4. Associate the issuing organisation with LinkedIn
+   Obtain the APPROVED MMA LinkedIn company page's numeric organisation ID from
+   its page admin. Do not guess or use an unrelated MMA company.
+   In Certopus organisation settings, choose EDIT, set the LinkedIn company ID,
+   SAVE and use CHECK to confirm the correct page. This associates the credential
+   page's LinkedIn action with the intended issuing organisation. Confirm that
+   the learner-facing issuer name matches the completion page's MMA ACADEMY copy.
+
+5. Configure and review the credential email
+   Confirm sender/reply-to, subject and approved body. Include the personalised
+   credential page link and instructions to use its LinkedIn option. The website
+   alternatively opens the LinkedIn form; the learner can copy the credential URL
+   from that email/page and enter the actual issue date shown on the certificate.
+   Never claim an email was delivered merely because a credential was generated
+   or a Zapier webhook returned success.
+
+6. Continue the correct Zap and preserve mappings
+   Reconfirm the existing unpublished MMA AI Certification -> Certopus Zap
+   (historical draft ID 380935106); leave the separate incomplete draft off.
+   Keep Webhooks by Zapier -> Catch Hook and the existing company Certopus
+   connection. Confirm Create Credential uses the approved MAC category/design.
+   Preserve learner__name -> recipient Name and learner__email -> recipient Email.
+   Verify generate, publish and MAILING settings explicitly. Preserve issuanceId
+   and idempotencyKey in Zap History. Do not expose the Catch Hook URL in the site.
+
+7. Perform one controlled end-to-end test
+   Choose one authorised test name and inbox and approve using a test credit and
+   creating/publishing/emailing that credential. Keep production issuance held
+   and do not release the learner cohort for this test. Check the generated PDF,
+   personalisation, verification URL/QR and actual email arrival independently.
+   Follow the LinkedIn action up to the form; inspect issuer/program details and
+   the manual credential URL/date fields. The test owner decides whether to save
+   anything to their real LinkedIn profile. Do not publish a fictional credential.
+
+8. Publish the verified delivery workflow
+   Confirm the correct Zap is published and the server-only Supabase webhook
+   secret points to it. The website never sends directly to Certopus or Zapier.
+   Existing production RPCs and the certification function remain the eligibility
+   boundary. No database migration or function change is needed for the new
+   completion-page LinkedIn action.
+
+9. Release saved eligible completions, then enable future issuance
+   Follow CERTOPUS-INTEGRATION-RUNBOOK.md section 10: dry-run the cohort first,
+   inspect skipped/ambiguous/already queued cases, then execute the approved
+   batch while the Edge Function remains held. Verify downstream results.
+   Enable CERTIFICATE_ISSUANCE_ENABLED=true only when live issuance is approved,
+   then run the documented catch-up preview/release for completions during the
+   transition. Changing the flag alone does not release the old cohort.
+
+10. Verify and hand off both sites
+    Regular site: academic completion, email delivery guidance, manual LinkedIn
+    form and verified-link handling. No false issued/delivered status.
+    Marcom internal QA: same visual completion page, simulated certificate states,
+    explicit QA notice and disabled external LinkedIn action. No real issuance.
+    The current integration records accepted webhook requests as queued. It does
+    not automatically sync issued links back. The email path remains usable;
+    an in-page verified URL appears only when a trusted issued record contains it.
+    Retain the web team's separate mmamea.org policy, consent and host acceptance
+    checklist. Keep certificates held until steps 1-8 and release approval pass.
+
+Official references checked on 25 November 2026
+Custom artwork:
+https://help.certopus.com/en/articles/9054495-how-to-design-a-custom-certificate
+Variables and long names:
+https://help.certopus.com/en/articles/9054083-how-to-design-a-certificate-using-certopus-templates
+LinkedIn company association:
+https://help.certopus.com/en/articles/9037733-how-to-associate-our-digital-credentials-with-my-linkedin-company-page
+LinkedIn manual Add to Profile behaviour:
+https://www.linkedin.com/help/linkedin/answer/a528030

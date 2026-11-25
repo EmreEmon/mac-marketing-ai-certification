@@ -17,6 +17,28 @@ function api(overrides: Partial<CertificationApi>): CertificationApi {
 }
 
 describe("trusted certificate completion state", () => {
+  it("opens the manual LinkedIn form without sending learner data or implying email delivery", async () => {
+    const certification = api({ status: vi.fn().mockResolvedValue({ eligibility: eligible, certificate: { status: "pending", verification_url: "https://example.com/unreleased" }, issuanceEnabled: false }) });
+    render(<CompletionPage {...props} certification={certification} />);
+    const link = await screen.findByRole("link", { name: "LinkedIn’e ekle" });
+    expect(link).toHaveAttribute("href", "https://www.linkedin.com/profile/add?startTask=CERTIFICATION_NAME");
+    expect(link).toHaveAttribute("rel", "noopener noreferrer");
+    expect(screen.getByText(/Sertifikan e-postana ulaştığında/)).toBeInTheDocument();
+    expect(screen.getByText(/Bilgiler otomatik doldurulmaz/)).toBeInTheDocument();
+    expect(screen.queryByText("https://example.com/unreleased")).not.toBeInTheDocument();
+    expect(certification.issue).not.toHaveBeenCalled();
+  });
+
+  it("shows the confirmed verification URL beside the LinkedIn form and hides sharing for unverified completion", async () => {
+    const certification = api({ status: vi.fn().mockResolvedValue({ eligibility: { ...eligible, eligible: false }, certificate: null }) });
+    const view = render(<CompletionPage {...props} certification={certification} />);
+    await screen.findByText("Kontrol bekleniyor");
+    expect(screen.queryByRole("link", { name: "LinkedIn’e ekle" })).not.toBeInTheDocument();
+    view.unmount();
+    render(<CompletionPage {...props} certification={api({ status: vi.fn().mockResolvedValue({ eligibility: eligible, certificate: { status: "issued", verification_url: "https://verify.example/credential-123" } }) })} />);
+    expect(await screen.findByText("https://verify.example/credential-123")).toBeInTheDocument();
+  });
+
   it("rejects executable or credential-bearing provider links", async () => {
     const certification = api({ status: vi.fn().mockResolvedValue({ eligibility: eligible, certificate: { status: "issued", verification_url: "javascript:alert(1)", pdf_url: "https://user:password@example.com/certificate.pdf" }, issuanceEnabled: true }) });
     render(<CompletionPage {...props} certification={certification} />);
