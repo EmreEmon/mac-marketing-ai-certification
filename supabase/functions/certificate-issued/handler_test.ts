@@ -292,3 +292,33 @@ Deno.test("reads the canonical issued row when another callback wins the update"
     assert.equal(test.calls.at(-1)?.method, "GET");
   }
 });
+
+Deno.test("accepts one Certopus line item and rejects ambiguous batches", async () => {
+  const test = fixture();
+  const response = await test.handle(callback(JSON.stringify({
+    ...result,
+    certificateId: [CERTIFICATE_ID],
+    issuedDate: [result.issuedDate],
+  })));
+  assert.equal(response.status, 200);
+  assert.equal(test.updates[0].provider_certificate_id, CERTIFICATE_ID);
+  assert.equal(test.updates[0].issued_at, "2026-11-25T00:00:00.000Z");
+  for (
+    const fields of [
+      { certificateId: [] },
+      { certificateId: [CERTIFICATE_ID, OTHER_CERTIFICATE_ID] },
+      { certificateId: [[CERTIFICATE_ID]] },
+      { issuedDate: [] },
+      { issuedDate: [result.issuedDate, result.issuedDate] },
+      { issuanceId: [ISSUANCE_ID] },
+    ]
+  ) {
+    const invalid = fixture();
+    assert.equal(
+      (await invalid.handle(callback(JSON.stringify({ ...result, ...fields }))))
+        .status,
+      400,
+    );
+    assert.equal(invalid.calls.length, 0);
+  }
+});

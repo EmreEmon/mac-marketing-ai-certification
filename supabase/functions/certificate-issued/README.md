@@ -46,7 +46,8 @@ The callback accepts a UUID issuance ID and a 32-character hexadecimal
 certificate ID. It builds `https://certopus.com/c/<certificateId>` and stores
 the certificate's calendar date at midnight UTC. The issuance ID links the
 result to the learner already on the row. Supply only the three mapped fields
-above.
+above. Certopus ID and date fields may arrive as single-item line-item arrays;
+the callback accepts exactly one item and rejects empty or multiple-item arrays.
 
 ## Verify and recover
 

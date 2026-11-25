@@ -86,10 +86,14 @@ function parseResult(value: unknown) {
     !value || typeof value !== "object" || Array.isArray(value) ||
     Object.keys(value).length !== 3
   ) return null;
-  const { issuanceId, certificateId, issuedDate } = value as Record<
-    string,
-    unknown
-  >;
+  const fields = value as Record<string, unknown>;
+  const issuanceId = fields.issuanceId;
+  // Certopus exposes these fields as line items in Zapier, even for one learner.
+  // Never silently choose one credential from a multi-recipient response.
+  const single = (field: unknown) =>
+    Array.isArray(field) ? (field.length === 1 ? field[0] : null) : field;
+  const certificateId = single(fields.certificateId);
+  const issuedDate = single(fields.issuedDate);
   if (
     typeof issuanceId !== "string" ||
     !/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(issuanceId) ||
