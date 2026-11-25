@@ -2,6 +2,8 @@ import type { SupabaseClient } from "npm:@supabase/supabase-js@2.116.0";
 import { dispatchCertificateToZapier } from "./core.ts";
 
 export const COURSE_ID = "d31e2a90-b648-4c77-9a3b-04d8e6f12001";
+const CERTIFICATE_FIELDS =
+  "status,provider_certificate_id,verification_url,pdf_url,image_url,issued_at,last_error_code";
 
 type Certificate = {
   status: string;
@@ -44,6 +46,16 @@ export async function issueCertificate({
   claimMode: "automatic" | "explicit" | "held";
   fetcher?: typeof fetch;
 }): Promise<CertificateResult> {
+  async function readIssuedCertificate(
+    issuanceId: string,
+  ): Promise<Certificate | null> {
+    const { data, error } = await service.from("certificate_issuances")
+      .select(CERTIFICATE_FIELDS).eq("id", issuanceId).eq("user_id", learner.id)
+      .eq("course_id", COURSE_ID).eq("status", "issued").maybeSingle();
+    if (error) throw new Error("certificate_status_unavailable");
+    return data;
+  }
+
   async function lookupRecipient(): Promise<
     | { name: string; email: string }
     | { httpStatus: number; error: string; message: string }
@@ -96,7 +108,9 @@ export async function issueCertificate({
         p_user_id: learner.id,
       });
     if (result.error) throw new Error("certificate_eligibility_unavailable");
-    const certificate = claim?.status
+    const certificate = claim?.status === "issued"
+      ? await readIssuedCertificate(claim.issuanceId)
+      : claim?.status
       ? {
         status: claim.status,
         provider_certificate_id: claim.providerCertificateId ?? null,
@@ -124,11 +138,15 @@ export async function issueCertificate({
         claim_token: null,
         last_error_code: errorCode,
         last_error_message: message,
-      }).eq("id", issuanceId).eq("claim_token", claimToken).select(
-        "status,provider_certificate_id,verification_url,pdf_url,image_url,issued_at,last_error_code",
-      ).single();
-    if (error || !data) throw new Error("certificate_status_write_failed");
-    return data;
+      }).eq("id", issuanceId).eq("claim_token", claimToken)
+      .select(CERTIFICATE_FIELDS).maybeSingle();
+    if (error) throw new Error("certificate_status_write_failed");
+    if (data) return data;
+
+    // Certopus can report issuance before the Catch Hook response settles.
+    const issued = await readIssuedCertificate(issuanceId);
+    if (!issued) throw new Error("certificate_status_write_failed");
+    return issued;
   }
 
   if (!webhookUrl) {
